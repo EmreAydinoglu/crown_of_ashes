@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crown of Ashes</title>
+  <link rel="stylesheet" href="css/reset.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="storage-warning" class="banner-warning hidden" role="alert">
+    Browser storage is unavailable. Your journey will continue without saving.
+  </div>
+
+  <main class="app-shell">
+    <!-- 1. START SCREEN -->
+    <section id="start-screen" class="screen card">
+      <div class="media-frame cover-frame">
+        <img id="cover-image" src="assets/images/bg_cover.webp" alt="Crown of Ashes cover art" />
+      </div>
+      <div class="screen-body center-text">
+        <p class="eyebrow">A Tale of Steel, Oaths &amp; Treason</p>
+        <h1 class="game-title">Crown of Ashes</h1>
+        <p class="subtitle">
+          In a fractured realm, every oath has a price and every road leads to a throne—or a pyre.
+        </p>
+        <div class="button-stack">
+          <button id="btn-new-game" class="btn btn-primary" type="button">New Adventure</button>
+          <button id="btn-continue-game" class="btn btn-secondary hidden" type="button">Continue Journey</button>
+          <button id="btn-how-to-play" class="btn btn-ghost" type="button">How to Play</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. CHARACTER CREATION SCREEN -->
+    <section id="creation-screen" class="screen card hidden">
+      <header class="screen-header">
+        <h2>Forge Your Past</h2>
+        <p class="muted">Every origin shapes your strengths and opens hidden paths.</p>
+      </header>
+
+      <div class="creation-layout">
+        <div class="creation-form">
+          <div class="field-group">
+            <label for="player-name-input" class="field-label">Your Name</label>
+            <input
+              id="player-name-input"
+              class="text-input"
+              type="text"
+              maxlength="24"
+              placeholder="Enter your name..."
+              autocomplete="off"
+            />
+          </div>
+
+          <div id="creation-steps-container"></div>
+        </div>
+
+        <aside class="creation-preview panel">
+          <div class="media-frame">
+            <img id="creation-image" src="assets/images/ch_create.webp" alt="Character creation portrait" />
+          </div>
+          <h3>Character Preview</h3>
+          <p id="preview-name" class="preview-name">Unnamed Wanderer</p>
+          <ul id="preview-stats" class="stat-list"></ul>
+          <div class="preview-items-box">
+            <span class="label-small">Starting Gear</span>
+            <p id="preview-items" class="muted">None</p>
+          </div>
+          <button id="btn-begin-journey" class="btn btn-primary full-width" type="button" disabled>
+            Begin Journey
+          </button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. GAMEPLAY SCREEN -->
+    <section id="game-screen" class="screen card hidden">
+      <header class="hud-bar">
+        <div id="hud-stats" class="hud-stats"></div>
+        <div class="hud-right">
+          <div id="hud-items" class="hud-items"></div>
+          <button id="btn-toggle-audio" class="btn btn-icon" type="button" aria-label="Toggle sound">
+            Sound: Off
+          </button>
+        </div>
+      </header>
+
+      <div class="media-frame">
+        <img id="scene-image" src="" alt="Scene illustration" />
+      </div>
+
+      <article class="scene-content">
+        <h2 id="scene-title" class="scene-title"></h2>
+        <div id="scene-text" class="scene-text"></div>
+        <div id="scene-extra-text" class="scene-extra-text"></div>
+      </article>
+
+      <!-- Choices Container -->
+      <div id="choices-container" class="choices-list"></div>
+
+      <!-- Check Result Box -->
+      <div id="result-box" class="result-box hidden" aria-live="polite">
+        <span id="result-badge" class="result-badge"></span>
+        <p id="result-text" class="result-text"></p>
+        <p id="result-reward" class="result-reward hidden"></p>
+        <button id="btn-result-continue" class="btn btn-primary" type="button">Continue</button>
+      </div>
+    </section>
+
+    <!-- 4. ENDING SCREEN -->
+    <section id="ending-screen" class="screen card hidden">
+      <div class="media-frame">
+        <img id="ending-image" src="" alt="Ending illustration" />
+      </div>
+
+      <div class="screen-body">
+        <span id="ending-badge" class="ending-badge"></span>
+        <h2 id="ending-title" class="ending-title"></h2>
+        <p id="ending-text" class="scene-text"></p>
+
+        <div class="summary-card panel">
+          <h3>Journey Summary</h3>
+          <p id="summary-reason" class="summary-reason"></p>
+          <div class="summary-grid">
+            <div>
+              <h4>Final Attributes</h4>
+              <ul id="summary-stats" class="stat-list"></ul>
+            </div>
+            <div>
+              <h4>Relics &amp; Items</h4>
+              <ul id="summary-items" class="bullet-list"></ul>
+            </div>
+          </div>
+          <div class="summary-decisions">
+            <h4>Key Decisions</h4>
+            <ul id="summary-flags" class="bullet-list"></ul>
+          </div>
+        </div>
+
+        <div class="center-text">
+          <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- HOW TO PLAY MODAL -->
+  <div id="how-to-play-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card card">
+      <h3 id="modal-title">How to Play</h3>
+      <ul class="bullet-list">
+        <li><strong>Attributes:</strong> Strength, Intellect, Charisma, and Agility start at a base of 2 and scale up to 6 during character creation.</li>
+        <li><strong>Deterministic Checks:</strong> No dice rolls. If your attribute meets or exceeds the threshold, you succeed; otherwise, the story adapts to your failure.</li>
+        <li><strong>Gated Choices:</strong> Specific items or background traits unlock unique actions.</li>
+        <li><strong>Endings:</strong> Five distinct endings await based on your final attributes, relics, and allegiance.</li>
+      </ul>
+      <button id="btn-close-modal" class="btn btn-primary" type="button">Close</button>
+    </div>
+  </div>
+
+  <!-- Day 1 uses stub data; replaced with js/story_data.js on Day 2 -->
+  <script src="js/story_data.stub.js"></script>
+  <script src="js/engine.js"></script>
+</body>
+</html>
