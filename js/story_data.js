@@ -1,0 +1,1068 @@
+const SCHEMA_VERSION = 1;
+
+const LABELS = {
+  stats: {
+    str: "Strength",
+    int: "Intellect",
+    cha: "Charisma",
+    agi: "Agility"
+  },
+  items: {
+    family_seal: "Family Seal",
+    master_dagger: "Masterwork Dagger",
+    gold_pouch: "Heavy Gold Pouch",
+    hunter_cloak: "Scout's Cloak",
+    secret_letter: "Treason Letter"
+  }
+};
+
+const CREATION = {
+  baseStat: 2,
+  maxStartStat: 6,
+  steps: [
+    {
+      id: "father",
+      question: "Who was your father?",
+      options: [
+        {
+          id: "lord",
+          label: "An Exiled Lord",
+          desc: "Raised among banners, courtly intrigue, and broken oaths.",
+          statBonus: { cha: 2, int: 1 },
+          items: ["family_seal"],
+          flags: {}
+        },
+        {
+          id: "smith",
+          label: "A Border Blacksmith",
+          desc: "Forged in heat, iron, and relentless labor.",
+          statBonus: { str: 2, agi: 1 },
+          items: ["master_dagger"],
+          flags: {}
+        },
+        {
+          id: "merchant",
+          label: "A Caravan Merchant",
+          desc: "Taught to read ledgers, roads, and men.",
+          statBonus: { int: 2, cha: 1 },
+          items: ["gold_pouch"],
+          flags: {}
+        },
+        {
+          id: "hunter",
+          label: "A Royal Forester",
+          desc: "Trained to move unseen and strike first.",
+          statBonus: { agi: 2, str: 1 },
+          items: ["hunter_cloak"],
+          flags: {}
+        }
+      ]
+    },
+    {
+      id: "youth",
+      question: "How did you spend your youth?",
+      options: [
+        {
+          id: "arena",
+          label: "In the Sparring Yards",
+          desc: "Steel and discipline shaped your stance.",
+          statBonus: { str: 1, cha: 1 },
+          items: [],
+          flags: {}
+        },
+        {
+          id: "abbey",
+          label: "In the Abbey Library",
+          desc: "Maps, ciphers, and histories filled your mind.",
+          statBonus: { int: 1, cha: 1 },
+          items: [],
+          flags: {}
+        },
+        {
+          id: "docks",
+          label: "On the Harbor Streets",
+          desc: "Quick feet kept you alive in the shadows.",
+          statBonus: { agi: 1, int: 1 },
+          items: [],
+          flags: {}
+        },
+        {
+          id: "guard",
+          label: "In the City Watch",
+          desc: "You learned how to command men under pressure.",
+          statBonus: { cha: 1, str: 1 },
+          items: [],
+          flags: {}
+        }
+      ]
+    },
+    {
+      id: "motive",
+      question: "What drove you onto the open road?",
+      options: [
+        {
+          id: "revenge",
+          label: "Vengeance for Your House",
+          desc: "You swore to make the traitors pay.",
+          statBonus: { str: 1 },
+          items: [],
+          flags: { avenger: true }
+        },
+        {
+          id: "brother",
+          label: "Finding Your Lost Sibling",
+          desc: "Every rumor brings you closer to the truth.",
+          statBonus: { int: 1 },
+          items: [],
+          flags: { seeker: true }
+        },
+        {
+          id: "banner",
+          label: "Raising Your Own Banner",
+          desc: "You intend to carve your name in stone.",
+          statBonus: { cha: 1 },
+          items: [],
+          flags: { ambitious: true }
+        },
+        {
+          id: "freedom",
+          label: "Living as a Free Blade",
+          desc: "No lord or chain will ever own you.",
+          statBonus: { agi: 1 },
+          items: [],
+          flags: { wanderer: true }
+        }
+      ]
+    }
+  ]
+};
+
+const STORY = {
+  start: "s1_01",
+  prologue:
+    "Three winters have passed since King Aldric died without an heir, leaving the realm of Valen to bleed under rival banners. In the north, Lord Vane marches under iron law; in the forests, the rebel known as Black Crow sharpens blades for the poor. Between them lies Ironhold—the last fortress that can crown a ruler or bury a kingdom. You own no keep and wear no crown, yet the road ahead will decide who rules the ashes.",
+  nodes: {
+    // ==========================================
+    // ACT 1: THE ROAD TO OAKHAVEN
+    // ==========================================
+    s1_01: {
+      title: "Rainy Crossroads",
+      image: "assets/images/loc_road.webp",
+      sound: "ambient",
+      text: "Cold autumn rain turns the Ironhold trade road into ankle-deep mud. Ahead of you, the lead merchant wagon sinks to its axle, halting the caravan in a narrow hollow. The drivers curse and whip the mules, yet the pine ridge above the road has gone unnaturally quiet. Something is moving behind the wet branches.",
+      extraText: [
+        {
+          when: { item: "family_seal" },
+          text: "Beneath your travel-stained cloak, the weight of your family seal reminds you why you ride among common merchants instead of under your own banner."
+        },
+        {
+          when: { item: "master_dagger" },
+          text: "Your calloused hand rests on the dagger you forged at the border—iron never lies, even when lords do."
+        },
+        {
+          when: { item: "gold_pouch" },
+          text: "You know the Ironhold trade road well; caravans do not halt in a hollow this quiet by mere bad luck."
+        },
+        {
+          when: { item: "hunter_cloak" },
+          text: "Wrapped in your scout's cloak, you read the sudden silence in the pines long before the drivers do."
+        }
+      ],
+      choices: [
+        {
+          id: "s1_01_a",
+          label: "Scan the treeline for signs of an ambush.",
+          check: {
+            stat: "int",
+            threshold: 4,
+            success: {
+              text: "Through the driving rain, you catch the dull glint of iron arrowheads tucked behind the pines. You bark a warning across the mud, giving the guards precious seconds to draw steel before the trap springs.",
+              reward: { stats: { int: 1 } },
+              setFlag: { ambush_spotted: true },
+              nextNode: "s1_02"
+            },
+            fail: {
+              text: "Rain stings your eyes and blurs the treeline into a wall of gray shadows. By the time you hear the creak of drawn bowstrings, the ambush is already upon you.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s1_02"
+            }
+          }
+        },
+        {
+          id: "s1_01_b",
+          label: "Put your shoulder to the wagon wheel and haul it clear.",
+          reward: { stats: { str: 1 } },
+          setFlag: {},
+          nextNode: "s1_02"
+        },
+        {
+          id: "s1_01_c",
+          label: "Steady the panicked drivers and form a defensive line.",
+          check: {
+            stat: "cha",
+            threshold: 4,
+            success: {
+              text: "Your voice cuts cleanly through the panic, pulling the drivers back from flight. They lock the wagons into a tight barricade and grip whatever staves and knives they carry.",
+              reward: { stats: { cha: 1 } },
+              setFlag: {},
+              nextNode: "s1_02"
+            },
+            fail: {
+              text: "Your orders vanish beneath the thunder and the shouts of terrified merchants. Horses rear in their harnesses, leaving the caravan wide open as shapes step from the trees.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s1_02"
+            }
+          }
+        }
+      ]
+    },
+
+    s1_02: {
+      title: "Bandit Ambush",
+      image: "assets/images/loc_road.webp",
+      sound: "ambient",
+      text: "A dozen ragged deserters burst from the wet brush, wearing rusted mail and notched steel. Two archers drop to one knee along the ridge while a scarred captain steps into the mud, blade raised toward the lead wagon. 'Drop the cargo and live,' he shouts over the rain. The merchants freeze, looking to you as the bowstrings creak tighter.",
+      extraText: [
+        {
+          when: { flag: "ambush_spotted" },
+          text: "Because you caught their ambush early, your stance is already set and the caravan guards hold a tight line beside you."
+        }
+      ],
+      choices: [
+        {
+          id: "s1_02_a",
+          label: "Dart through the arrow volley and flank the archers on the ridge.",
+          check: {
+            stat: "agi",
+            threshold: 4,
+            success: {
+              text: "You slip low beneath the whistling shafts, boots finding purchase in the wet pine needles. Before the bowmen can nock a second arrow, you scatter them down the slope and break the ambush.",
+              reward: { stats: { agi: 1 } },
+              setFlag: {},
+              nextNode: "s1_03"
+            },
+            fail: {
+              text: "The slick mud steals your footing mid-stride, and a broadhead grazes your shoulder as you dive behind a boulder. You survive the volley, though the raiders press the caravan hard before finally withdrawing.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s1_03"
+            }
+          }
+        },
+        {
+          id: "s1_02_b",
+          label: "Bluff that Lord Vane's outriders are cresting the hill behind you.",
+          check: {
+            stat: "cha",
+            threshold: 4,
+            success: {
+              text: "You point back down the mist-choked road and bark orders as if signaling heavy cavalry. At the name of Lord Vane, half the deserters lose their nerve and melt back into the trees, forcing their captain to sound retreat.",
+              reward: { stats: { cha: 1 } },
+              setFlag: {},
+              nextNode: "s1_03"
+            },
+            fail: {
+              text: "The scarred captain spits into the mud and laughs at the empty road behind you. With your bluff broken, the raiders surge forward and force a brutal, bloody skirmish before retreating.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s1_03"
+            }
+          }
+        },
+        {
+          id: "s1_02_d",
+          label: "Rush the bandit captain with your masterwork dagger before he can signal.",
+          requires: { item: "master_dagger" },
+          reward: { stats: { str: 1 } },
+          setFlag: {},
+          nextNode: "s1_03"
+        },
+        {
+          id: "s1_02_c",
+          label: "Hold the line beside the wagons and weather their charge.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s1_03"
+        }
+      ]
+    },
+
+    s1_03: {
+      title: "The Wounded Scout",
+      image: "assets/images/loc_road.webp",
+      sound: "ambient",
+      text: "As the last deserters vanish into the mist, a ragged groan rises from the roadside ditch. Half-buried in the ferns lies a young scout wearing the iron-gray tunic of the Ironhold Council. A black-fletched crossbow bolt juts from beneath his collarbone—far too clean and heavy to belong to starving bandits. He grips your wrist with trembling fingers and whispers, 'Kael... tell the Council... Vane's road is not safe.'",
+      extraText: [],
+      choices: [
+        {
+          id: "s1_03_a",
+          label: "Snap the shaft cleanly, pack the wound, and bind his chest before he bleeds out.",
+          check: {
+            stat: "int",
+            threshold: 4,
+            success: {
+              text: "Working with steady hands, you clear the iron head without tearing the artery and pack the wound with boiled linen from a supply crate. Kael's breathing steadies as you lift him onto the rear wagon, his eyes locking onto yours in silent debt.",
+              reward: { stats: { int: 1 } },
+              setFlag: { kael_alive: true },
+              nextNode: "s1_04"
+            },
+            fail: {
+              text: "The bolt is lodged deeper than you judged, and fresh crimson floods through your makeshift bandages before you can tie them off. By the time the caravan rolls forward, Kael's grip goes slack in the mud.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s1_04"
+            }
+          }
+        },
+        {
+          id: "s1_03_b",
+          label: "Pay the caravan's surgeon from your gold pouch to tend Kael and spare a dry cart.",
+          requires: { item: "gold_pouch" },
+          reward: { stats: { cha: 1 } },
+          setFlag: { kael_alive: true },
+          nextNode: "s1_04"
+        },
+        {
+          id: "s1_03_c",
+          label: "Check his belt for a trail map and push the caravan on before nightfall.",
+          reward: { stats: { agi: 1 } },
+          setFlag: {},
+          nextNode: "s1_04"
+        }
+      ]
+    },
+
+    s1_04: {
+      title: "The Oakhaven Crossroads",
+      image: "assets/images/loc_tavern.webp",
+      sound: "ambient",
+      text: "By dusk the caravan reaches Oakhaven, a timber border town clinging to the crossroads before Ironhold. Peace lasts scarcely an hour. Torchlight floods the square as Lord Vane's northern garrison raids the tavern cellars for hidden rebel steel, shoving townsfolk into the rain. From the rooftops, Black Crow's cloaked fighters answer with pitch torches, setting a grain cart ablaze as steel rings across the cobbles.",
+      extraText: [
+        {
+          when: { flag: "avenger" },
+          text: "Seeing armed banners burn another helpless square stirs the old vow in your chest; neutrality died the day your house fell."
+        }
+      ],
+      choices: [
+        {
+          id: "s1_04_a",
+          label: "Stand beside Lord Vane's captain and restore iron order in the square.",
+          reward: {},
+          setFlag: { faction_vane: true },
+          nextNode: "s2_a1"
+        },
+        {
+          id: "s1_04_b",
+          label: "Slip through the burning alleys with Black Crow's rebels into the woods.",
+          reward: {},
+          setFlag: { faction_crow: true },
+          nextNode: "s2_b1"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 2 - PATH A: LORD VANE (IRON DISCIPLINE)
+    // ==========================================
+    s2_a1: {
+      title: "The Northern Camp",
+      image: "assets/images/loc_camp.webp",
+      sound: "ambient",
+      text: "Lord Vane's war camp stretches across a bleak ridge overlooking the valley—row upon row of gray tents, sharpened stakes, and silent sentries. As a newcomer, you draw cold stares from veterans who have bled under Vane's banner for three winters. Near the ration wagons, exhausted levies begin shouting over spoiled bread while Vane's captains watch closely to see how you handle unrest.",
+      extraText: [],
+      choices: [
+        {
+          id: "s2_a1_a",
+          label: "Step onto a supply crate and rally the restless levies back into order.",
+          check: {
+            stat: "cha",
+            threshold: 5,
+            success: {
+              text: "You speak plainly of winter marches and shared survival, turning their anger away from the quartermaster and back toward the fortress ahead. Even the hardened sergeants lower their hands from their hilts and nod in quiet respect.",
+              reward: { stats: { cha: 1 } },
+              setFlag: { soldiers_loyal: true },
+              nextNode: "s2_a2"
+            },
+            fail: {
+              text: "A burly spearman jeers at your outsider accent, and the officers have to wade in with ash-wood staves to break the crowd. You keep your place in camp, though the men still treat you as a stranger.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_a2"
+            }
+          }
+        },
+        {
+          id: "s2_a1_b",
+          label: "Enter the mud sparring ring and humble the camp's loudest veteran.",
+          check: {
+            stat: "str",
+            threshold: 5,
+            success: {
+              text: "You absorb a heavy wooden blow on your forearm, pivot inside his guard, and drive him flat into the wet clay. A roar rises from the watching levies, and word spreads through the tents that you can hold a line.",
+              reward: { stats: { str: 1 } },
+              setFlag: { soldiers_loyal: true },
+              nextNode: "s2_a2"
+            },
+            fail: {
+              text: "The veteran fights dirty, catching your ribs with a pommel strike that leaves you gasping in the mud. The camp laughs it off, and you walk back to your tent with bruised pride.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_a2"
+            }
+          }
+        },
+        {
+          id: "s2_a1_c",
+          label: "Keep your silence and take the cold midnight watch along the palisade.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_a2"
+        }
+      ]
+    },
+
+    s2_a2: {
+      title: "The Captured Spy",
+      image: "assets/images/loc_camp.webp",
+      sound: "ambient",
+      text: "Before dawn, outriders drag a hooded courier into the provost tent, caught sketching the camp's eastern earthworks. He carries a merchant's travel pass stamped in Ironhold, yet his boots are caked with Thornwood moss. Lord Vane leaves you alone with the lantern and the prisoner, ordering you to find out who sent him—and what he heard.",
+      extraText: [],
+      choices: [
+        {
+          id: "s2_a2_a",
+          label: "Cross-examine his route dates and expose the forgery in his travel pass.",
+          check: {
+            stat: "int",
+            threshold: 5,
+            success: {
+              text: "You lay out the contradictions between the council wax seal and the river toll marks until his story collapses. Shaken, he blurts out that Vane's own cipher ledger hides a secret payment made to southern sellswords.",
+              reward: { stats: { int: 1 } },
+              setFlag: { spy_broken: true },
+              nextNode: "s2_a3"
+            },
+            fail: {
+              text: "The prisoner meets every question with rehearsed merchant chatter and refuses to slip. When the provost returns at dawn, you have nothing more than suspicion to show for the night.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_a3"
+            }
+          }
+        },
+        {
+          id: "s2_a2_b",
+          label: "Overturn the table and break his nerve with sheer intimidation.",
+          check: {
+            stat: "str",
+            threshold: 5,
+            success: {
+              text: "The oak table splinters against the tent pole, and your grip pins his collar before he can steady his breath. Terrified, he mutters a warning about a hidden contract inside Vane's command ledger.",
+              reward: { stats: { str: 1 } },
+              setFlag: { spy_broken: true },
+              nextNode: "s2_a3"
+            },
+            fail: {
+              text: "He spits blood onto your boots and refuses to speak another word, no matter how hard you press. The provost drags him back to the stockade with his secrets still intact.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_a3"
+            }
+          }
+        },
+        {
+          id: "s2_a2_c",
+          label: "Turn the prisoner back over to Vane's officers without pressing further.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_a3"
+        }
+      ]
+    },
+
+    s2_a3: {
+      title: "The Command Ledger",
+      image: "assets/images/loc_camp.webp",
+      sound: "ambient",
+      text: "On the eve of the march to Ironhold, you are ordered to deliver vanguard tallies to Lord Vane's empty command tent. Beneath the rolled siege map sits a leather-bound ledger locked with a brass clasp, a half-burned wax letter tucked between its pages. The crest pressed into the wax belongs to a foreign mercenary company—the same blades that raided the border passes before the king's heir died.",
+      extraText: [
+        {
+          when: { flag: "spy_broken" },
+          text: "The captured spy's frantic whisper guides your eyes straight to the margin numbers—a simple date-shift cipher hiding the true names."
+        }
+      ],
+      choices: [
+        {
+          id: "s2_a3_a",
+          label: "Break the date cipher in the margins and secure the sealed treason letter.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Line by line, the disguised supply figures resolve into gold transfers paid by Lord Vane to open the border pass and silence the royal heir. You slip the original sealed letter inside your tunic seconds before boots crunch outside the tent.",
+              reward: { stats: { int: 1 }, items: ["secret_letter"] },
+              setFlag: { treason_proof: true },
+              nextNode: "s2_merge"
+            },
+            fail: {
+              text: "The coded columns refuse to yield before voices approach the tent flap. You force the ledger shut empty-handed, carrying only a dark certainty you cannot yet prove.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_merge"
+            }
+          }
+        },
+        {
+          id: "s2_a3_b",
+          label: "Recognize your lost sibling's cipher mark and claim the sealed treason letter.",
+          requires: { flag: "seeker" },
+          reward: { stats: { int: 1 }, items: ["secret_letter"] },
+          setFlag: { treason_proof: true },
+          nextNode: "s2_merge"
+        },
+        {
+          id: "s2_a3_c",
+          label: "Rifle the flanking maps quickly and slip out before the sentries notice.",
+          check: {
+            stat: "agi",
+            threshold: 5,
+            success: {
+              text: "Your fingers trace the siege routes in silence, memorizing every gap in Vane's marching order before you melt back through the rear canvas unseen. No guard ever suspects you touched the war table.",
+              reward: { stats: { agi: 1 } },
+              setFlag: {},
+              nextNode: "s2_merge"
+            },
+            fail: {
+              text: "A brass compass clatters against the map weight, forcing you to abandon the desk and step smoothly out the front flap. You escape blame, though you learn nothing of Vane's hidden plans.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_merge"
+            }
+          }
+        },
+        {
+          id: "s2_a3_d",
+          label: "Leave the ledger undisturbed and return to the marching column.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_merge"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 2 - PATH B: BLACK CROW (SHADOW REBELLION)
+    // ==========================================
+    s2_b1: {
+      title: "The Thornwood Hollow",
+      image: "assets/images/loc_forest.webp",
+      sound: "ambient",
+      text: "Miles beneath the wet canopy of the Thornwood, Black Crow's followers huddle around smokeless charcoal pits—runaway smiths, starved farmers, and scarred deserters sharpening stolen pikes. Black Crow watches you from a fallen oak, hood drawn low over pale eyes. Vane's outriders are tightening their cordon around the woods, and the rebels need a clear way toward Ironhold.",
+      extraText: [],
+      choices: [
+        {
+          id: "s2_b1_a",
+          label: "Scale the mossy ravine to chart an unseen smuggler's trail toward Ironhold.",
+          check: {
+            stat: "agi",
+            threshold: 5,
+            success: {
+              text: "You move like mist across slick limestone ledges, bypassing two northern patrols without snapping a single twig. Beyond the waterfall, you uncover an overgrown culvert leading straight toward Ironhold's outer ridge.",
+              reward: { stats: { agi: 1 } },
+              setFlag: { secret_path: true },
+              nextNode: "s2_b2"
+            },
+            fail: {
+              text: "Loose shale gives way beneath your boots, alerting a distant patrol horn before you can map the far slope. You slip back to camp unharmed, but the hidden pass remains out of reach.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_b2"
+            }
+          }
+        },
+        {
+          id: "s2_b1_c",
+          label: "Draw your scout's cloak tight and ghost past Vane's pickets to map the hidden pass.",
+          requires: { item: "hunter_cloak" },
+          reward: { stats: { agi: 1 } },
+          setFlag: { secret_path: true },
+          nextNode: "s2_b2"
+        },
+        {
+          id: "s2_b1_b",
+          label: "Stay in the hollow and drill spear formations with the raw recruits.",
+          reward: { stats: { str: 1 } },
+          setFlag: {},
+          nextNode: "s2_b2"
+        }
+      ]
+    },
+
+    s2_b2: {
+      title: "The Tax Convoy",
+      image: "assets/images/loc_forest.webp",
+      sound: "ambient",
+      text: "At dusk, Black Crow springs a trap along the sunken lane where Vane's tax wagons haul winter wheat and silver stripped from the border hamlets. Iron-helmed guards lock shields around the lead cart while hollow-cheeked villagers watch in terror from the roadside ditches. Black Crow wants the wagons burned; the villagers are praying for the grain to survive the frost.",
+      extraText: [],
+      choices: [
+        {
+          id: "s2_b2_a",
+          label: "Smash through the escort's shield wall at the front axle and claim the grain intact.",
+          check: {
+            stat: "str",
+            threshold: 5,
+            success: {
+              text: "You drive shoulder-first into the center shield, splitting the escort line wide open before the torches can touch the sacks. The villagers rush in to haul away winter wheat, calling your name with fierce gratitude.",
+              reward: { stats: { str: 1 } },
+              setFlag: { people_support: true },
+              nextNode: "s2_b3"
+            },
+            fail: {
+              text: "The veteran guards hold firm against your charge, forcing a messy brawl in which half the grain sacks catch fire. The rebels escape with the silver, leaving the villagers weeping in the smoke.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_b3"
+            }
+          }
+        },
+        {
+          id: "s2_b2_b",
+          label: "Rally the frightened villagers to stand together and reclaim their stolen winter stores.",
+          check: {
+            stat: "cha",
+            threshold: 5,
+            success: {
+              text: "Your call steadies the crowd, turning scattered onlookers into a wall of torches and pitchforks that drains the escorts' nerve. The guards throw down their spears, and the border hamlets swear their loyalty to your cause.",
+              reward: { stats: { cha: 1 } },
+              setFlag: { people_support: true },
+              nextNode: "s2_b3"
+            },
+            fail: {
+              text: "Fear of Vane's reprisals keeps the villagers rooted behind the hedgerows while the skirmish plays out. Black Crow seizes the silver chests, yet the common folk slip back into the dark without pledging support.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_b3"
+            }
+          }
+        },
+        {
+          id: "s2_b2_c",
+          label: "Hold the rear flank against reinforcements while the rebels strip the wagons.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_b3"
+        }
+      ]
+    },
+
+    s2_b3: {
+      title: "The Royal Courier",
+      image: "assets/images/loc_forest.webp",
+      sound: "ambient",
+      text: "On the final night before moving on Ironhold, rebel bowmen bring down a lone courier riding hard along the forest road. Strapped to his saddle lies a black-wax dispatch tube stamped with Lord Vane's private signet. Inside, dense lines of military shorthand hide a secret pact—one Black Crow cannot read.",
+      extraText: [
+        {
+          when: { flag: "seeker" },
+          text: "Every sealed dispatch you break open feels like another step closer to the truth behind your lost sibling's disappearance."
+        }
+      ],
+      choices: [
+        {
+          id: "s2_b3_a",
+          label: "Decode Vane's military shorthand by firelight and uncover the treason pact.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Comparing the repeating seal marks to northern garrison tallies, you crack the code before midnight. The letter proves Vane bribed foreign mercenaries to break the border and murder the king's heir—explosive proof you tuck safely beneath your coat.",
+              reward: { stats: { int: 1 }, items: ["secret_letter"] },
+              setFlag: { treason_proof: true },
+              nextNode: "s2_merge"
+            },
+            fail: {
+              text: "The cramped shorthand resists every key you try until the campfire dies to gray ash. You pocket the unreadable scraps, knowing Vane is hiding something rotten without the proof to expose him.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_merge"
+            }
+          }
+        },
+        {
+          id: "s2_b3_b",
+          label: "Track the courier's fresh trail back toward the ridge to map Vane's siege camps.",
+          check: {
+            stat: "agi",
+            threshold: 5,
+            success: {
+              text: "Following the churned hoofprints through the pine mist, you reach an overlook above Vane's main lines and count every siege ladder and banner. You return to camp before sunrise with a clean advantage.",
+              reward: { stats: { agi: 1 } },
+              setFlag: {},
+              nextNode: "s2_merge"
+            },
+            fail: {
+              text: "A heavy downpour washes out the hoofprints before you reach the ridge, forcing you to turn back empty-handed. Dawn breaks with Vane's exact strength still shrouded in mist.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s2_merge"
+            }
+          }
+        },
+        {
+          id: "s2_b3_c",
+          label: "Toss the unreadable pouch into the embers and prepare for the march on Ironhold.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_merge"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 2 MERGE: THE IRONHOLD COUNCIL
+    // ==========================================
+    s2_merge: {
+      title: "The Council of Ironhold",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "Both armies converge beneath the granite walls of Ironhold, turning the valley into a sea of gray steel and black banners. Under a flag of parley, you are ushered into the vaulted hall where seven weary Council elders guard the empty throne of Valen. Lord Vane demands the keys in the name of order; Black Crow demands the nobles' heads in the name of the starved. The hall falls silent as the elders turn their gaze to you.",
+      extraText: [
+        {
+          when: { flag: "faction_vane" },
+          text: "You stand beside Lord Vane's iron-clad delegation, feeling the cold dread his steel casts over the stone chamber."
+        },
+        {
+          when: { flag: "faction_crow" },
+          text: "You enter at Black Crow's flank in mud-stained boots, drawing bitter glares from every velvet-robed lord on the bench."
+        },
+        {
+          when: { flag: "kael_alive" },
+          text: "From the chamber doorway, Scout Kael—pale but upright in a clean gray tunic—steps forward to swear before the Council that you saved his life on the trade road."
+        },
+        {
+          when: { flag: "ambitious" },
+          text: "Your eyes lift past the arguing elders to the empty iron dais behind them; you did not survive this road merely to kneel."
+        },
+        {
+          when: { flag: "people_support" },
+          text: "Outside the portcullis, the roar of border villagers calling for bread and justice vibrates through the narrow glass windows."
+        },
+        {
+          when: { item: "secret_letter" },
+          text: "Pressed against your ribs, the folded treason letter feels heavier than any broadsword in the hall."
+        }
+      ],
+      choices: [
+        {
+          id: "s2_merge_a",
+          label: "Address the Council directly and appeal for a ruler who answers to Valen, not faction.",
+          check: {
+            stat: "cha",
+            threshold: 6,
+            success: {
+              text: "Your voice rings clear off the vaulted stone, cutting through Vane's threats and Crow's fury alike. Two senior elders lean forward in quiet agreement, whispering that the fortress gates might yet open to a steady hand.",
+              reward: { stats: { cha: 1 } },
+              setFlag: { council_swayed: true },
+              nextNode: "s3_01"
+            },
+            fail: {
+              text: "Both factions shout down your plea before the elders can respond, reducing the chamber to clashing insults. The parley fractures with neither side willing to yield an inch.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_01"
+            }
+          }
+        },
+        {
+          id: "s2_merge_b",
+          label: "Lay bare the siege flaws and prove neither army can take Ironhold without ruin.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "With crisp numbers on winter stores, wall angles, and supply lines, you expose how a prolonged siege will leave only corpses to rule. Impressed by your cold clarity, the Council's steward quietly signals his backing.",
+              reward: { stats: { int: 1 } },
+              setFlag: { council_swayed: true },
+              nextNode: "s3_01"
+            },
+            fail: {
+              text: "The elders dismiss your grim ledger as fearmongering, insisting Ironhold's granite has weathered worse winters. The gavel falls, and the trumpet sounds the end of parley.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_01"
+            }
+          }
+        },
+        {
+          id: "s2_merge_c",
+          label: "Hold your tongue and watch which captain reaches for his hilt first.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_01"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 3: THE SIEGE OF IRONHOLD
+    // ==========================================
+    s3_01: {
+      title: "Eve of the Siege",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "Parley ends without peace. By midnight, hundreds of watchfires ring the muddy slopes around Ironhold as freezing rain turns to sleet. Siege ladders lean against wet timber frames, and nervous men mutter prayers behind their shields. Whatever truth or steel you carry will be tested before sunrise.",
+      extraText: [
+        {
+          when: { flag: "soldiers_loyal" },
+          text: "Hardened northern veterans clap their gauntlets against their chests as you pass the fires, ready to follow your banner when the horns blow."
+        },
+        {
+          when: { flag: "secret_path" },
+          text: "The overgrown culvert you mapped in the Thornwood runs straight beneath Ironhold's eastern drain, unguarded in the sleet."
+        },
+        {
+          when: { flag: "wanderer" },
+          text: "You owe no oath to crown or lord, and the cold wind before battle feels sharper and freer than any castle hall."
+        }
+      ],
+      choices: [
+        {
+          id: "s3_01_a",
+          label: "Strap on heavy steel and drill the vanguard breach team through the sleet.",
+          check: {
+            stat: "str",
+            threshold: 6,
+            success: {
+              text: "Under your relentless pace, the breach column locks shields like a moving iron wall. By the time the sleet eases, every warrior beside you is ready to break the gatehouse timber in one push.",
+              reward: { stats: { str: 1 } },
+              setFlag: {},
+              nextNode: "s3_02"
+            },
+            fail: {
+              text: "The freezing wind saps the recruits' endurance, and a splintered battering beam delays your preparations until near dawn. You enter the assault tired and short on momentum.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_02"
+            }
+          }
+        },
+        {
+          id: "s3_01_b",
+          label: "Scale the icy outer buttress in the dark to mark the gatehouse blind spots.",
+          check: {
+            stat: "agi",
+            threshold: 6,
+            success: {
+              text: "Clinging to frost-slick mortar with numb fingers, you reach the parapet shadow and spot the frayed winch ropes holding the eastern portcullis. You descend unseen with the key to the fortress in mind.",
+              reward: { stats: { agi: 1 } },
+              setFlag: { wall_scouted: true },
+              nextNode: "s3_02"
+            },
+            fail: {
+              text: "A sheet of ice snaps beneath your boot, sending loose gravel clattering down the wall and drawing a blind volley of arrows. You drop safely into the ditch, forced to abort the climb.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_02"
+            }
+          }
+        },
+        {
+          id: "s3_01_c",
+          label: "Whet your blade beside the dying embers and wait for the first horn.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_02"
+        }
+      ]
+    },
+
+    s3_02: {
+      title: "Fire at the Gate",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "War horns split the freezing dark. Flaming arrows arc across the gray sky, illuminating the clash of northern pikemen, rebel axes, and Ironhold's stubborn garrison at the inner gatehouse. Smoke swallows the courtyard as both commanders scream for the decisive blow. One bold stroke right now will decide who enters the throne hall standing.",
+      extraText: [
+        {
+          when: { flag: "council_swayed" },
+          text: "A hooded runner slips through the smoke with word from the elders: the inner postern latch is unlocked if you can halt the slaughter."
+        },
+        {
+          when: { flag: "wall_scouted" },
+          text: "From your midnight climb, you remember the exact timber beam and winch rope pinning the eastern portcullis."
+        }
+      ],
+      choices: [
+        {
+          id: "s3_02_a",
+          label: "Lead a relentless storm right through the burning gatehouse.",
+          check: {
+            stat: "str",
+            threshold: 7,
+            success: {
+              text: "You shatter the bar with a captured halberd and carve straight through the choking smoke at the head of the charge. Defenders yield the courtyard stone by stone as your war cry echoes off the keep.",
+              reward: { stats: { str: 1 } },
+              setFlag: { raid_succeeded: true },
+              nextNode: "s3_03"
+            },
+            fail: {
+              text: "Burning pitch rains from the murder holes and forces your column back behind shattered shields. You claw your way inside only after both sides bleed themselves raw.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_03"
+            }
+          }
+        },
+        {
+          id: "s3_02_b",
+          label: "Step between the clashing banners under a white standard and force a ceasefire.",
+          check: {
+            stat: "cha",
+            threshold: 7,
+            success: {
+              text: "Standing unarmed amid falling sparks, you roar at captains and rebels alike to look at the burning keep they claim to save. One by one, exhausted soldiers lower their spears, opening the path to a bloodless reckoning.",
+              reward: { stats: { cha: 1 } },
+              setFlag: { truce_brokered: true },
+              nextNode: "s3_03"
+            },
+            fail: {
+              text: "An arrow splits the white cloth above your head, and hatred drowns out every plea for mercy. You draw steel to survive as the gate gives way in flames.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_03"
+            }
+          }
+        },
+        {
+          id: "s3_02_c",
+          label: "Vault the eastern parapet alone and sever the gatehouse winch from above.",
+          check: {
+            stat: "agi",
+            threshold: 7,
+            success: {
+              text: "You sprint across the narrow battlements through flying embers, drop the lone winch guard, and slice the hemp cables cleanly. The inner gate crashes open in seconds, turning the entire battle in your favor.",
+              reward: { stats: { agi: 1 } },
+              setFlag: { raid_succeeded: true },
+              nextNode: "s3_03"
+            },
+            fail: {
+              text: "Two armored crossbowmen cut off the stair landing, forcing you into a desperate leap into a hay wagon below. By the time you limp into the courtyard, the gate has fallen in blood and ruin.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_03"
+            }
+          }
+        },
+        {
+          id: "s3_02_d",
+          label: "Guard your flanks in the smoke and endure until the melee breaks.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_03"
+        }
+      ]
+    },
+
+    s3_03: {
+      title: "The Throne Courtyard",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "Ash drifts like snow across the broken flagstones of Ironhold's inner courtyard. Lord Vane stands grim-faced beside a dozen bleeding knights, while Black Crow's ragged survivors ring the opposite steps, blades still wet. Behind the shattered oak doors rests the empty iron throne of Valen—and every weary eye in the courtyard turns to see what you bring to this final hour.",
+      extraText: [
+        {
+          when: { flag: "treason_proof" },
+          text: "With Lord Vane's sealed treason contract gripped in your hand, you hold the weapon that can shatter his entire northern command without spilling another drop of blood."
+        },
+        {
+          when: { flag: "raid_succeeded" },
+          text: "Your decisive strike at the gate broke the siege; friend and foe alike watch your blade with hushed respect."
+        },
+        {
+          when: { flag: "truce_brokered" },
+          text: "Because you halted the slaughter at the gate, enough living captains and elders remain to hear a lasting settlement."
+        }
+      ],
+      choices: [
+        {
+          id: "s3_03_a",
+          label: "Step onto the stone dais and declare your judgment over Ironhold.",
+          reward: {},
+          setFlag: {},
+          nextNode: "__evaluate__"
+        },
+        {
+          id: "s3_03_b",
+          label: "Lower your steel and let the weight of your deeds decide Valen's fate.",
+          reward: {},
+          setFlag: {},
+          nextNode: "__evaluate__"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ENDINGS (5 DISTINCT OUTCOMES)
+    // ==========================================
+    end_shadow: {
+      ending: true,
+      endingId: "end_shadow",
+      badge: "Dagger in the Dark",
+      title: "Justice from the Shadows",
+      image: "assets/images/loc_castle.webp",
+      summaryReason: "With sharp Intellect and sealed proof of treason, you dismantled the conspiracy without needing a crown.",
+      text: "Before another sword can rise, you break the black wax and read Lord Vane's mercenary contract aloud before the Council and his own stunned captains. One by one, the northern knights lower their banners and bind their disgraced commander in iron. You refuse the throne when the elders offer it, choosing instead to sit behind the curtain as Ironhold's unseen spymaster—the quiet mind that keeps Valen's peace alive."
+    },
+
+    end_lord: {
+      ending: true,
+      endingId: "end_lord",
+      badge: "The Iron Sovereign",
+      title: "The New Lord of Ironhold",
+      image: "assets/images/loc_castle.webp",
+      summaryReason: "Through commanding Charisma and true legitimacy, you united soldiers, elders, and common folk beneath one banner.",
+      text: "When you speak in the ash-strewn courtyard, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the throne hall while border villagers and weary levies alike bend the knee. By the next thaw, the shattered banners of Valen hang side by side beneath your crest—and the road you walked in rags now leads straight to your seat in Ironhold."
+    },
+
+    end_blade: {
+      ending: true,
+      endingId: "end_blade",
+      badge: "Unbroken Steel",
+      title: "The Legendary Blade",
+      image: "assets/images/loc_camp.webp",
+      summaryReason: "Your unmatched mastery of combat broke the siege and forged a legend no lord could ever command.",
+      text: "No council decree or noble seal won Ironhold—your steel did. Both factions part in silent awe as you walk past the empty throne, leaving the surviving lords to argue over stone and ink while you ride back toward the open frontier. For generations to come, tavern songs across Valen tell of the lone warrior who shattered the siege of Ironhold and vanished into the rain."
+    },
+
+    end_balance: {
+      ending: true,
+      endingId: "end_balance",
+      badge: "Keeper of the Marches",
+      title: "The Frontier Arbiter",
+      image: "assets/images/loc_road.webp",
+      summaryReason: "By balancing strength, wit, and nerve rather than chasing one extreme, you held the fractured border together.",
+      text: "You claim neither crown nor shadow throne, knowing Valen is too bruised for another absolute ruler. Instead, you broker a fragile charter between Ironhold's elders, the northern garrisons, and the border hamlets—taking command of the frontier roads yourself. Peace in Valen remains hard and imperfect, yet as long as you patrol the marches, the realm does not burn."
+    },
+
+    end_ashes: {
+      ending: true,
+      endingId: "end_ashes",
+      badge: "Ashes Beneath the Crown",
+      title: "The Price of Doubt",
+      image: "assets/images/bg_cover.webp",
+      summaryReason: "Without decisive leverage, mastery, or proof at the final hour, the realm fractured into flame and ash.",
+      text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the courtyard erupts one last time. Fire leaps from the stables to the great hall as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and you walk back into the mud with nothing left to rule."
+    }
+  }
+};
+
+const ENDING_RULES = [
+  { id: "end_shadow", all: [{ stat: "int", min: 8 }, { flag: "treason_proof" }] },
+  {
+    id: "end_lord",
+    all: [
+      { stat: "cha", min: 8 },
+      { any: [{ item: "family_seal" }, { flag: "people_support" }] }
+    ]
+  },
+  { id: "end_blade", any: [{ stat: "str", min: 8 }, { stat: "agi", min: 8 }] },
+  { id: "end_balance", twoStats: { min: 6 } },
+  { id: "end_ashes", default: true }
+];
