@@ -13,6 +13,25 @@ const LABELS = {
     gold_pouch: "Heavy Gold Pouch",
     hunter_cloak: "Scout's Cloak",
     secret_letter: "Treason Letter"
+  },
+  flags: {
+    avenger: "Swore Vengeance for a Fallen House",
+    seeker: "Walked the Road to Find a Lost Sibling",
+    ambitious: "Vowed to Raise Your Own Banner",
+    wanderer: "Chose the Path of a Free Blade",
+    ambush_spotted: "Spotted the Rainy Crossroads Ambush",
+    kael_alive: "Saved Council Scout Kael on the Road",
+    faction_vane: "Marched Under Lord Vane's Iron Banner",
+    faction_crow: "Sided with Black Crow's Thornwood Rebels",
+    soldiers_loyal: "Earned the Loyalty of the Northern Veterans",
+    spy_broken: "Broke the Captured Spy in Vane's Camp",
+    treason_proof: "Secured Sealed Proof of Lord Vane's Treason",
+    secret_path: "Mapped the Hidden Culvert Beneath Ironhold",
+    people_support: "Won the Support of the Border Villages",
+    council_swayed: "Swayed the Elders of the Ironhold Council",
+    wall_scouted: "Scouted Ironhold's Eastern Gatehouse Defenses",
+    raid_succeeded: "Shattered the Gatehouse Line During the Siege",
+    truce_brokered: "Forced a Ceasefire Amid the Burning Gate"
   }
 };
 
@@ -22,115 +41,115 @@ const CREATION = {
   steps: [
     {
       id: "father",
-      question: "Who was your father?",
+      prompt: "Who was your father?",
       options: [
         {
           id: "lord",
           label: "An Exiled Lord",
-          desc: "Raised among banners, courtly intrigue, and broken oaths.",
-          statBonus: { cha: 2, int: 1 },
+          description: "Raised among banners, courtly intrigue, and broken oaths.",
+          stats: { cha: 2, int: 1 },
           items: ["family_seal"],
-          flags: {}
+          setFlag: {}
         },
         {
           id: "smith",
           label: "A Border Blacksmith",
-          desc: "Forged in heat, iron, and relentless labor.",
-          statBonus: { str: 2, agi: 1 },
+          description: "Forged in heat, iron, and relentless labor.",
+          stats: { str: 2, agi: 1 },
           items: ["master_dagger"],
-          flags: {}
+          setFlag: {}
         },
         {
           id: "merchant",
           label: "A Caravan Merchant",
-          desc: "Taught to read ledgers, roads, and men.",
-          statBonus: { int: 2, cha: 1 },
+          description: "Taught to read ledgers, roads, and men.",
+          stats: { int: 2, cha: 1 },
           items: ["gold_pouch"],
-          flags: {}
+          setFlag: {}
         },
         {
           id: "hunter",
           label: "A Royal Forester",
-          desc: "Trained to move unseen and strike first.",
-          statBonus: { agi: 2, str: 1 },
+          description: "Trained to move unseen and strike first.",
+          stats: { agi: 2, str: 1 },
           items: ["hunter_cloak"],
-          flags: {}
+          setFlag: {}
         }
       ]
     },
     {
       id: "youth",
-      question: "How did you spend your youth?",
+      prompt: "How did you spend your youth?",
       options: [
         {
           id: "arena",
           label: "In the Sparring Yards",
-          desc: "Steel and discipline shaped your stance.",
-          statBonus: { str: 1, cha: 1 },
+          description: "Steel and discipline shaped your stance.",
+          stats: { str: 1, cha: 1 },
           items: [],
-          flags: {}
+          setFlag: {}
         },
         {
           id: "abbey",
           label: "In the Abbey Library",
-          desc: "Maps, ciphers, and histories filled your mind.",
-          statBonus: { int: 1, cha: 1 },
+          description: "Maps, ciphers, and histories filled your mind.",
+          stats: { int: 1, cha: 1 },
           items: [],
-          flags: {}
+          setFlag: {}
         },
         {
           id: "docks",
           label: "On the Harbor Streets",
-          desc: "Quick feet kept you alive in the shadows.",
-          statBonus: { agi: 1, int: 1 },
+          description: "Quick feet kept you alive in the shadows.",
+          stats: { agi: 1, int: 1 },
           items: [],
-          flags: {}
+          setFlag: {}
         },
         {
           id: "guard",
           label: "In the City Watch",
-          desc: "You learned how to command men under pressure.",
-          statBonus: { cha: 1, str: 1 },
+          description: "You learned how to command men under pressure.",
+          stats: { cha: 1, str: 1 },
           items: [],
-          flags: {}
+          setFlag: {}
         }
       ]
     },
     {
       id: "motive",
-      question: "What drove you onto the open road?",
+      prompt: "What drove you onto the open road?",
       options: [
         {
           id: "revenge",
           label: "Vengeance for Your House",
-          desc: "You swore to make the traitors pay.",
-          statBonus: { str: 1 },
+          description: "You swore to make the traitors pay.",
+          stats: { str: 1 },
           items: [],
-          flags: { avenger: true }
+          setFlag: { avenger: true }
         },
         {
           id: "brother",
           label: "Finding Your Lost Sibling",
-          desc: "Every rumor brings you closer to the truth.",
-          statBonus: { int: 1 },
+          description: "Every rumor brings you closer to the truth.",
+          stats: { int: 1 },
           items: [],
-          flags: { seeker: true }
+          setFlag: { seeker: true }
         },
         {
           id: "banner",
           label: "Raising Your Own Banner",
-          desc: "You intend to carve your name in stone.",
-          statBonus: { cha: 1 },
+          description: "You intend to carve your name in stone.",
+          stats: { cha: 1 },
           items: [],
-          flags: { ambitious: true }
+          setFlag: { ambitious: true }
         },
         {
           id: "freedom",
           label: "Living as a Free Blade",
-          desc: "No lord or chain will ever own you.",
-          statBonus: { agi: 1 },
+          description: "No lord or chain will ever own you.",
+          stats: { agi: 1 },
           items: [],
-          flags: { wanderer: true }
+          setFlag: { wanderer: true }
         }
       ]
     }
@@ -149,7 +168,7 @@ const STORY = {
       title: "Rainy Crossroads",
       image: "assets/images/loc_road.webp",
       sound: "ambient",
-      text: "Cold autumn rain turns the Ironhold trade road into ankle-deep mud. Ahead of you, the lead merchant wagon sinks to its axle, halting the caravan in a narrow hollow. The drivers curse and whip the mules, yet the pine ridge above the road has gone unnaturally quiet. Something is moving behind the wet branches.",
+      text: "Cold autumn rain turns the Ironhold trade road into ankle-deep mud, {name}. Ahead of you, the lead merchant wagon sinks to its axle, halting the caravan in a narrow hollow. The drivers curse and whip the mules, yet the pine ridge above the road has gone unnaturally quiet. Something is moving behind the wet branches.",
       extraText: [
         {
           when: { item: "family_seal" },
@@ -338,7 +357,7 @@ const STORY = {
       title: "The Oakhaven Crossroads",
       image: "assets/images/loc_tavern.webp",
       sound: "ambient",
-      text: "By dusk the caravan reaches Oakhaven, a timber border town clinging to the crossroads before Ironhold. Peace lasts scarcely an hour. Torchlight floods the square as Lord Vane's northern garrison raids the tavern cellars for hidden rebel steel, shoving townsfolk into the rain. From the rooftops, Black Crow's cloaked fighters answer with pitch torches, setting a grain cart ablaze as steel rings across the cobbles.",
+      text: "By dusk the caravan reaches Oakhaven, a timber border town clinging to the crossroads before Ironhold. Peace lasts scarcely an hour. Torchlight floods the square as Lord Vane's northern garrison raids the tavern cellars for hidden rebel steel, shoving townsfolk into the rain. From the rooftops, Black Crow's cloaked fighters answer with pitch torches, setting a grain cart ablaze as steel rings across the cobbles. In the burning square, {name}, neutrality runs out.",
       extraText: [
         {
           when: { flag: "avenger" },
@@ -724,7 +743,7 @@ const STORY = {
       title: "The Council of Ironhold",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
-      text: "Both armies converge beneath the granite walls of Ironhold, turning the valley into a sea of gray steel and black banners. Under a flag of parley, you are ushered into the vaulted hall where seven weary Council elders guard the empty throne of Valen. Lord Vane demands the keys in the name of order; Black Crow demands the nobles' heads in the name of the starved. The hall falls silent as the elders turn their gaze to you.",
+      text: "Both armies converge beneath the granite walls of Ironhold, turning the valley into a sea of gray steel and black banners. Under a flag of parley, you are ushered into the vaulted hall where seven weary Council elders guard the empty throne of Valen. Lord Vane demands the keys in the name of order; Black Crow demands the nobles' heads in the name of the starved. The hall falls silent as the eldest steward looks straight at you and asks, 'And what does {name} counsel?'",
       extraText: [
         {
           when: { flag: "faction_vane" },
@@ -791,6 +810,14 @@ const STORY = {
               nextNode: "s3_01"
             }
           }
+        },
+        {
+          id: "s2_merge_d",
+          label: "Present your Family Seal to the bench and claim the ancient right of counsel.",
+          requires: { item: "family_seal" },
+          reward: { stats: { cha: 1 } },
+          setFlag: { council_swayed: true },
+          nextNode: "s3_01"
         },
         {
           id: "s2_merge_c",
@@ -965,7 +992,7 @@ const STORY = {
       title: "The Throne Courtyard",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
-      text: "Ash drifts like snow across the broken flagstones of Ironhold's inner courtyard. Lord Vane stands grim-faced beside a dozen bleeding knights, while Black Crow's ragged survivors ring the opposite steps, blades still wet. Behind the shattered oak doors rests the empty iron throne of Valen—and every weary eye in the courtyard turns to see what you bring to this final hour.",
+      text: "Ash drifts like snow across the broken flagstones of Ironhold's inner courtyard. Lord Vane stands grim-faced beside a dozen bleeding knights, while Black Crow's ragged survivors ring the opposite steps, blades still wet. Behind the shattered oak doors rests the empty iron throne of Valen—and every weary eye in the courtyard turns to you, {name}, waiting to see what you bring to this final hour.",
       extraText: [
         {
           when: { flag: "treason_proof" },
@@ -1008,7 +1035,7 @@ const STORY = {
       title: "Justice from the Shadows",
       image: "assets/images/loc_castle.webp",
       summaryReason: "With sharp Intellect and sealed proof of treason, you dismantled the conspiracy without needing a crown.",
-      text: "Before another sword can rise, you break the black wax and read Lord Vane's mercenary contract aloud before the Council and his own stunned captains. One by one, the northern knights lower their banners and bind their disgraced commander in iron. You refuse the throne when the elders offer it, choosing instead to sit behind the curtain as Ironhold's unseen spymaster—the quiet mind that keeps Valen's peace alive."
+      text: "Before another sword can rise, you break the black wax and read Lord Vane's mercenary contract aloud before the Council and his own stunned captains. One by one, the northern knights lower their banners and bind their disgraced commander in iron. When the elders offer you the throne, {name}, you refuse—choosing instead to sit behind the curtain as Ironhold's unseen spymaster, the quiet mind that keeps Valen's peace alive."
     },
 
     end_lord: {
@@ -1018,7 +1045,7 @@ const STORY = {
       title: "The New Lord of Ironhold",
       image: "assets/images/loc_castle.webp",
       summaryReason: "Through commanding Charisma and true legitimacy, you united soldiers, elders, and common folk beneath one banner.",
-      text: "When you speak in the ash-strewn courtyard, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the throne hall while border villagers and weary levies alike bend the knee. By the next thaw, the shattered banners of Valen hang side by side beneath your crest—and the road you walked in rags now leads straight to your seat in Ironhold."
+      text: "When you speak in the ash-strewn courtyard, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the throne hall while border villagers and weary levies alike bend the knee and chant your name. By the next thaw, the shattered banners of Valen hang side by side beneath the crest of {name}—and the road you walked in rags now leads straight to your seat in Ironhold."
     },
 
     end_blade: {
@@ -1028,7 +1055,7 @@ const STORY = {
       title: "The Legendary Blade",
       image: "assets/images/loc_camp.webp",
       summaryReason: "Your unmatched mastery of combat broke the siege and forged a legend no lord could ever command.",
-      text: "No council decree or noble seal won Ironhold—your steel did. Both factions part in silent awe as you walk past the empty throne, leaving the surviving lords to argue over stone and ink while you ride back toward the open frontier. For generations to come, tavern songs across Valen tell of the lone warrior who shattered the siege of Ironhold and vanished into the rain."
+      text: "No council decree or noble seal won Ironhold—your steel did. Both factions part in silent awe as you walk past the empty throne, leaving the surviving lords to argue over stone and ink while you ride back toward the open frontier. For generations to come, tavern songs across Valen tell of {name}, the lone warrior who shattered the siege of Ironhold and vanished into the rain."
     },
 
     end_balance: {
@@ -1038,7 +1065,7 @@ const STORY = {
       title: "The Frontier Arbiter",
       image: "assets/images/loc_road.webp",
       summaryReason: "By balancing strength, wit, and nerve rather than chasing one extreme, you held the fractured border together.",
-      text: "You claim neither crown nor shadow throne, knowing Valen is too bruised for another absolute ruler. Instead, you broker a fragile charter between Ironhold's elders, the northern garrisons, and the border hamlets—taking command of the frontier roads yourself. Peace in Valen remains hard and imperfect, yet as long as you patrol the marches, the realm does not burn."
+      text: "You claim neither crown nor shadow throne, knowing Valen is too bruised for another absolute ruler. Instead, you broker a fragile charter between Ironhold's elders, the northern garrisons, and the border hamlets—taking command of the frontier roads yourself. Peace in Valen remains hard and imperfect, yet as long as {name} patrols the marches, the realm does not burn."
     },
 
     end_ashes: {
@@ -1048,7 +1075,7 @@ const STORY = {
       title: "The Price of Doubt",
       image: "assets/images/bg_cover.webp",
       summaryReason: "Without decisive leverage, mastery, or proof at the final hour, the realm fractured into flame and ash.",
-      text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the courtyard erupts one last time. Fire leaps from the stables to the great hall as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and you walk back into the mud with nothing left to rule."
+      text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the courtyard erupts one last time. Fire leaps from the stables to the great hall as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and {name} walks back into the mud with nothing left to rule."
     }
   }
 };
