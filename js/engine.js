@@ -11,7 +11,8 @@
     stats: { str: 2, int: 2, cha: 2, agi: 2 },
     items: [],
     flags: {},
-    currentNode: STORY.start
+    currentNode: STORY.start,
+    pendingNextNode: null
   };
 
   /* ---------------- STORAGE HELPERS ---------------- */
@@ -303,18 +304,24 @@
     }
   }
 
+  function matchesCondition(cond) {
+    if (!cond) return false;
+    if (cond.stat) return (state.stats[cond.stat] || 0) >= cond.min;
+    if (cond.flag) return Boolean(state.flags[cond.flag]);
+    if (cond.item) return state.items.includes(cond.item);
+    if (cond.any) return cond.any.some((sub) => matchesCondition(sub));
+    if (cond.all) return cond.all.every((sub) => matchesCondition(sub));
+    if (cond.twoStats) {
+      const count = Object.values(state.stats).filter((v) => v >= cond.twoStats.min).length;
+      return count >= 2;
+    }
+    return false;
+  }
+
   function evaluateEnding() {
     for (const rule of ENDING_RULES) {
       if (rule.default) return rule.id;
-      if (rule.all) {
-        const ok = rule.all.every((cond) => {
-          if (cond.stat) return (state.stats[cond.stat] || 0) >= cond.min;
-          if (cond.flag) return Boolean(state.flags[cond.flag]);
-          if (cond.item) return state.items.includes(cond.item);
-          return false;
-        });
-        if (ok) return rule.id;
-      }
+      if (matchesCondition(rule)) return rule.id;
     }
     return "end_ashes";
   }
@@ -325,6 +332,7 @@
     if (!node) return;
 
     state.currentNode = targetId;
+    state.pendingNextNode = null;
     saveGame();
 
     if (node.ending) {
@@ -409,6 +417,8 @@
     playTone(passed ? "success" : "fail");
     applyOutcome(branch);
     renderHud();
+    state.pendingNextNode = branch.nextNode;
+    saveGame();
 
     const choicesContainer = document.getElementById("choices-container");
     const resultBox = document.getElementById("result-box");
@@ -513,7 +523,7 @@
       playTone("click");
       Object.assign(state, saved);
       showScreen("game-screen");
-      goToNode(state.currentNode);
+      goToNode(state.pendingNextNode || state.currentNode);
     });
 
     document.getElementById("btn-toggle-audio").addEventListener("click", (e) => {
@@ -522,12 +532,21 @@
       if (audioEnabled) playTone("click");
     });
 
+    const modal = document.getElementById("how-to-play-modal");
     document.getElementById("btn-how-to-play").addEventListener("click", () => {
-      document.getElementById("how-to-play-modal").classList.remove("hidden");
+      modal.classList.remove("hidden");
     });
 
     document.getElementById("btn-close-modal").addEventListener("click", () => {
-      document.getElementById("how-to-play-modal").classList.add("hidden");
+      modal.classList.add("hidden");
+    });
+
+    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
+        modal.classList.add("hidden");
+      }
     });
 
     document.getElementById("btn-play-again").addEventListener("click", () => {
