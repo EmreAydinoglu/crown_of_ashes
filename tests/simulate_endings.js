@@ -1,0 +1,343 @@
+const fs = require("fs");
+const path = require("path");
+const vm = require("vm");
+
+const storyPath = path.join(__dirname, "..", "js", "story_data.js");
+const code =
+  fs.readFileSync(storyPath, "utf8") +
+  "\n;globalThis.__EXPORT__ = { SCHEMA_VERSION, LABELS, CREATION, STORY, ENDING_RULES };";
+
+const sandbox = {};
+vm.runInNewContext(code, sandbox);
+
+const { LABELS, CREATION, STORY, ENDING_RULES } = sandbox.__EXPORT__;
+
+let failures = 0;
+
+function assert(condition, message) {
+  if (!condition) {
+    console.error(`[FAIL] ${message}`);
+    failures++;
+  }
+}
+
+// --------------------------------------------------
+// 1. Faz 1 Veri Sözleşmesi Kontrolleri
+// --------------------------------------------------
+assert(
+  typeof STORY.prologueTitle === "string" && STORY.prologueTitle.trim().length > 0,
+  "STORY.prologueTitle must be a non-empty string."
+);
+assert(
+  typeof STORY.prologue === "string" && STORY.prologue.trim().length > 0,
+  "STORY.prologue must be a non-empty string."
+);
+
+const endingRuleItems = new Set();
+function collectRuleItems(rule) {
+  if (!rule) return;
+  if (rule.item) endingRuleItems.add(rule.item);
+  if (Array.isArray(rule.all)) rule.all.forEach(collectRuleItems);
+  if (Array.isArray(rule.any)) rule.any.forEach(collectRuleItems);
+}
+ENDING_RULES.forEach(collectRuleItems);
+
+function checkPlaceholders(text, context) {
+  if (typeof text !== "string") return;
+  const cleaned = text.replace(/\{name\}/g, "");
+  assert(
+    !/[{}]/.test(cleaned),
+    `Invalid or unclosed placeholder in ${context}: "${text}"`
+  );
+}
+
+checkPlaceholders(STORY.prologue, "STORY.prologue");
+
+for (const [nodeId, node] of Object.entries(STORY.nodes)) {
+  checkPlaceholders(node.text, `${nodeId}.text`);
+  if (Array.isArray(node.extraText)) {
+    node.extraText.forEach((et, idx) =>
+      checkPlaceholders(et.text, `${nodeId}.extraText[${idx}]`)
+    );
+  }
+
+  if (node.ending) {
+    assert(
+      typeof node.hint === "string" && node.hint.trim().length > 0,
+      `Ending "${nodeId}" must have a non-empty hint.`
+    );
+    continue;
+  }
+
+  assert(
+    typeof node.act === "string" && node.act.trim().length > 0,
+    `Scene "${nodeId}" must have a non-empty act label.`
+  );
+
+  for (const choice of node.choices || []) {
+    const activeCheck = choice.combat || choice.check;
+    if (!activeCheck) {
+      assert(
+        typeof choice.resultText === "string" && choice.resultText.trim().length > 0,
+        `Unchecked choice "${choice.id}" in "${nodeId}" must define a non-empty resultText.`
+      );
+      checkPlaceholders(choice.resultText, `${choice.id}.resultText`);
+    } else {
+      checkPlaceholders(activeCheck.success.text, `${choice.id}.success.text`);
+      checkPlaceholders(activeCheck.fail.text, `${choice.id}.fail.text`);
+    }
+
+    const consumeTargets = [
+      choice.consumeItem,
+      activeCheck?.success?.consumeItem,
+      activeCheck?.fail?.consumeItem
+    ].filter(Boolean);
+
+    for (const itemId of consumeTargets) {
+      assert(
+        Boolean(LABELS.items[itemId]),
+        `consumeItem "${itemId}" in "${choice.id}" is not defined in LABELS.items.`
+      );
+      assert(
+        !endingRuleItems.has(itemId),
+        `consumeItem "${itemId}" in "${choice.id}" is required by ENDING_RULES and must not be consumed.`
+      );
+    }
+  }
+}
+
+// --------------------------------------------------
+// 2. Motor Simülasyonu Yardımcıları
+// --------------------------------------------------
+function createCharacter(optionIds) {
+  const stats = {
+    str: CREATION.baseStat,
+    int: CREATION.baseStat,
+    cha: CREATION.baseStat,
+    agi: CREATION.baseStat
+  };
+  const items = [];
+  const flags = {};
+
+  CREATION.steps.forEach((step, idx) => {
+    const opt = step.options.find((o) => o.id === optionIds[idx]);
+    assert(Boolean(opt), `Creation option "${optionIds[idx]}" not found in step "${step.id}".`);
+    for (const [k, v] of Object.entries(opt.stats || {})) {
+      stats[k] = Math.min(CREATION.maxStartStat, stats[k] + v);
+    }
+    for (const item of opt.items || []) {
+      if (!items.includes(item)) items.push(item);
+    }
+    Object.assign(flags, opt.setFlag || {});
+  });
+
+  return { stats, items, flags };
+}
+
+function meetsRequires(requires, state) {
+  if (!requires) return true;
+  if (requires.item && !state.items.includes(requires.item)) return false;
+  if (requires.flag && !state.flags[requires.flag]) return false;
+  return true;
+}
+
+function applyOutcome(outcome, state) {
+  if (outcome.reward?.stats) {
+    for (const [k, v] of Object.entries(outcome.reward.stats)) {
+      state.stats[k] = (state.stats[k] || 0) + v;
+    }
+  }
+  if (outcome.reward?.items) {
+    for (const item of outcome.reward.items) {
+      if (!state.items.includes(item)) state.items.push(item);
+    }
+  }
+  if (outcome.setFlag) {
+    Object.assign(state.flags, outcome.setFlag);
+  }
+  if (outcome.consumeItem) {
+    const idx = state.items.indexOf(outcome.consumeItem);
+    if (idx !== -1) state.items.splice(idx, 1);
+  }
+}
+
+function matchCondition(cond, state) {
+  if (cond.stat) return (state.stats[cond.stat] || 0) >= cond.min;
+  if (cond.flag) return Boolean(state.flags[cond.flag]);
+  if (cond.item) return state.items.includes(cond.item);
+  if (cond.any) return cond.any.some((c) => matchCondition(c, state));
+  if (cond.all) return cond.all.every((c) => matchCondition(c, state));
+  return false;
+}
+
+function evaluateEnding(state) {
+  for (const rule of ENDING_RULES) {
+    if (rule.default) return rule.id;
+    if (rule.all && rule.all.every((c) => matchCondition(c, state))) return rule.id;
+    if (rule.any && rule.any.some((c) => matchCondition(c, state))) return rule.id;
+    if (rule.twoStats) {
+      const count = Object.values(state.stats).filter((v) => v >= rule.twoStats.min).length;
+      if (count >= 2) return rule.id;
+    }
+  }
+  return "end_ashes";
+}
+
+function runRoute(route) {
+  const state = createCharacter(route.creation);
+  let currentNodeId = STORY.start;
+
+  for (const choiceId of route.choices) {
+    const node = STORY.nodes[currentNodeId];
+    assert(Boolean(node), `[${route.name}] Unknown node "${currentNodeId}".`);
+    const choice = (node.choices || []).find((c) => c.id === choiceId);
+    assert(Boolean(choice), `[${route.name}] Choice "${choiceId}" not found in "${currentNodeId}".`);
+    assert(
+      meetsRequires(choice.requires, state),
+      `[${route.name}] Requirements not met for choice "${choiceId}" in "${currentNodeId}".`
+    );
+
+    const activeCheck = choice.combat || choice.check;
+    if (activeCheck) {
+      const bonus = activeCheck.bonusItem && state.items.includes(activeCheck.bonusItem) ? 1 : 0;
+      const total = (state.stats[activeCheck.stat] || 0) + bonus;
+      const branch = total >= activeCheck.threshold ? activeCheck.success : activeCheck.fail;
+      applyOutcome(branch, state);
+      currentNodeId = branch.nextNode;
+    } else {
+      applyOutcome(choice, state);
+      currentNodeId = choice.nextNode;
+    }
+
+    if (currentNodeId === "__evaluate__") {
+      currentNodeId = evaluateEnding(state);
+    }
+  }
+
+  assert(
+    currentNodeId === route.expectedEnding,
+    `[${route.name}] Expected "${route.expectedEnding}", got "${currentNodeId}" (stats=${JSON.stringify(state.stats)}, items=${JSON.stringify(state.items)}, flags=${JSON.stringify(Object.keys(state.flags))})`
+  );
+
+  if (route.verify) {
+    route.verify(state);
+  }
+
+  console.log(
+    `[PASS] ${route.name} -> ${currentNodeId} | stats=${JSON.stringify(state.stats)} | items=[${state.items.join(", ")}]`
+  );
+}
+
+// --------------------------------------------------
+// 3. 8 Uçtan Uca Rota (5 Final + Tüm Alt Dallar + Fail/Consume Testleri)
+// --------------------------------------------------
+const ROUTES = [
+  {
+    name: "1. Shadow Ending (INT + treason_proof + gold_pouch consumed)",
+    creation: ["merchant", "abbey", "brother"],
+    choices: [
+      "s1_01_a", "s1_02_b", "s1_03_b", "s1_04_a",
+      "s2_a1_a", "s2_a2_a", "s2_a3_b", "s2_merge_b",
+      "s3_01_c", "s3_02_d", "s3_03_proof"
+    ],
+    expectedEnding: "end_shadow",
+    verify: (state) => {
+      assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
+      assert(state.items.includes("secret_letter"), "secret_letter should be awarded in s2_a3_b.");
+    }
+  },
+  {
+    name: "2. Lord Ending via Family Seal (CHA + family_seal preserved)",
+    creation: ["lord", "guard", "banner"],
+    choices: [
+      "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
+      "s2_a1_a", "s2_a2_c", "s2_a3_d", "s2_merge_d",
+      "s3_01_c", "s3_02_b", "s3_03_seal"
+    ],
+    expectedEnding: "end_lord",
+    verify: (state) => {
+      assert(state.items.includes("family_seal"), "family_seal must never be consumed.");
+    }
+  },
+  {
+    name: "3. Lord Ending via People Support (CHA + Black Crow + gold_pouch consumed)",
+    creation: ["merchant", "guard", "banner"],
+    choices: [
+      "s1_01_c", "s1_02_b", "s1_03_b", "s1_04_b",
+      "s2_b1_b", "s2_b2_b", "s2_b3_c", "s2_merge_a",
+      "s3_01_c", "s3_02_b", "s3_03_people"
+    ],
+    expectedEnding: "end_lord",
+    verify: (state) => {
+      assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
+      assert(Boolean(state.flags.people_support), "people_support should be set in s2_b2_b.");
+    }
+  },
+  {
+    name: "4. Blade Ending via STR (combat + master_dagger +1 Gear)",
+    creation: ["smith", "arena", "revenge"],
+    choices: [
+      "s1_01_b", "s1_02_d", "s1_03_c", "s1_04_a",
+      "s2_a1_b", "s2_a2_b", "s2_a3_d", "s2_merge_c",
+      "s3_01_a", "s3_02_a", "s3_03_raid"
+    ],
+    expectedEnding: "end_blade"
+  },
+  {
+    name: "5. Blade Ending via AGI (combat + hunter_cloak +1 Gear)",
+    creation: ["hunter", "docks", "freedom"],
+    choices: [
+      "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_b",
+      "s2_b1_c", "s2_b2_c", "s2_b3_b", "s2_merge_c",
+      "s3_01_b", "s3_02_c", "s3_03_raid"
+    ],
+    expectedEnding: "end_blade"
+  },
+  {
+    name: "6. Balance Ending (STR 6 + AGI 6, no stat inflation from +1 Gear)",
+    creation: ["hunter", "abbey", "revenge"],
+    choices: [
+      "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_a",
+      "s2_a1_b", "s2_a2_c", "s2_a3_d", "s2_merge_c",
+      "s3_01_c", "s3_02_d", "s3_03_a"
+    ],
+    expectedEnding: "end_balance"
+  },
+  {
+    name: "7. Ashes Ending (Vane path + wounded_road, camp_suspicion, gate_scarred)",
+    creation: ["smith", "docks", "brother"],
+    choices: [
+      "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
+      "s2_a1_c", "s2_a2_a", "s2_a3_d", "s2_merge_c",
+      "s3_01_c", "s3_02_b", "s3_03_a"
+    ],
+    expectedEnding: "end_ashes",
+    verify: (state) => {
+      assert(Boolean(state.flags.wounded_road), "wounded_road should trigger on s1_02_b fail.");
+      assert(Boolean(state.flags.camp_suspicion), "camp_suspicion should trigger on s2_a2_a fail.");
+      assert(Boolean(state.flags.gate_scarred), "gate_scarred should trigger on s3_02_b fail.");
+    }
+  },
+  {
+    name: "8. Ashes Ending (Crow path + convoy_burned fail flag)",
+    creation: ["smith", "docks", "brother"],
+    choices: [
+      "s1_01_c", "s1_02_c", "s1_03_c", "s1_04_b",
+      "s2_b1_b", "s2_b2_b", "s2_b3_c", "s2_merge_c",
+      "s3_01_c", "s3_02_d", "s3_03_a"
+    ],
+    expectedEnding: "end_ashes",
+    verify: (state) => {
+      assert(Boolean(state.flags.convoy_burned), "convoy_burned should trigger on s2_b2_b fail.");
+    }
+  }
+];
+
+ROUTES.forEach(runRoute);
+
+if (failures > 0) {
+  console.error(`\n[ERROR] Simulation finished with ${failures} failure(s).`);
+  process.exit(1);
+}
+
+console.log(`\n[OK] All ${ROUTES.length} routes and Phase 1 contract checks passed.`);
