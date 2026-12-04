@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
   <div id="storage-warning" class="banner-warning hidden" role="alert">
     Browser storage is unavailable. Your journey will continue without saving.
   </div>
@@ -42,6 +45,11 @@
 
       <div class="creation-layout">
         <div class="creation-form">
+          <div id="archetypes-panel" class="archetypes-panel panel">
+            <span class="label-small">Quick-Start Archetypes (Optional)</span>
+            <div id="archetypes-grid" class="archetype-grid"></div>
+          </div>
+
           <div class="field-group">
             <label for="player-name-input" class="field-label">Your Name</label>
             <input
@@ -89,16 +97,31 @@
       </div>
     </section>
 
+    <!-- 2.75 ACT MAP TRANSITION SCREEN -->
+    <section id="map-screen" class="screen card hidden" aria-labelledby="map-title">
+      <div class="screen-body map-body">
+        <p id="map-act-eyebrow" class="eyebrow">Realm March</p>
+        <h2 id="map-title" class="scene-title"></h2>
+        <div id="map-route-visual" class="map-track" aria-hidden="true"></div>
+        <p id="map-text" class="scene-text map-dispatch"></p>
+        <div class="center-text">
+          <button id="btn-map-continue" class="btn btn-primary" type="button">
+            Continue March <span class="key-hint">[Enter]</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- 3. GAMEPLAY SCREEN -->
     <section id="game-screen" class="screen card hidden">
       <header class="hud-bar">
         <div id="hud-stats" class="hud-stats" aria-live="polite"></div>
         <div class="hud-right">
           <div id="hud-items" class="hud-items" aria-live="polite"></div>
-          <button id="btn-open-chronicle" class="btn btn-icon" type="button" title="Chronicle (J)">
+          <button id="btn-open-chronicle" class="btn btn-icon" type="button" title="Chronicle, Lore & Achievements (J)">
             Chronicle [J]
           </button>
-          <button id="btn-toggle-audio" class="btn btn-icon" type="button" aria-label="Toggle sound" title="Toggle sound (M)">
+          <button id="btn-toggle-audio" class="btn btn-icon" type="button" aria-label="Toggle sound" title="Toggle sound & ambience (M)">
             Sound: Off [M]
           </button>
           <button id="btn-open-menu" class="btn btn-icon btn-menu-exit" type="button" title="Menu or Restart">
@@ -111,11 +134,12 @@
         <img id="scene-image" src="" alt="Scene illustration" />
       </div>
 
-      <article id="scene-content" class="scene-content" aria-live="polite">
+      <article id="scene-content" class="scene-content" title="Click or press Space to complete text">
         <p id="scene-act" class="eyebrow scene-act hidden"></p>
         <h2 id="scene-title" class="scene-title"></h2>
         <div id="scene-text" class="scene-text"></div>
         <div id="scene-extra-text" class="scene-extra-text"></div>
+        <p id="scene-echo-whisper" class="echo-whisper hidden"></p>
       </article>
 
       <!-- Choices Container -->
@@ -161,11 +185,16 @@
             <h4>Key Decisions</h4>
             <ul id="summary-flags" class="bullet-list"></ul>
           </div>
+          <div id="summary-untaken-box" class="summary-untaken hidden">
+            <h4>Paths Untaken</h4>
+            <p id="summary-untaken" class="muted"></p>
+          </div>
         </div>
 
         <div class="ending-actions center-text">
           <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
           <button id="btn-open-codex-ending" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
+          <button id="btn-download-chronicle" class="btn btn-secondary" type="button">Save Scroll (.txt)</button>
         </div>
       </div>
     </section>
@@ -178,21 +207,52 @@
       <ul class="bullet-list">
         <li><strong>Attributes:</strong> Strength, Intellect, Charisma, and Agility start at a base of 2 and scale up to 6 during character creation.</li>
         <li><strong>Deterministic Checks:</strong> No dice rolls. If your attribute (plus any <code>+1 Gear</code> bonus) meets or exceeds the threshold, you succeed; otherwise, the story adapts to your failure.</li>
-        <li><strong>Gated &amp; Costly Choices:</strong> Specific items or past oaths unlock unique paths, while some actions spend consumable gear.</li>
-        <li><strong>Controls:</strong> Use keys <code>1</code>–<code>4</code> to choose, <code>Enter</code>/<code>Space</code> to continue, <code>J</code> for Chronicle, <code>M</code> for Sound, and <code>Esc</code> to close dialogs.</li>
+        <li><strong>Gear &amp; Relics:</strong> Click any item badge in your top HUD to inspect its lore and tactical effect.</li>
+        <li><strong>Controls:</strong> Use <code>1</code>–<code>4</code> to choose, <code>Enter</code>/<code>Space</code> to skip typewriter or continue, <code>J</code> for Chronicle, <code>M</code> for Sound, and <code>Esc</code> to close dialogs.</li>
       </ul>
       <button id="btn-close-modal" class="btn btn-primary" type="button">Close</button>
     </div>
   </div>
 
-  <!-- CHRONICLE MODAL -->
+  <!-- CHRONICLE, LORE & ACHIEVEMENTS MODAL -->
   <div id="chronicle-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chronicle-title">
     <div class="modal-card modal-wide card">
       <div class="modal-header">
-        <h3 id="chronicle-title">Chronicle — Journey Log</h3>
+        <h3 id="chronicle-title">Chronicle</h3>
         <button id="btn-close-chronicle" class="btn btn-icon" type="button" aria-label="Close Chronicle">Esc</button>
       </div>
-      <div id="chronicle-list" class="chronicle-list"></div>
+
+      <div class="chronicle-tabs" role="tablist">
+        <button id="tab-btn-log" class="btn btn-icon tab-btn active" type="button" data-tab="log">Journey Log</button>
+        <button id="tab-btn-lore" class="btn btn-icon tab-btn" type="button" data-tab="lore">Realm Lore</button>
+        <button id="tab-btn-achievements" class="btn btn-icon tab-btn" type="button" data-tab="achievements">Achievements</button>
+      </div>
+
+      <div id="chronicle-panel-log" class="chronicle-tab-panel">
+        <div id="oath-compass-box" class="oath-compass panel"></div>
+        <div id="chronicle-list" class="chronicle-list"></div>
+      </div>
+
+      <div id="chronicle-panel-lore" class="chronicle-tab-panel hidden">
+        <div id="lore-list" class="codex-grid"></div>
+      </div>
+
+      <div id="chronicle-panel-achievements" class="chronicle-tab-panel hidden">
+        <div id="achievements-list" class="codex-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEM LORE MODAL -->
+  <div id="item-lore-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-lore-title">
+    <div class="modal-card card">
+      <div class="modal-header">
+        <span id="item-lore-tag" class="codex-badge">Relic &amp; Gear</span>
+        <button id="btn-close-item-lore" class="btn btn-icon" type="button" aria-label="Close Item Lore">Esc</button>
+      </div>
+      <h3 id="item-lore-title">Item Title</h3>
+      <p id="item-lore-story" class="scene-text"></p>
+      <p id="item-lore-effect" class="summary-reason"></p>
     </div>
   </div>
 
