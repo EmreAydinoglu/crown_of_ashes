@@ -232,11 +232,13 @@ function checkNarrativeFlagReaders() {
   });
 }
 
-// 7. Tüm eşyaların tanımı ve kullanımı
+// 7. Tüm eşyaların tanımı, kullanımı ve consumeItem güvenliği
 function checkItemsUsage() {
   const declaredItems = new Set(Object.keys(LABELS?.items || {}));
   const grantedItems = new Set();
   const referencedItems = new Set();
+  const consumedItems = new Set();
+  const endingRuleItems = new Set();
 
   (CREATION?.steps || []).forEach((step) => {
     (step.options || []).forEach((opt) => {
@@ -256,7 +258,10 @@ function checkItemsUsage() {
       const activeCheck = choice.check || choice.combat;
       if (activeCheck?.bonusItem) referencedItems.add(activeCheck.bonusItem);
       getChoiceOutcomes(choice).forEach((out) => {
-        if (out.consumeItem) referencedItems.add(out.consumeItem);
+        if (out.consumeItem) {
+          referencedItems.add(out.consumeItem);
+          consumedItems.add(out.consumeItem);
+        }
         (out.reward?.items || []).forEach((item) => {
           grantedItems.add(item);
           referencedItems.add(item);
@@ -267,7 +272,10 @@ function checkItemsUsage() {
 
   function collectRuleItems(cond) {
     if (!cond) return;
-    if (cond.item) referencedItems.add(cond.item);
+    if (cond.item) {
+      referencedItems.add(cond.item);
+      endingRuleItems.add(cond.item);
+    }
     if (cond.any) cond.any.forEach(collectRuleItems);
     if (cond.all) cond.all.forEach(collectRuleItems);
   }
@@ -279,6 +287,12 @@ function checkItemsUsage() {
     }
     if (!grantedItems.has(item)) {
       errors.push(`Item "${item}" is required or checked but never granted to the player.`);
+    }
+  });
+
+  consumedItems.forEach((item) => {
+    if (endingRuleItems.has(item)) {
+      errors.push(`Protected item "${item}" is referenced in ENDING_RULES and must never be consumed.`);
     }
   });
 }
@@ -304,7 +318,7 @@ function checkEndingRules() {
   }
 }
 
-// 9. Her finalde endingId, badge, summaryReason ve text bulunması
+// 9. Her finalde endingId, badge, summaryReason, text ve hint bulunması
 function checkEndingSummaries() {
   Object.entries(STORY.nodes || {}).forEach(([nodeId, node]) => {
     if (!node.ending) return;
@@ -319,10 +333,79 @@ function checkEndingSummaries() {
     if (!node.text || typeof node.text !== "string") {
       errors.push(`Ending node "${nodeId}" is missing "text".`);
     }
+    if (!node.hint || typeof node.hint !== "string" || !node.hint.trim()) {
+      errors.push(`Ending node "${nodeId}" is missing a valid "hint" for the Endings Codex.`);
+    }
   });
 }
 
-// 10. assets/images/ altındaki tüm referans dosyalarının diskte varlığı
+// 10. Faz 3 Veri Sözleşmesi: prologue, prologueTitle, act, resultText ve placeholder kontrolü
+function checkPhase3Contract() {
+  if (!STORY.prologueTitle || typeof STORY.prologueTitle !== "string" || !STORY.prologueTitle.trim()) {
+    errors.push('STORY.prologueTitle is missing or empty.');
+  }
+  if (!STORY.prologue || typeof STORY.prologue !== "string" || !STORY.prologue.trim()) {
+    errors.push('STORY.prologue is missing or empty.');
+  }
+
+  const allStrings = [];
+  if (typeof STORY.prologueTitle === "string") allStrings.push({ loc: "STORY.prologueTitle", text: STORY.prologueTitle });
+  if (typeof STORY.prologue === "string") allStrings.push({ loc: "STORY.prologue", text: STORY.prologue });
+
+  Object.entries(STORY.nodes || {}).forEach(([nodeId, node]) => {
+    if (typeof node.title === "string") allStrings.push({ loc: `${nodeId}.title`, text: node.title });
+    if (typeof node.text === "string") allStrings.push({ loc: `${nodeId}.text`, text: node.text });
+    if (typeof node.hint === "string") allStrings.push({ loc: `${nodeId}.hint`, text: node.hint });
+    if (typeof node.summaryReason === "string") {
+      allStrings.push({ loc: `${nodeId}.summaryReason`, text: node.summaryReason });
+    }
+
+    (node.extraText || []).forEach((entry, idx) => {
+      if (typeof entry.text === "string") {
+        allStrings.push({ loc: `${nodeId}.extraText[${idx}]`, text: entry.text });
+      }
+    });
+
+    if (node.ending) return;
+
+    if (!node.act || typeof node.act !== "string" || !node.act.trim()) {
+      errors.push(`Non-ending node "${nodeId}" is missing required "act" label.`);
+    }
+
+    (node.choices || []).forEach((choice, idx) => {
+      if (typeof choice.label === "string") {
+        allStrings.push({ loc: `${nodeId}.choices[${idx}].label`, text: choice.label });
+      }
+      const activeCheck = choice.check || choice.combat;
+      if (!activeCheck) {
+        if (!choice.resultText || typeof choice.resultText !== "string" || !choice.resultText.trim()) {
+          errors.push(`Uncontrolled choice "${choice.label}" in node "${nodeId}" is missing required "resultText".`);
+        } else {
+          allStrings.push({ loc: `${nodeId}.choices[${idx}].resultText`, text: choice.resultText });
+        }
+      } else {
+        if (typeof activeCheck.success?.text === "string") {
+          allStrings.push({ loc: `${nodeId}.choices[${idx}].success.text`, text: activeCheck.success.text });
+        }
+        if (typeof activeCheck.fail?.text === "string") {
+          allStrings.push({ loc: `${nodeId}.choices[${idx}].fail.text`, text: activeCheck.fail.text });
+        }
+      }
+    });
+  });
+
+  const placeholderRegex = /\{([^{}]+)\}/g;
+  allStrings.forEach(({ loc, text }) => {
+    let match;
+    while ((match = placeholderRegex.exec(text)) !== null) {
+      if (match[1] !== "name") {
+        errors.push(`Invalid placeholder "{${match[1]}}" in ${loc} (only "{name}" is allowed).`);
+      }
+    }
+  });
+}
+
+// 11. assets/images/ altındaki tüm referans dosyalarının diskte varlığı
 function checkAssetPaths() {
   const imagePaths = new Set([
     "assets/images/bg_cover.webp",
@@ -350,6 +433,7 @@ checkNarrativeFlagReaders();
 checkItemsUsage();
 checkEndingRules();
 checkEndingSummaries();
+checkPhase3Contract();
 checkAssetPaths();
 
 if (warnings.length > 0) {
@@ -361,4 +445,4 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-console.log(`[OK] ${path.basename(targetFile)} passed all 10 validation checks.`);
+console.log(`[OK] ${path.basename(targetFile)} passed all validation checks.`);

@@ -27,6 +27,7 @@
         <div class="button-stack">
           <button id="btn-new-game" class="btn btn-primary" type="button">New Adventure</button>
           <button id="btn-continue-game" class="btn btn-secondary hidden" type="button">Continue Journey</button>
+          <button id="btn-open-codex-start" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
           <button id="btn-how-to-play" class="btn btn-ghost" type="button">How to Play</button>
         </div>
       </div>
@@ -74,23 +75,44 @@
       </div>
     </section>
 
+    <!-- 2.5 PROLOGUE SCREEN (HUD-LESS) -->
+    <section id="prologue-screen" class="screen card hidden" aria-labelledby="prologue-title">
+      <div class="screen-body prologue-body">
+        <p class="eyebrow">Prologue</p>
+        <h2 id="prologue-title" class="scene-title"></h2>
+        <div id="prologue-text" class="scene-text prologue-text"></div>
+        <div class="center-text">
+          <button id="btn-take-road" class="btn btn-primary" type="button">
+            Take the Road <span class="key-hint">[Enter]</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
     <!-- 3. GAMEPLAY SCREEN -->
     <section id="game-screen" class="screen card hidden">
       <header class="hud-bar">
-        <div id="hud-stats" class="hud-stats"></div>
+        <div id="hud-stats" class="hud-stats" aria-live="polite"></div>
         <div class="hud-right">
-          <div id="hud-items" class="hud-items"></div>
-          <button id="btn-toggle-audio" class="btn btn-icon" type="button" aria-label="Toggle sound">
-            Sound: Off
+          <div id="hud-items" class="hud-items" aria-live="polite"></div>
+          <button id="btn-open-chronicle" class="btn btn-icon" type="button" title="Chronicle (J)">
+            Chronicle [J]
+          </button>
+          <button id="btn-toggle-audio" class="btn btn-icon" type="button" aria-label="Toggle sound" title="Toggle sound (M)">
+            Sound: Off [M]
+          </button>
+          <button id="btn-open-menu" class="btn btn-icon btn-menu-exit" type="button" title="Menu or Restart">
+            Menu
           </button>
         </div>
       </header>
 
-      <div class="media-frame">
+      <div id="scene-media-frame" class="media-frame">
         <img id="scene-image" src="" alt="Scene illustration" />
       </div>
 
-      <article class="scene-content">
+      <article id="scene-content" class="scene-content" aria-live="polite">
+        <p id="scene-act" class="eyebrow scene-act hidden"></p>
         <h2 id="scene-title" class="scene-title"></h2>
         <div id="scene-text" class="scene-text"></div>
         <div id="scene-extra-text" class="scene-extra-text"></div>
@@ -99,12 +121,15 @@
       <!-- Choices Container -->
       <div id="choices-container" class="choices-list"></div>
 
-      <!-- Check Result Box -->
+      <!-- Outcome / Check Result Box -->
       <div id="result-box" class="result-box hidden" aria-live="polite">
         <span id="result-badge" class="result-badge"></span>
         <p id="result-text" class="result-text"></p>
         <p id="result-reward" class="result-reward hidden"></p>
-        <button id="btn-result-continue" class="btn btn-primary" type="button">Continue</button>
+        <p id="result-spent" class="result-spent hidden"></p>
+        <button id="btn-result-continue" class="btn btn-primary" type="button">
+          Continue <span class="key-hint">[Enter]</span>
+        </button>
       </div>
     </section>
 
@@ -138,8 +163,9 @@
           </div>
         </div>
 
-        <div class="center-text">
+        <div class="ending-actions center-text">
           <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+          <button id="btn-open-codex-ending" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
         </div>
       </div>
     </section>
@@ -151,15 +177,51 @@
       <h3 id="modal-title">How to Play</h3>
       <ul class="bullet-list">
         <li><strong>Attributes:</strong> Strength, Intellect, Charisma, and Agility start at a base of 2 and scale up to 6 during character creation.</li>
-        <li><strong>Deterministic Checks:</strong> No dice rolls. If your attribute meets or exceeds the threshold, you succeed; otherwise, the story adapts to your failure.</li>
-        <li><strong>Gated Choices:</strong> Specific items or background traits unlock unique actions.</li>
-        <li><strong>Endings:</strong> Five distinct endings await based on your final attributes, relics, and allegiance.</li>
+        <li><strong>Deterministic Checks:</strong> No dice rolls. If your attribute (plus any <code>+1 Gear</code> bonus) meets or exceeds the threshold, you succeed; otherwise, the story adapts to your failure.</li>
+        <li><strong>Gated &amp; Costly Choices:</strong> Specific items or past oaths unlock unique paths, while some actions spend consumable gear.</li>
+        <li><strong>Controls:</strong> Use keys <code>1</code>–<code>4</code> to choose, <code>Enter</code>/<code>Space</code> to continue, <code>J</code> for Chronicle, <code>M</code> for Sound, and <code>Esc</code> to close dialogs.</li>
       </ul>
       <button id="btn-close-modal" class="btn btn-primary" type="button">Close</button>
     </div>
   </div>
 
-  <!-- Day 1 uses stub data; replaced with js/story_data.js on Day 2 -->
+  <!-- CHRONICLE MODAL -->
+  <div id="chronicle-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chronicle-title">
+    <div class="modal-card modal-wide card">
+      <div class="modal-header">
+        <h3 id="chronicle-title">Chronicle — Journey Log</h3>
+        <button id="btn-close-chronicle" class="btn btn-icon" type="button" aria-label="Close Chronicle">Esc</button>
+      </div>
+      <div id="chronicle-list" class="chronicle-list"></div>
+    </div>
+  </div>
+
+  <!-- ENDINGS CODEX MODAL -->
+  <div id="codex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codex-modal-title">
+    <div class="modal-card modal-wide card">
+      <div class="modal-header">
+        <h3 id="codex-modal-title">Endings Codex (0 / 5)</h3>
+        <button id="btn-close-codex" class="btn btn-icon" type="button" aria-label="Close Endings Codex">Esc</button>
+      </div>
+      <div id="codex-list" class="codex-grid"></div>
+    </div>
+  </div>
+
+  <!-- MENU / RESTART CONFIRMATION MODAL -->
+  <div id="menu-confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="menu-confirm-title">
+    <div class="modal-card card">
+      <h3 id="menu-confirm-title">Leave Current Scene?</h3>
+      <p class="muted modal-desc">
+        Your progress is saved automatically. You can return to the title screen and resume later, or abandon this run to start fresh.
+      </p>
+      <div class="button-stack">
+        <button id="btn-menu-save-exit" class="btn btn-primary" type="button">Save &amp; Title Screen</button>
+        <button id="btn-menu-restart" class="btn btn-danger" type="button">Abandon &amp; Restart</button>
+        <button id="btn-menu-cancel" class="btn btn-ghost" type="button">Resume Game</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/story_data.js"></script>
   <script src="js/engine.js"></script>
 </body>

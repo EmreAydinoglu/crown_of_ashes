@@ -1,19 +1,26 @@
 (function () {
-  const SCREENS = ["start-screen", "creation-screen", "game-screen", "ending-screen"];
+  const SCREENS = ["start-screen", "creation-screen", "prologue-screen", "game-screen", "ending-screen"];
   const STORAGE_KEY = "crown_of_ashes_save_v1";
+  const ENDINGS_CODEX_KEY = "crown_of_ashes_endings_v1";
 
   let audioCtx = null;
   let audioEnabled = false;
+  let activeScreen = "start-screen";
 
-  const state = {
-    name: "",
-    creationAnswers: {},
-    stats: { str: 2, int: 2, cha: 2, agi: 2 },
-    items: [],
-    flags: {},
-    currentNode: STORY.start,
-    pendingNextNode: null
-  };
+  function createDefaultState() {
+    return {
+      name: "",
+      creationAnswers: {},
+      stats: { str: 2, int: 2, cha: 2, agi: 2 },
+      items: [],
+      flags: {},
+      history: [],
+      currentNode: STORY.start,
+      pendingNextNode: null
+    };
+  }
+
+  const state = createDefaultState();
 
   /* ---------------- STORAGE HELPERS ---------------- */
   function isStorageAvailable() {
@@ -45,7 +52,18 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || !parsed.currentNode || !STORY.nodes[parsed.currentNode]) return null;
-      return parsed;
+
+      const defaults = createDefaultState();
+      return {
+        ...defaults,
+        ...parsed,
+        creationAnswers:
+          parsed.creationAnswers && typeof parsed.creationAnswers === "object" ? parsed.creationAnswers : {},
+        stats: { ...defaults.stats, ...(parsed.stats || {}) },
+        items: Array.isArray(parsed.items) ? parsed.items : [],
+        flags: parsed.flags && typeof parsed.flags === "object" ? parsed.flags : {},
+        history: Array.isArray(parsed.history) ? parsed.history : []
+      };
     } catch (e) {
       return null;
     }
@@ -56,6 +74,47 @@
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
+  }
+
+  function getEndingIds() {
+    return Object.entries(STORY.nodes || {})
+      .filter(([, node]) => Boolean(node.ending))
+      .map(([id]) => id);
+  }
+
+  function loadUnlockedEndings() {
+    if (!hasStorage) return [];
+    try {
+      const raw = localStorage.getItem(ENDINGS_CODEX_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((id) => Boolean(STORY.nodes[id]?.ending));
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function recordUnlockedEnding(endingId) {
+    if (!hasStorage || !endingId || !STORY.nodes[endingId]?.ending) return;
+    try {
+      const unlocked = loadUnlockedEndings();
+      if (!unlocked.includes(endingId)) {
+        unlocked.push(endingId);
+        localStorage.setItem(ENDINGS_CODEX_KEY, JSON.stringify(unlocked));
+      }
+    } catch (e) {}
+    refreshCodexButtons();
+  }
+
+  function refreshCodexButtons() {
+    const total = getEndingIds().length || 5;
+    const count = loadUnlockedEndings().length;
+    const label = `Endings Codex (${count} / ${total})`;
+    const startBtn = document.getElementById("btn-open-codex-start");
+    const endBtn = document.getElementById("btn-open-codex-ending");
+    if (startBtn) startBtn.textContent = label;
+    if (endBtn) endBtn.textContent = label;
   }
 
   function refreshContinueButton() {
@@ -69,7 +128,7 @@
     }
   }
 
-  /* ---------------- WEB AUDIO SYNTH ---------------- */
+  /* ---------------- 16-BIT WEB AUDIO ARPEGGIOS ---------------- */
   function playTone(type) {
     if (!audioEnabled) return;
     try {
@@ -79,36 +138,79 @@
       }
       if (audioCtx.state === "suspended") audioCtx.resume();
 
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const now = audioCtx.currentTime;
+      const sequences = {
+        click: {
+          wave: "square",
+          vol: 0.045,
+          notes: [
+            { freq: 523.25, dur: 0.045 },
+            { freq: 659.25, dur: 0.055 }
+          ]
+        },
+        item: {
+          wave: "triangle",
+          vol: 0.08,
+          notes: [
+            { freq: 587.33, dur: 0.07 },
+            { freq: 880.0, dur: 0.07 },
+            { freq: 1174.66, dur: 0.14 }
+          ]
+        },
+        success: {
+          wave: "triangle",
+          vol: 0.085,
+          notes: [
+            { freq: 440.0, dur: 0.075 },
+            { freq: 554.37, dur: 0.075 },
+            { freq: 659.25, dur: 0.16 }
+          ]
+        },
+        fail: {
+          wave: "sawtooth",
+          vol: 0.055,
+          notes: [
+            { freq: 220.0, dur: 0.1 },
+            { freq: 185.0, dur: 0.1 },
+            { freq: 146.83, dur: 0.18 }
+          ]
+        },
+        ending: {
+          wave: "triangle",
+          vol: 0.085,
+          notes: [
+            { freq: 392.0, dur: 0.09 },
+            { freq: 493.88, dur: 0.09 },
+            { freq: 587.33, dur: 0.09 },
+            { freq: 783.99, dur: 0.12 },
+            { freq: 987.77, dur: 0.24 }
+          ]
+        }
+      };
 
-      if (type === "success") {
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(440, now);
-        osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
-      } else if (type === "fail") {
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(190, now);
-        osc.frequency.exponentialRampToValueAtTime(110, now + 0.25);
-      } else {
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(320, now);
-        osc.frequency.exponentialRampToValueAtTime(260, now + 0.08);
-      }
+      const seq = sequences[type] || sequences.click;
+      let cursor = audioCtx.currentTime;
 
-      gain.gain.setValueAtTime(0.08, now);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+      seq.notes.forEach((step) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = seq.wave;
+        osc.frequency.setValueAtTime(step.freq, cursor);
 
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.27);
+        gain.gain.setValueAtTime(seq.vol, cursor);
+        gain.gain.exponentialRampToValueAtTime(0.001, cursor + step.dur);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(cursor);
+        osc.stop(cursor + step.dur + 0.01);
+        cursor += step.dur * 0.92;
+      });
     } catch (e) {}
   }
 
   /* ---------------- UI & NAVIGATION ---------------- */
   function showScreen(screenId) {
+    activeScreen = screenId;
     SCREENS.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.toggle("hidden", id !== screenId);
@@ -128,6 +230,17 @@
     frame.classList.remove("no-image");
     img.onerror = () => frame.classList.add("no-image");
     img.src = src;
+  }
+
+  function triggerSceneFade() {
+    const contentEl = document.getElementById("scene-content");
+    const mediaEl = document.getElementById("scene-media-frame");
+    [contentEl, mediaEl].forEach((el) => {
+      if (!el) return;
+      el.classList.remove("scene-fade-in");
+      void el.offsetWidth;
+      el.classList.add("scene-fade-in");
+    });
   }
 
   /* ---------------- CHARACTER CREATION ---------------- */
@@ -172,9 +285,18 @@
 
     document.getElementById("preview-name").textContent = trimmed || "Unnamed Wanderer";
 
-    document.getElementById("preview-stats").innerHTML = Object.entries(LABELS.stats)
-      .map(([k, label]) => `<li><span>${label}</span><strong>${state.stats[k]}</strong></li>`)
-      .join("");
+    const previewStatsEl = document.getElementById("preview-stats");
+    previewStatsEl.innerHTML = "";
+    Object.entries(LABELS.stats).forEach(([k, label]) => {
+      const li = document.createElement("li");
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = label;
+      const valStrong = document.createElement("strong");
+      valStrong.textContent = String(state.stats[k]);
+      li.appendChild(nameSpan);
+      li.appendChild(valStrong);
+      previewStatsEl.appendChild(li);
+    });
 
     document.getElementById("preview-items").textContent = state.items.length
       ? state.items.map((id) => LABELS.items[id] || id).join(", ")
@@ -186,8 +308,7 @@
   }
 
   function renderCreationScreen() {
-    state.name = "";
-    state.creationAnswers = {};
+    Object.assign(state, createDefaultState());
     const nameInput = document.getElementById("player-name-input");
     nameInput.value = "";
 
@@ -225,13 +346,24 @@
           });
         }
 
-        btn.innerHTML = `
-          <div class="option-header">
-            <span>${opt.label}</span>
-            <span class="option-bonus">${bonusParts.join(" · ")}</span>
-          </div>
-          <p class="option-desc">${opt.description || ""}</p>
-        `;
+        const header = document.createElement("div");
+        header.className = "option-header";
+
+        const optLabel = document.createElement("span");
+        optLabel.textContent = opt.label;
+        header.appendChild(optLabel);
+
+        const optBonus = document.createElement("span");
+        optBonus.className = "option-bonus";
+        optBonus.textContent = bonusParts.join(" · ");
+        header.appendChild(optBonus);
+
+        const optDesc = document.createElement("p");
+        optDesc.className = "option-desc";
+        optDesc.textContent = opt.description || "";
+
+        btn.appendChild(header);
+        btn.appendChild(optDesc);
 
         btn.addEventListener("click", () => {
           playTone("click");
@@ -252,22 +384,45 @@
     showScreen("creation-screen");
   }
 
+  /* ---------------- PROLOGUE SCREEN ---------------- */
+  function showPrologueScreen() {
+    const titleEl = document.getElementById("prologue-title");
+    const textEl = document.getElementById("prologue-text");
+    titleEl.textContent = interpolateText(STORY.prologueTitle || "The Broken Realm");
+    textEl.textContent = interpolateText(STORY.prologue || "");
+    showScreen("prologue-screen");
+  }
+
   /* ---------------- GAMEPLAY ENGINE ---------------- */
   function interpolateText(rawText) {
     if (!rawText) return "";
     return rawText.replace(/\{name\}/g, state.name || "Wanderer");
   }
 
-  function renderHud() {
+  function renderHud(highlights = {}) {
+    const changedStats = new Set(highlights.stats || []);
+    const addedItems = new Set(highlights.items || []);
+
     const statsEl = document.getElementById("hud-stats");
-    statsEl.innerHTML = Object.entries(LABELS.stats)
-      .map(([key, label]) => `<span class="stat-pill">${label}: <strong>${state.stats[key]}</strong></span>`)
-      .join("");
+    statsEl.innerHTML = "";
+    Object.entries(LABELS.stats).forEach(([key, label]) => {
+      const pill = document.createElement("span");
+      pill.className = `stat-pill${changedStats.has(key) ? " hud-flash" : ""}`;
+      pill.textContent = `${label}: `;
+      const val = document.createElement("strong");
+      val.textContent = String(state.stats[key]);
+      pill.appendChild(val);
+      statsEl.appendChild(pill);
+    });
 
     const itemsEl = document.getElementById("hud-items");
-    itemsEl.innerHTML = state.items
-      .map((itemId) => `<span class="item-pill">${LABELS.items[itemId] || itemId}</span>`)
-      .join("");
+    itemsEl.innerHTML = "";
+    state.items.forEach((itemId) => {
+      const pill = document.createElement("span");
+      pill.className = `item-pill${addedItems.has(itemId) ? " hud-flash" : ""}`;
+      pill.textContent = LABELS.items[itemId] || itemId;
+      itemsEl.appendChild(pill);
+    });
   }
 
   function checkRequirements(req) {
@@ -284,24 +439,39 @@
     return { met: true, reason: "" };
   }
 
-  function applyOutcome(outcome) {
-    if (!outcome) return;
-    if (outcome.reward && outcome.reward.stats) {
-      Object.entries(outcome.reward.stats).forEach(([k, v]) => {
-        state.stats[k] = Math.max(0, (state.stats[k] || 0) + v);
-      });
-    }
-    if (outcome.reward && outcome.reward.items) {
-      outcome.reward.items.forEach((item) => {
-        if (!state.items.includes(item)) state.items.push(item);
-      });
-    }
-    if (outcome.consumeItem) {
-      state.items = state.items.filter((i) => i !== outcome.consumeItem);
-    }
-    if (outcome.setFlag) {
-      Object.assign(state.flags, outcome.setFlag);
-    }
+  function applyOutcome(outcome, rootChoice) {
+    const changes = { stats: [], items: [], spent: [] };
+    const sources = [];
+    if (rootChoice && rootChoice !== outcome) sources.push(rootChoice);
+    if (outcome) sources.push(outcome);
+
+    sources.forEach((src) => {
+      if (src.reward && src.reward.stats) {
+        Object.entries(src.reward.stats).forEach(([k, v]) => {
+          if (v !== 0) {
+            state.stats[k] = Math.max(0, (state.stats[k] || 0) + v);
+            if (!changes.stats.includes(k)) changes.stats.push(k);
+          }
+        });
+      }
+      if (src.reward && src.reward.items) {
+        src.reward.items.forEach((item) => {
+          if (!state.items.includes(item)) {
+            state.items.push(item);
+            if (!changes.items.includes(item)) changes.items.push(item);
+          }
+        });
+      }
+      if (src.consumeItem && state.items.includes(src.consumeItem)) {
+        state.items = state.items.filter((i) => i !== src.consumeItem);
+        if (!changes.spent.includes(src.consumeItem)) changes.spent.push(src.consumeItem);
+      }
+      if (src.setFlag) {
+        Object.assign(state.flags, src.setFlag);
+      }
+    });
+
+    return changes;
   }
 
   function matchesCondition(cond) {
@@ -326,6 +496,14 @@
     return "end_ashes";
   }
 
+  function getChoiceSpendItem(choice) {
+    if (choice.consumeItem) return choice.consumeItem;
+    const activeCheck = choice.check || choice.combat;
+    if (activeCheck?.success?.consumeItem) return activeCheck.success.consumeItem;
+    if (activeCheck?.fail?.consumeItem) return activeCheck.fail.consumeItem;
+    return null;
+  }
+
   function goToNode(nodeId) {
     const targetId = nodeId === "__evaluate__" ? evaluateEnding() : nodeId;
     const node = STORY.nodes[targetId];
@@ -336,13 +514,25 @@
     saveGame();
 
     if (node.ending) {
+      recordUnlockedEnding(node.endingId || targetId);
       clearSave();
       renderEnding(node);
       return;
     }
 
     renderHud();
+    triggerSceneFade();
     setFrameImage("scene-image", node.image);
+
+    const actEl = document.getElementById("scene-act");
+    if (node.act) {
+      actEl.textContent = node.act;
+      actEl.classList.remove("hidden");
+    } else {
+      actEl.textContent = "";
+      actEl.classList.add("hidden");
+    }
+
     document.getElementById("scene-title").textContent = interpolateText(node.title);
     document.getElementById("scene-text").textContent = interpolateText(node.text);
 
@@ -365,6 +555,8 @@
     choicesContainer.classList.remove("hidden");
     choicesContainer.innerHTML = "";
 
+    let openShortcutIndex = 0;
+
     (node.choices || []).forEach((choice) => {
       const reqCheck = checkRequirements(choice.requires);
       const btn = document.createElement("button");
@@ -372,25 +564,59 @@
       btn.className = `btn choice-btn${reqCheck.met ? "" : " locked"}`;
       btn.disabled = !reqCheck.met;
 
+      const mainSpan = document.createElement("span");
+      mainSpan.className = "choice-main";
+
+      if (reqCheck.met && openShortcutIndex < 4) {
+        openShortcutIndex += 1;
+        btn.dataset.shortcutKey = String(openShortcutIndex);
+        const keySpan = document.createElement("span");
+        keySpan.className = "key-badge";
+        keySpan.textContent = `[${openShortcutIndex}]`;
+        mainSpan.appendChild(keySpan);
+      }
+
       const labelSpan = document.createElement("span");
       labelSpan.textContent = interpolateText(choice.label);
-      btn.appendChild(labelSpan);
+      mainSpan.appendChild(labelSpan);
+      btn.appendChild(mainSpan);
+
+      const tagsWrap = document.createElement("span");
+      tagsWrap.className = "choice-tags";
 
       if (!reqCheck.met) {
         const lockTag = document.createElement("span");
         lockTag.className = "choice-tag locked-tag";
         lockTag.textContent = `[${reqCheck.reason}]`;
-        btn.appendChild(lockTag);
-      } else if (choice.check) {
-        const tag = document.createElement("span");
-        tag.className = "choice-tag";
-        tag.textContent = `[${LABELS.stats[choice.check.stat]} ${choice.check.threshold}]`;
-        btn.appendChild(tag);
-      } else if (choice.combat) {
-        const tag = document.createElement("span");
-        tag.className = "choice-tag";
-        tag.textContent = `[Duel: ${LABELS.stats[choice.combat.stat]} ${choice.combat.threshold}]`;
-        btn.appendChild(tag);
+        tagsWrap.appendChild(lockTag);
+      } else {
+        const spendId = getChoiceSpendItem(choice);
+        if (spendId) {
+          const spendTag = document.createElement("span");
+          spendTag.className = "choice-tag spend-tag";
+          spendTag.textContent = `[Spends: ${LABELS.items[spendId] || spendId}]`;
+          tagsWrap.appendChild(spendTag);
+        }
+
+        if (choice.check) {
+          const hasBonus = choice.check.bonusItem && state.items.includes(choice.check.bonusItem);
+          const bonusText = hasBonus ? " (+1 Gear)" : "";
+          const tag = document.createElement("span");
+          tag.className = "choice-tag";
+          tag.textContent = `[${LABELS.stats[choice.check.stat]} ${choice.check.threshold}${bonusText}]`;
+          tagsWrap.appendChild(tag);
+        } else if (choice.combat) {
+          const hasBonus = choice.combat.bonusItem && state.items.includes(choice.combat.bonusItem);
+          const bonusText = hasBonus ? " (+1 Gear)" : "";
+          const tag = document.createElement("span");
+          tag.className = "choice-tag combat-tag";
+          tag.textContent = `[Combat · ${LABELS.stats[choice.combat.stat]} ${choice.combat.threshold}${bonusText}]`;
+          tagsWrap.appendChild(tag);
+        }
+      }
+
+      if (tagsWrap.childNodes.length > 0) {
+        btn.appendChild(tagsWrap);
       }
 
       btn.addEventListener("click", () => handleChoice(choice));
@@ -398,12 +624,93 @@
     });
   }
 
+  function showResultCard({ variant, badgeText, bodyText, outcomeBranch, changes, nextNode }) {
+    const choicesContainer = document.getElementById("choices-container");
+    const resultBox = document.getElementById("result-box");
+    const badge = document.getElementById("result-badge");
+    const text = document.getElementById("result-text");
+    const rewardEl = document.getElementById("result-reward");
+    const spentEl = document.getElementById("result-spent");
+    const continueBtn = document.getElementById("btn-result-continue");
+
+    choicesContainer.classList.add("hidden");
+    resultBox.classList.remove("hidden", "is-success", "is-fail", "is-neutral");
+    resultBox.classList.add(variant);
+
+    badge.textContent = badgeText;
+    text.textContent = interpolateText(bodyText);
+
+    const rewards = [];
+    if (outcomeBranch?.reward?.stats) {
+      Object.entries(outcomeBranch.reward.stats).forEach(([k, v]) => {
+        rewards.push(`${v >= 0 ? "+" : ""}${v} ${LABELS.stats[k]}`);
+      });
+    }
+    if (outcomeBranch?.reward?.items) {
+      outcomeBranch.reward.items.forEach((itemId) => {
+        rewards.push(`Acquired: ${LABELS.items[itemId] || itemId}`);
+      });
+    }
+    if (rewards.length) {
+      rewardEl.textContent = rewards.join(" | ");
+      rewardEl.classList.remove("hidden");
+    } else {
+      rewardEl.textContent = "";
+      rewardEl.classList.add("hidden");
+    }
+
+    if (changes?.spent?.length) {
+      spentEl.textContent = `Spent: ${changes.spent.map((id) => LABELS.items[id] || id).join(", ")}`;
+      spentEl.classList.remove("hidden");
+    } else {
+      spentEl.textContent = "";
+      spentEl.classList.add("hidden");
+    }
+
+    continueBtn.onclick = () => {
+      playTone("click");
+      goToNode(nextNode);
+    };
+  }
+
+  function recordHistoryEntry(choice, outcomeType) {
+    const currentNodeObj = STORY.nodes[state.currentNode];
+    state.history.push({
+      nodeId: state.currentNode,
+      sceneTitle: interpolateText(currentNodeObj?.title || state.currentNode),
+      choiceLabel: interpolateText(choice.label),
+      outcome: outcomeType
+    });
+  }
+
   function handleChoice(choice) {
     const activeCheck = choice.check || choice.combat;
 
     if (!activeCheck) {
-      playTone("click");
-      applyOutcome(choice);
+      recordHistoryEntry(choice, "neutral");
+      const changes = applyOutcome(choice, null);
+      renderHud(changes);
+
+      if (changes.items.length > 0) {
+        playTone("item");
+      } else {
+        playTone("click");
+      }
+
+      if (choice.resultText) {
+        state.pendingNextNode = choice.nextNode;
+        saveGame();
+        showResultCard({
+          variant: "is-neutral",
+          badgeText: "OUTCOME",
+          bodyText: choice.resultText,
+          outcomeBranch: choice,
+          changes,
+          nextNode: choice.nextNode
+        });
+        return;
+      }
+
       goToNode(choice.nextNode);
       return;
     }
@@ -414,75 +721,193 @@
     const passed = totalPower >= activeCheck.threshold;
     const branch = passed ? activeCheck.success : activeCheck.fail;
 
-    playTone(passed ? "success" : "fail");
-    applyOutcome(branch);
-    renderHud();
+    recordHistoryEntry(choice, passed ? "success" : "fail");
+    const changes = applyOutcome(branch, choice);
+    renderHud(changes);
+
+    if (passed && changes.items.length > 0) {
+      playTone("item");
+    } else {
+      playTone(passed ? "success" : "fail");
+    }
+
     state.pendingNextNode = branch.nextNode;
     saveGame();
 
-    const choicesContainer = document.getElementById("choices-container");
-    const resultBox = document.getElementById("result-box");
-    const badge = document.getElementById("result-badge");
-    const text = document.getElementById("result-text");
-    const rewardEl = document.getElementById("result-reward");
-    const continueBtn = document.getElementById("btn-result-continue");
-
-    choicesContainer.classList.add("hidden");
-    resultBox.classList.remove("hidden", "is-success", "is-fail");
-    resultBox.classList.add(passed ? "is-success" : "is-fail");
-
     const statName = LABELS.stats[activeCheck.stat];
     const powerLabel = bonus > 0 ? `${statVal}+1 (Gear)` : `${statVal}`;
-    badge.textContent = passed
-      ? `Success: ${statName} ${powerLabel} >= ${activeCheck.threshold}`
-      : `Failed: ${statName} ${powerLabel} < ${activeCheck.threshold}`;
-    text.textContent = interpolateText(branch.text);
+    const prefix = choice.combat ? "Combat " : "";
+    const badgeText = passed
+      ? `${prefix}Success: ${statName} ${powerLabel} >= ${activeCheck.threshold}`
+      : `${prefix}Failed: ${statName} ${powerLabel} < ${activeCheck.threshold}`;
 
-    const rewards = [];
-    if (branch.reward && branch.reward.stats) {
-      Object.entries(branch.reward.stats).forEach(([k, v]) => {
-        rewards.push(`${v >= 0 ? "+" : ""}${v} ${LABELS.stats[k]}`);
-      });
-    }
-    if (branch.reward && branch.reward.items) {
-      branch.reward.items.forEach((itemId) => {
-        rewards.push(`Acquired: ${LABELS.items[itemId] || itemId}`);
-      });
-    }
-    if (rewards.length) {
-      rewardEl.textContent = rewards.join(" | ");
-      rewardEl.classList.remove("hidden");
-    } else {
-      rewardEl.classList.add("hidden");
-    }
-
-    continueBtn.onclick = () => {
-      playTone("click");
-      goToNode(branch.nextNode);
-    };
+    showResultCard({
+      variant: passed ? "is-success" : "is-fail",
+      badgeText,
+      bodyText: branch.text,
+      outcomeBranch: branch,
+      changes,
+      nextNode: branch.nextNode
+    });
   }
 
   function renderEnding(node) {
+    playTone("ending");
     setFrameImage("ending-image", node.image);
     document.getElementById("ending-badge").textContent = node.badge || "Ending";
     document.getElementById("ending-title").textContent = interpolateText(node.title);
     document.getElementById("ending-text").textContent = interpolateText(node.text);
     document.getElementById("summary-reason").textContent = interpolateText(node.summaryReason || "");
 
-    document.getElementById("summary-stats").innerHTML = Object.entries(LABELS.stats)
-      .map(([k, label]) => `<li><span>${label}</span><strong>${state.stats[k]}</strong></li>`)
-      .join("");
+    const summaryStatsEl = document.getElementById("summary-stats");
+    summaryStatsEl.innerHTML = "";
+    Object.entries(LABELS.stats).forEach(([k, label]) => {
+      const li = document.createElement("li");
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = label;
+      const valStrong = document.createElement("strong");
+      valStrong.textContent = String(state.stats[k]);
+      li.appendChild(nameSpan);
+      li.appendChild(valStrong);
+      summaryStatsEl.appendChild(li);
+    });
 
-    document.getElementById("summary-items").innerHTML = state.items.length
-      ? state.items.map((id) => `<li>${LABELS.items[id] || id}</li>`).join("")
-      : "<li>None</li>";
+    const summaryItemsEl = document.getElementById("summary-items");
+    summaryItemsEl.innerHTML = "";
+    if (state.items.length) {
+      state.items.forEach((id) => {
+        const li = document.createElement("li");
+        li.textContent = LABELS.items[id] || id;
+        summaryItemsEl.appendChild(li);
+      });
+    } else {
+      const li = document.createElement("li");
+      li.textContent = "None";
+      summaryItemsEl.appendChild(li);
+    }
 
+    const summaryFlagsEl = document.getElementById("summary-flags");
+    summaryFlagsEl.innerHTML = "";
     const activeFlags = Object.keys(state.flags).filter((k) => state.flags[k]);
-    document.getElementById("summary-flags").innerHTML = activeFlags.length
-      ? activeFlags.map((f) => `<li>${LABELS.flags?.[f] || f}</li>`).join("")
-      : "<li>No major oaths recorded.</li>";
+    if (activeFlags.length) {
+      activeFlags.forEach((f) => {
+        const li = document.createElement("li");
+        li.textContent = LABELS.flags?.[f] || f;
+        summaryFlagsEl.appendChild(li);
+      });
+    } else {
+      const li = document.createElement("li");
+      li.textContent = "No major oaths recorded.";
+      summaryFlagsEl.appendChild(li);
+    }
 
+    refreshCodexButtons();
     showScreen("ending-screen");
+  }
+
+  /* ---------------- MODALS: CHRONICLE & ENDINGS CODEX ---------------- */
+  function openChronicleModal() {
+    const listEl = document.getElementById("chronicle-list");
+    listEl.innerHTML = "";
+
+    if (!state.history || state.history.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "muted";
+      empty.textContent = "No decisions recorded yet. Your deeds will be chronicled here as you travel.";
+      listEl.appendChild(empty);
+    } else {
+      state.history.forEach((entry, idx) => {
+        const item = document.createElement("div");
+        const outcomeClass =
+          entry.outcome === "success"
+            ? "outcome-success"
+            : entry.outcome === "fail"
+              ? "outcome-fail"
+              : "outcome-neutral";
+        item.className = `chronicle-entry ${outcomeClass}`;
+
+        const meta = document.createElement("div");
+        meta.className = "chronicle-meta";
+
+        const sceneSpan = document.createElement("span");
+        sceneSpan.textContent = `${idx + 1}. ${entry.sceneTitle || entry.nodeId}`;
+
+        const outcomeSpan = document.createElement("span");
+        outcomeSpan.className = "chronicle-outcome";
+        outcomeSpan.textContent = entry.outcome || "neutral";
+
+        meta.appendChild(sceneSpan);
+        meta.appendChild(outcomeSpan);
+
+        const choiceP = document.createElement("p");
+        choiceP.className = "chronicle-choice";
+        choiceP.textContent = entry.choiceLabel;
+
+        item.appendChild(meta);
+        item.appendChild(choiceP);
+        listEl.appendChild(item);
+      });
+    }
+
+    document.getElementById("chronicle-modal").classList.remove("hidden");
+  }
+
+  function openCodexModal() {
+    const endingIds = getEndingIds();
+    const unlocked = loadUnlockedEndings();
+    const titleEl = document.getElementById("codex-modal-title");
+    titleEl.textContent = `Endings Codex (${unlocked.length} / ${endingIds.length})`;
+
+    const listEl = document.getElementById("codex-list");
+    listEl.innerHTML = "";
+
+    endingIds.forEach((eid) => {
+      const node = STORY.nodes[eid];
+      const effectiveId = node.endingId || eid;
+      const isUnlocked = unlocked.includes(eid) || unlocked.includes(effectiveId);
+
+      const card = document.createElement("div");
+      card.className = `codex-card ${isUnlocked ? "unlocked" : "locked"}`;
+
+      const header = document.createElement("div");
+      header.className = "codex-card-header";
+
+      const badge = document.createElement("span");
+      badge.className = "codex-badge";
+      badge.textContent = isUnlocked ? node.badge || "Unlocked" : "???";
+      header.appendChild(badge);
+
+      const title = document.createElement("h4");
+      title.className = "codex-title";
+      title.textContent = isUnlocked ? interpolateText(node.title) : "Locked Ending";
+
+      const desc = document.createElement("p");
+      desc.className = "codex-desc";
+      desc.textContent = isUnlocked
+        ? interpolateText(node.summaryReason || "")
+        : node.hint || "Walk another path to uncover this fate.";
+
+      card.appendChild(header);
+      card.appendChild(title);
+      card.appendChild(desc);
+      listEl.appendChild(card);
+    });
+
+    document.getElementById("codex-modal").classList.remove("hidden");
+  }
+
+  function closeAllModals() {
+    ["how-to-play-modal", "chronicle-modal", "codex-modal", "menu-confirm-modal"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add("hidden");
+    });
+  }
+
+  function isAnyModalOpen() {
+    return ["how-to-play-modal", "chronicle-modal", "codex-modal", "menu-confirm-modal"].some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains("hidden");
+    });
   }
 
   /* ---------------- INITIALIZATION ---------------- */
@@ -494,6 +919,7 @@
     setFrameImage("cover-image", "assets/images/bg_cover.webp");
     setFrameImage("creation-image", "assets/images/ch_create.webp");
     refreshContinueButton();
+    refreshCodexButtons();
 
     document.getElementById("player-name-input").addEventListener("input", updateCreationPreview);
 
@@ -502,17 +928,31 @@
       if (CREATION.steps && CREATION.steps.length > 0) {
         renderCreationScreen();
       } else {
-        state.name = "Wanderer";
-        state.stats = { str: 2, int: 2, cha: 2, agi: 2 };
-        state.items = [];
-        state.flags = {};
-        showScreen("game-screen");
-        goToNode(STORY.start);
+        Object.assign(state, createDefaultState(), { name: "Wanderer" });
+        if (STORY.prologue) {
+          showPrologueScreen();
+        } else {
+          showScreen("game-screen");
+          goToNode(STORY.start);
+        }
       }
     });
 
     document.getElementById("btn-begin-journey").addEventListener("click", () => {
       playTone("success");
+      state.history = [];
+      state.currentNode = STORY.start;
+      state.pendingNextNode = null;
+      if (STORY.prologue) {
+        showPrologueScreen();
+      } else {
+        showScreen("game-screen");
+        goToNode(STORY.start);
+      }
+    });
+
+    document.getElementById("btn-take-road").addEventListener("click", () => {
+      playTone("click");
       showScreen("game-screen");
       goToNode(STORY.start);
     });
@@ -526,32 +966,138 @@
       goToNode(state.pendingNextNode || state.currentNode);
     });
 
-    document.getElementById("btn-toggle-audio").addEventListener("click", (e) => {
+    const toggleAudioBtn = document.getElementById("btn-toggle-audio");
+    function toggleAudio() {
       audioEnabled = !audioEnabled;
-      e.target.textContent = audioEnabled ? "Sound: On" : "Sound: Off";
+      toggleAudioBtn.textContent = audioEnabled ? "Sound: On [M]" : "Sound: Off [M]";
       if (audioEnabled) playTone("click");
-    });
+    }
+    toggleAudioBtn.addEventListener("click", toggleAudio);
 
-    const modal = document.getElementById("how-to-play-modal");
+    // Modals wiring
+    const helpModal = document.getElementById("how-to-play-modal");
     document.getElementById("btn-how-to-play").addEventListener("click", () => {
-      modal.classList.remove("hidden");
+      playTone("click");
+      helpModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-close-modal").addEventListener("click", () => helpModal.classList.add("hidden"));
+    helpModal.addEventListener("click", (e) => {
+      if (e.target === helpModal) helpModal.classList.add("hidden");
     });
 
-    document.getElementById("btn-close-modal").addEventListener("click", () => {
-      modal.classList.add("hidden");
+    const chronicleModal = document.getElementById("chronicle-modal");
+    document.getElementById("btn-open-chronicle").addEventListener("click", () => {
+      playTone("click");
+      openChronicleModal();
+    });
+    document.getElementById("btn-close-chronicle").addEventListener("click", () =>
+      chronicleModal.classList.add("hidden")
+    );
+    chronicleModal.addEventListener("click", (e) => {
+      if (e.target === chronicleModal) chronicleModal.classList.add("hidden");
     });
 
-    modal.addEventListener("click", (e) => { if (e.target === modal) modal.classList.add("hidden"); });
+    const codexModal = document.getElementById("codex-modal");
+    document.getElementById("btn-open-codex-start").addEventListener("click", () => {
+      playTone("click");
+      openCodexModal();
+    });
+    document.getElementById("btn-open-codex-ending").addEventListener("click", () => {
+      playTone("click");
+      openCodexModal();
+    });
+    document.getElementById("btn-close-codex").addEventListener("click", () => codexModal.classList.add("hidden"));
+    codexModal.addEventListener("click", (e) => {
+      if (e.target === codexModal) codexModal.classList.add("hidden");
+    });
 
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !modal.classList.contains("hidden")) {
-        modal.classList.add("hidden");
-      }
+    const menuModal = document.getElementById("menu-confirm-modal");
+    document.getElementById("btn-open-menu").addEventListener("click", () => {
+      playTone("click");
+      menuModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-menu-cancel").addEventListener("click", () => menuModal.classList.add("hidden"));
+    menuModal.addEventListener("click", (e) => {
+      if (e.target === menuModal) menuModal.classList.add("hidden");
+    });
+    document.getElementById("btn-menu-save-exit").addEventListener("click", () => {
+      playTone("click");
+      saveGame();
+      closeAllModals();
+      refreshContinueButton();
+      refreshCodexButtons();
+      showScreen("start-screen");
+    });
+    document.getElementById("btn-menu-restart").addEventListener("click", () => {
+      playTone("fail");
+      clearSave();
+      Object.assign(state, createDefaultState());
+      closeAllModals();
+      refreshContinueButton();
+      refreshCodexButtons();
+      showScreen("start-screen");
     });
 
     document.getElementById("btn-play-again").addEventListener("click", () => {
+      playTone("click");
       refreshContinueButton();
+      refreshCodexButtons();
       showScreen("start-screen");
+    });
+
+    // Global Keyboard Shortcuts
+    document.addEventListener("keydown", (e) => {
+      const tag = e.target && e.target.tagName;
+      const isTyping = tag === "INPUT" || tag === "TEXTAREA";
+
+      if (e.key === "Escape" && isAnyModalOpen()) {
+        e.preventDefault();
+        closeAllModals();
+        return;
+      }
+
+      if (isTyping || isAnyModalOpen()) return;
+
+      const lower = e.key.toLowerCase();
+
+      if (lower === "m") {
+        e.preventDefault();
+        toggleAudio();
+        return;
+      }
+
+      if (lower === "j" && activeScreen === "game-screen") {
+        e.preventDefault();
+        openChronicleModal();
+        return;
+      }
+
+      if ((e.key === "Enter" || e.key === " ") && tag !== "BUTTON") {
+        if (activeScreen === "prologue-screen") {
+          e.preventDefault();
+          document.getElementById("btn-take-road").click();
+          return;
+        }
+        if (activeScreen === "game-screen") {
+          const resultBox = document.getElementById("result-box");
+          if (resultBox && !resultBox.classList.contains("hidden")) {
+            e.preventDefault();
+            document.getElementById("btn-result-continue").click();
+            return;
+          }
+        }
+      }
+
+      if (["1", "2", "3", "4"].includes(e.key) && activeScreen === "game-screen") {
+        const choicesContainer = document.getElementById("choices-container");
+        if (choicesContainer && !choicesContainer.classList.contains("hidden")) {
+          const targetBtn = choicesContainer.querySelector(`button[data-shortcut-key="${e.key}"]`);
+          if (targetBtn && !targetBtn.disabled) {
+            e.preventDefault();
+            targetBtn.click();
+          }
+        }
+      }
     });
   }
 
