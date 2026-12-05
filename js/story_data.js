@@ -1118,7 +1118,7 @@ const STORY = {
     },
 
     // ==========================================
-    // ENDINGS (5 DISTINCT OUTCOMES)
+    // ENDINGS (5 STANDARD + 1 SECRET PRISMATIC)
     // ==========================================
     end_shadow: {
       ending: true,
@@ -1173,11 +1173,31 @@ const STORY = {
       image: "assets/images/bg_cover.webp",
       summaryReason: "Without decisive leverage, mastery, or proof at the final hour, the realm fractured into flame and ash.",
       text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the courtyard erupts one last time. Fire leaps from the stables to the great hall as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and {name} walks back into the mud with nothing left to rule."
+    },
+
+    end_dawn: {
+      ending: true,
+      secret: true,
+      endingId: "end_dawn",
+      badge: "The Unbroken Crown",
+      title: "The Bloodless Dawn",
+      image: "assets/images/loc_castle.webp",
+      summaryReason: "By saving Kael, exposing Vane's treason, winning the Council, and halting the slaughter at the gate, you forged a bloodless dawn for Valen.",
+      text: "Before another blade can rise in the ash-strewn courtyard, the silence you won at the burning gate holds. Scout Kael steps beside the Council elders to bear witness as you break the black wax on Lord Vane's mercenary contract, stripping the northern lord of his banner without shedding a single drop of blood. Even Black Crow's fighters lower their pikes as the elders unbar the great doors—not to a conqueror, nor to a shadow behind the curtain, but to {name}, the first ruler since King Aldric crowned in peace rather than ash."
     }
   }
 };
 
 const ENDING_RULES = [
+  {
+    id: "end_dawn",
+    all: [
+      { flag: "kael_alive" },
+      { flag: "treason_proof" },
+      { flag: "council_swayed" },
+      { flag: "truce_brokered" }
+    ]
+  },
   { id: "end_shadow", all: [{ stat: "int", min: 8 }, { flag: "treason_proof" }] },
   {
     id: "end_lord",

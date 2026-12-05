@@ -22,7 +22,7 @@ function assert(condition, message) {
 }
 
 // --------------------------------------------------
-// 1. Faz 1 Veri Sözleşmesi Kontrolleri
+// 1. Veri Sözleşmesi Kontrolleri
 // --------------------------------------------------
 assert(
   typeof STORY.prologueTitle === "string" && STORY.prologueTitle.trim().length > 0,
@@ -62,10 +62,18 @@ for (const [nodeId, node] of Object.entries(STORY.nodes)) {
   }
 
   if (node.ending) {
-    assert(
-      typeof node.hint === "string" && node.hint.trim().length > 0,
-      `Ending "${nodeId}" must have a non-empty hint.`
-    );
+    if (node.secret !== undefined) {
+      assert(
+        typeof node.secret === "boolean",
+        `Ending "${nodeId}" has invalid secret flag (must be boolean).`
+      );
+    }
+    if (!node.secret) {
+      assert(
+        typeof node.hint === "string" && node.hint.trim().length > 0,
+        `Ending "${nodeId}" must have a non-empty hint.`
+      );
+    }
     continue;
   }
 
@@ -138,26 +146,33 @@ function meetsRequires(requires, state) {
   if (!requires) return true;
   if (requires.item && !state.items.includes(requires.item)) return false;
   if (requires.flag && !state.flags[requires.flag]) return false;
+  if (requires.stat && (state.stats[requires.stat] || 0) < requires.min) return false;
   return true;
 }
 
-function applyOutcome(outcome, state) {
-  if (outcome.reward?.stats) {
-    for (const [k, v] of Object.entries(outcome.reward.stats)) {
-      state.stats[k] = (state.stats[k] || 0) + v;
+function applyOutcome(outcome, rootChoice, state) {
+  const sources = [];
+  if (rootChoice && rootChoice !== outcome) sources.push(rootChoice);
+  if (outcome) sources.push(outcome);
+
+  for (const src of sources) {
+    if (src.reward?.stats) {
+      for (const [k, v] of Object.entries(src.reward.stats)) {
+        state.stats[k] = Math.max(0, (state.stats[k] || 0) + v);
+      }
     }
-  }
-  if (outcome.reward?.items) {
-    for (const item of outcome.reward.items) {
-      if (!state.items.includes(item)) state.items.push(item);
+    if (src.reward?.items) {
+      for (const item of src.reward.items) {
+        if (!state.items.includes(item)) state.items.push(item);
+      }
     }
-  }
-  if (outcome.setFlag) {
-    Object.assign(state.flags, outcome.setFlag);
-  }
-  if (outcome.consumeItem) {
-    const idx = state.items.indexOf(outcome.consumeItem);
-    if (idx !== -1) state.items.splice(idx, 1);
+    if (src.setFlag) {
+      Object.assign(state.flags, src.setFlag);
+    }
+    if (src.consumeItem) {
+      const idx = state.items.indexOf(src.consumeItem);
+      if (idx !== -1) state.items.splice(idx, 1);
+    }
   }
 }
 
@@ -202,10 +217,10 @@ function runRoute(route) {
       const bonus = activeCheck.bonusItem && state.items.includes(activeCheck.bonusItem) ? 1 : 0;
       const total = (state.stats[activeCheck.stat] || 0) + bonus;
       const branch = total >= activeCheck.threshold ? activeCheck.success : activeCheck.fail;
-      applyOutcome(branch, state);
+      applyOutcome(branch, choice, state);
       currentNodeId = branch.nextNode;
     } else {
-      applyOutcome(choice, state);
+      applyOutcome(choice, null, state);
       currentNodeId = choice.nextNode;
     }
 
@@ -229,7 +244,7 @@ function runRoute(route) {
 }
 
 // --------------------------------------------------
-// 3. 8 Uçtan Uca Rota (5 Final + Tüm Alt Dallar + Fail/Consume Testleri)
+// 3. 9 Uçtan Uca Rota (5 Ana + 1 Gizli Final + Alt Dallar/Fail/Consume)
 // --------------------------------------------------
 const ROUTES = [
   {
@@ -330,6 +345,24 @@ const ROUTES = [
     verify: (state) => {
       assert(Boolean(state.flags.convoy_burned), "convoy_burned should trigger on s2_b2_b fail.");
     }
+  },
+  {
+    name: "9. Secret Ending (Bloodless Dawn: Kael + Treason Proof + Council + Truce)",
+    creation: ["lord", "abbey", "brother"],
+    choices: [
+      "s1_01_c", "s1_02_b", "s1_03_a", "s1_04_a",
+      "s2_a1_a", "s2_a2_a", "s2_a3_b", "s2_merge_d",
+      "s3_01_c", "s3_02_b", "s3_03_proof"
+    ],
+    expectedEnding: "end_dawn",
+    verify: (state) => {
+      assert(Boolean(state.flags.kael_alive), "kael_alive must be set.");
+      assert(Boolean(state.flags.treason_proof), "treason_proof must be set.");
+      assert(Boolean(state.flags.council_swayed), "council_swayed must be set.");
+      assert(Boolean(state.flags.truce_brokered), "truce_brokered must be set.");
+      assert(state.items.includes("family_seal"), "family_seal must be preserved.");
+      assert(state.items.includes("secret_letter"), "secret_letter must be carried.");
+    }
   }
 ];
 
@@ -340,4 +373,4 @@ if (failures > 0) {
   process.exit(1);
 }
 
-console.log(`\n[OK] All ${ROUTES.length} routes and Phase 1 contract checks passed.`);
+console.log(`\n[OK] All ${ROUTES.length} routes and data contract checks passed.`);
