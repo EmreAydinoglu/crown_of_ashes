@@ -244,21 +244,23 @@ function runRoute(route) {
 }
 
 // --------------------------------------------------
-// 3. 9 Uçtan Uca Rota (5 Ana + 1 Gizli Final + Alt Dallar/Fail/Consume)
+// 3. 11 Uçtan Uca Rota (5 Ana + 1 Gizli + 2 Erken Son + Çift Taraflı Ajanlık)
 // --------------------------------------------------
 const ROUTES = [
   {
-    name: "1. Shadow Ending (INT + treason_proof + gold_pouch consumed)",
+    name: "1. Shadow Ending (INT + treason_proof + harbor_intel + gold_pouch consumed)",
     creation: ["merchant", "abbey", "brother"],
     choices: [
       "s1_01_a", "s1_02_b", "s1_03_b", "s1_04_a",
-      "s2_a1_a", "s2_a2_a", "s2_a3_b", "s2_merge_b",
-      "s3_01_c", "s3_02_d", "s3_03_proof"
+      "s2_a1_a", "s2_a2_a", "s2_a3_b",
+      "s3_a1_a", "s3_a2_d", "s3_a3_march",
+      "s2_merge_b", "s3_01_c", "s3_02_d", "s3_03_proof"
     ],
     expectedEnding: "end_shadow",
     verify: (state) => {
       assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
       assert(state.items.includes("secret_letter"), "secret_letter should be awarded in s2_a3_b.");
+      assert(Boolean(state.flags.harbor_intel), "harbor_intel should be set in s3_a1_a.");
     }
   },
   {
@@ -266,26 +268,30 @@ const ROUTES = [
     creation: ["lord", "guard", "banner"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
-      "s2_a1_a", "s2_a2_c", "s2_a3_d", "s2_merge_d",
-      "s3_01_c", "s3_02_b", "s3_03_seal"
+      "s2_a1_a", "s2_a2_c", "s2_a3_d",
+      "s3_a1_c", "s3_a2_c", "s3_a3_march",
+      "s2_merge_d", "s3_01_c", "s3_02_b", "s3_03_seal"
     ],
     expectedEnding: "end_lord",
     verify: (state) => {
       assert(state.items.includes("family_seal"), "family_seal must never be consumed.");
+      assert(Boolean(state.flags.harbor_intel), "harbor_intel should be set in s3_a2_c.");
     }
   },
   {
-    name: "3. Lord Ending via People Support (CHA + Black Crow + gold_pouch consumed)",
+    name: "3. Lord Ending via People Support (CHA + Black Crow + smuggler_pass)",
     creation: ["merchant", "guard", "banner"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_b", "s1_04_b",
-      "s2_b1_b", "s2_b2_b", "s2_b3_c", "s2_merge_a",
-      "s3_01_c", "s3_02_b", "s3_03_people"
+      "s2_b1_b", "s2_b2_b", "s2_b3_c",
+      "s3_b1_b", "s3_b2_d", "s3_b3_inland",
+      "s2_merge_a", "s3_01_c", "s3_02_b", "s3_03_people"
     ],
     expectedEnding: "end_lord",
     verify: (state) => {
       assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
       assert(Boolean(state.flags.people_support), "people_support should be set in s2_b2_b.");
+      assert(state.items.includes("smuggler_pass"), "smuggler_pass should be awarded in s3_b1_b.");
     }
   },
   {
@@ -293,28 +299,35 @@ const ROUTES = [
     creation: ["smith", "arena", "revenge"],
     choices: [
       "s1_01_b", "s1_02_d", "s1_03_c", "s1_04_a",
-      "s2_a1_b", "s2_a2_b", "s2_a3_d", "s2_merge_c",
-      "s3_01_a", "s3_02_a", "s3_03_raid"
+      "s2_a1_b", "s2_a2_b", "s2_a3_d",
+      "s3_a1_b", "s3_a2_d", "s3_a3_march",
+      "s2_merge_c", "s3_01_a", "s3_02_a", "s3_03_raid"
     ],
     expectedEnding: "end_blade"
   },
   {
-    name: "5. Blade Ending via AGI (combat + hunter_cloak +1 Gear)",
+    name: "5. Blade Ending via AGI (wanderer pass + hunter_cloak +1 Gear)",
     creation: ["hunter", "docks", "freedom"],
     choices: [
       "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_b",
-      "s2_b1_c", "s2_b2_c", "s2_b3_b", "s2_merge_c",
-      "s3_01_b", "s3_02_c", "s3_03_raid"
+      "s2_b1_c", "s2_b2_c", "s2_b3_b",
+      "s3_b1_a", "s3_b2_b", "s3_b3_inland",
+      "s2_merge_c", "s3_01_b", "s3_02_c", "s3_03_raid"
     ],
-    expectedEnding: "end_blade"
+    expectedEnding: "end_blade",
+    verify: (state) => {
+      assert(state.items.includes("smuggler_pass"), "wanderer should obtain smuggler_pass in s3_b1_a.");
+      assert(Boolean(state.flags.harbor_intel), "harbor_intel should be set in s3_b2_b.");
+    }
   },
   {
-    name: "6. Balance Ending (STR 6 + AGI 6, no stat inflation from +1 Gear)",
+    name: "6. Balance Ending (STR 6 + AGI 6, hunter_cloak +1 Gear rescues s1_02_a)",
     creation: ["hunter", "abbey", "revenge"],
     choices: [
       "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_a",
-      "s2_a1_b", "s2_a2_c", "s2_a3_d", "s2_merge_c",
-      "s3_01_c", "s3_02_d", "s3_03_a"
+      "s2_a1_b", "s2_a2_c", "s2_a3_d",
+      "s3_a1_c", "s3_a2_d", "s3_a3_march",
+      "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_balance"
   },
@@ -323,8 +336,9 @@ const ROUTES = [
     creation: ["smith", "docks", "brother"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
-      "s2_a1_c", "s2_a2_a", "s2_a3_d", "s2_merge_c",
-      "s3_01_c", "s3_02_b", "s3_03_a"
+      "s2_a1_c", "s2_a2_a", "s2_a3_d",
+      "s3_a1_c", "s3_a2_d", "s3_a3_march",
+      "s2_merge_c", "s3_01_c", "s3_02_b", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
     verify: (state) => {
@@ -338,8 +352,9 @@ const ROUTES = [
     creation: ["smith", "docks", "brother"],
     choices: [
       "s1_01_c", "s1_02_c", "s1_03_c", "s1_04_b",
-      "s2_b1_b", "s2_b2_b", "s2_b3_c", "s2_merge_c",
-      "s3_01_c", "s3_02_d", "s3_03_a"
+      "s2_b1_b", "s2_b2_b", "s2_b3_c",
+      "s3_b1_d", "s3_b2_d", "s3_b3_inland",
+      "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
     verify: (state) => {
@@ -351,8 +366,9 @@ const ROUTES = [
     creation: ["lord", "abbey", "brother"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_a", "s1_04_a",
-      "s2_a1_a", "s2_a2_a", "s2_a3_b", "s2_merge_d",
-      "s3_01_c", "s3_02_b", "s3_03_proof"
+      "s2_a1_a", "s2_a2_a", "s2_a3_b",
+      "s3_a1_c", "s3_a2_d", "s3_a3_march",
+      "s2_merge_d", "s3_01_c", "s3_02_b", "s3_03_proof"
     ],
     expectedEnding: "end_dawn",
     verify: (state) => {
@@ -362,6 +378,37 @@ const ROUTES = [
       assert(Boolean(state.flags.truce_brokered), "truce_brokered must be set.");
       assert(state.items.includes("family_seal"), "family_seal must be preserved.");
       assert(state.items.includes("secret_letter"), "secret_letter must be carried.");
+    }
+  },
+  {
+    name: "10. Early Ending 1: Saltbound Exile (Vane -> Crow Double Agent + 2nd gold_pouch)",
+    creation: ["merchant", "docks", "freedom"],
+    choices: [
+      "s1_01_a", "s1_02_c", "s1_03_c", "s1_04_a",
+      "s2_a1_c", "s2_a2_c", "s2_a3_e",
+      "s3_b1_d", "s3_b2_a", "s3_b3_exile_pass"
+    ],
+    expectedEnding: "end_exile",
+    verify: (state) => {
+      assert(Boolean(state.flags.double_agent), "double_agent must be set after s2_a3_e.");
+      assert(Boolean(state.flags.treason_proof), "treason_proof must be set on s2_a3_e pass.");
+      assert(!state.items.includes("gold_pouch"), "gold_pouch must be consumed in s3_b2_a.");
+      assert(state.items.includes("smuggler_pass"), "smuggler_pass must be awarded in s3_b2_a.");
+      assert(Boolean(state.flags.harbor_intel), "harbor_intel must be set in s3_b2_a.");
+    }
+  },
+  {
+    name: "11. Early Ending 2: Chains of Ironhold (Crow -> Vane Double Agent + Heist Fail)",
+    creation: ["lord", "guard", "banner"],
+    choices: [
+      "s1_01_c", "s1_02_c", "s1_03_c", "s1_04_b",
+      "s2_b1_b", "s2_b2_c", "s2_b3_d",
+      "s3_a1_c", "s3_a2_d", "s3_a3_heist"
+    ],
+    expectedEnding: "end_chains",
+    verify: (state) => {
+      assert(Boolean(state.flags.double_agent), "double_agent must be set after s2_b3_d.");
+      assert(state.items.includes("smuggler_pass"), "smuggler_pass must be awarded on s2_b3_d pass.");
     }
   }
 ];

@@ -12,7 +12,8 @@ const LABELS = {
     master_dagger: "Masterwork Dagger",
     gold_pouch: "Heavy Gold Pouch",
     hunter_cloak: "Scout's Cloak",
-    secret_letter: "Treason Letter"
+    secret_letter: "Treason Letter",
+    smuggler_pass: "Saltport Wax Pass"
   },
   flags: {
     avenger: "Swore Vengeance for a Fallen House",
@@ -31,6 +32,8 @@ const LABELS = {
     secret_path: "Mapped the Hidden Culvert Beneath Ironhold",
     people_support: "Won the Support of the Border Villages",
     convoy_burned: "Watched the Border Grain Burn in the Sunken Lane",
+    double_agent: "Crossed Enemy Lines as a Double Agent",
+    harbor_intel: "Uncovered Vane's Mercenary Shipping Ledgers in Saltport",
     council_swayed: "Swayed the Elders of the Ironhold Council",
     wall_scouted: "Scouted Ironhold's Eastern Gatehouse Defenses",
     raid_succeeded: "Shattered the Gatehouse Line During the Siege",
@@ -263,7 +266,7 @@ const STORY = {
           label: "Dart through the arrow volley and flank the archers on the ridge.",
           combat: {
             stat: "agi",
-            threshold: 4,
+            threshold: 5,
             bonusItem: "hunter_cloak",
             success: {
               text: "You slip low beneath the whistling shafts, boots finding purchase in the wet pine needles. Before the bowmen can nock a second arrow, you scatter them down the slope and break the ambush.",
@@ -532,7 +535,7 @@ const STORY = {
       title: "The Command Ledger",
       image: "assets/images/loc_camp.webp",
       sound: "ambient",
-      text: "On the eve of the march to Ironhold, you are ordered to deliver vanguard tallies to Lord Vane's empty command tent. Beneath the rolled siege map sits a leather-bound ledger locked with a brass clasp, a half-burned wax letter tucked between its pages. The crest pressed into the wax belongs to a foreign mercenary company—the same blades that raided the border passes before the king's heir died.",
+      text: "On the eve of the coastal supply march to Saltport, you are ordered to deliver vanguard tallies to Lord Vane's empty command tent. Beneath the rolled siege map sits a leather-bound ledger locked with a brass clasp, a half-burned wax letter tucked between its pages. The crest pressed into the wax belongs to a foreign mercenary company—the same blades that raided the border passes before the king's heir died.",
       extraText: [
         {
           when: { flag: "spy_broken" },
@@ -551,16 +554,16 @@ const STORY = {
             stat: "int",
             threshold: 6,
             success: {
-              text: "Line by line, the disguised supply figures resolve into gold transfers paid by Lord Vane to open the border pass and silence the royal heir. You slip the original sealed letter inside your tunic seconds before boots crunch outside the tent.",
+              text: "Line by line, the disguised supply figures resolve into gold transfers paid by Lord Vane to open the border pass and silence the royal heir. You slip the original sealed letter inside your tunic seconds before boots crunch outside the tent, then join the column bound for Saltport.",
               reward: { stats: { int: 1 }, items: ["secret_letter"] },
               setFlag: { treason_proof: true },
-              nextNode: "s2_merge"
+              nextNode: "s3_a1"
             },
             fail: {
-              text: "The coded columns refuse to yield before voices approach the tent flap. You force the ledger shut empty-handed, carrying only a dark certainty you cannot yet prove.",
+              text: "The coded columns refuse to yield before voices approach the tent flap. You force the ledger shut empty-handed and fall in with the column marching toward Saltport.",
               reward: {},
               setFlag: {},
-              nextNode: "s2_merge"
+              nextNode: "s3_a1"
             }
           }
         },
@@ -568,10 +571,10 @@ const STORY = {
           id: "s2_a3_b",
           label: "Recognize your lost sibling's cipher mark and claim the sealed treason letter.",
           requires: { flag: "seeker" },
-          resultText: "Your breath catches at the angled double-stroke beside the margin dates—the exact shorthand your sibling once taught you by hearthlight. Decoding Vane's mercenary payoff in seconds, you hide the sealed treason letter beneath your coat before the sentries return.",
+          resultText: "Your breath catches at the angled double-stroke beside the margin dates—the exact shorthand your sibling once taught you by hearthlight. Decoding Vane's mercenary payoff in seconds, you hide the sealed treason letter beneath your coat before marching out for Saltport.",
           reward: { stats: { int: 1 }, items: ["secret_letter"] },
           setFlag: { treason_proof: true },
-          nextNode: "s2_merge"
+          nextNode: "s3_a1"
         },
         {
           id: "s2_a3_c",
@@ -580,26 +583,47 @@ const STORY = {
             stat: "agi",
             threshold: 5,
             success: {
-              text: "Your fingers trace the siege routes in silence, memorizing every gap in Vane's marching order before you melt back through the rear canvas unseen. No guard ever suspects you touched the war table.",
+              text: "Your fingers trace the supply routes in silence, memorizing every gap in Vane's coastal garrison before you melt back through the rear canvas unseen.",
               reward: { stats: { agi: 1 } },
               setFlag: {},
-              nextNode: "s2_merge"
+              nextNode: "s3_a1"
             },
             fail: {
-              text: "A brass compass clatters against the map weight, forcing you to abandon the desk and step smoothly out the front flap. You escape blame, though you learn nothing of Vane's hidden plans.",
+              text: "A brass compass clatters against the map weight, forcing you to abandon the desk and step smoothly out the front flap before marching south to Saltport.",
               reward: {},
               setFlag: {},
-              nextNode: "s2_merge"
+              nextNode: "s3_a1"
             }
           }
         },
         {
           id: "s2_a3_d",
-          label: "Leave the ledger undisturbed and return to the marching column.",
-          resultText: "You set the vanguard tallies neatly atop the rolled map and step back into the sleet without touching the brass clasp. Whatever sin lies inked inside Vane's ledger stays buried as the drums signal the march on Ironhold.",
+          label: "Leave the ledger undisturbed and march with Vane's column toward Saltport.",
+          resultText: "You set the vanguard tallies neatly atop the rolled map and step back into the sleet without touching the brass clasp. Whatever sin lies inked inside Vane's ledger stays buried as the drums signal the march to Saltport.",
           reward: {},
           setFlag: {},
-          nextNode: "s2_merge"
+          nextNode: "s3_a1"
+        },
+        {
+          id: "s2_a3_e",
+          label: "[Defect] Tear the treason page free, slip past the palisade, and seek Saltport's rebels.",
+          check: {
+            stat: "agi",
+            threshold: 5,
+            bonusItem: "hunter_cloak",
+            success: {
+              text: "You rip the sealed contract clean from the spine, slice through the rear tent canvas, and vanish beyond the sentry fires. By dawn you ride hard for Saltport's lower docks—wearing Vane's secrets beneath your cloak as a double agent.",
+              reward: { items: ["secret_letter"] },
+              setFlag: { treason_proof: true, double_agent: true },
+              nextNode: "s3_b1"
+            },
+            fail: {
+              text: "A sentry spots your shadow at the ditch and looses an alarm horn before you can grab the wax sheet. You lose the hounds in the cold marsh with bruised knees and torn boots, reaching Saltport's docks empty-handed as a hunted turncoat.",
+              reward: { stats: { agi: -1 } },
+              setFlag: { double_agent: true },
+              nextNode: "s3_b1"
+            }
+          }
         }
       ]
     },
@@ -720,7 +744,7 @@ const STORY = {
       title: "The Royal Courier",
       image: "assets/images/loc_forest.webp",
       sound: "ambient",
-      text: "On the final night before moving on Ironhold, rebel bowmen bring down a lone courier riding hard along the forest road. Strapped to his saddle lies a black-wax dispatch tube stamped with Lord Vane's private signet. Inside, dense lines of military shorthand hide a secret pact—one Black Crow cannot read.",
+      text: "On the final night before moving toward the supply docks of Saltport, rebel bowmen bring down a lone courier riding hard along the forest road. Strapped to his saddle lies a black-wax dispatch tube stamped with Lord Vane's private signet and a brass harbor pass. Inside, dense lines of military shorthand hide a secret pact—one Black Crow cannot read.",
       extraText: [
         {
           when: { flag: "seeker" },
@@ -739,43 +763,261 @@ const STORY = {
             stat: "int",
             threshold: 6,
             success: {
-              text: "Comparing the repeating seal marks to northern garrison tallies, you crack the code before midnight. The letter proves Vane bribed foreign mercenaries to break the border and murder the king's heir—explosive proof you tuck safely beneath your coat.",
+              text: "Comparing the repeating seal marks to northern garrison tallies, you crack the code before midnight. The letter proves Vane bribed foreign mercenaries to break the border and murder the king's heir—explosive proof you tuck safely beneath your coat as the rebels head for Saltport.",
               reward: { stats: { int: 1 }, items: ["secret_letter"] },
               setFlag: { treason_proof: true },
-              nextNode: "s2_merge"
+              nextNode: "s3_b1"
             },
             fail: {
-              text: "The cramped shorthand resists every key you try until the campfire dies to gray ash. You pocket the unreadable scraps, knowing Vane is hiding something rotten without the proof to expose him.",
+              text: "The cramped shorthand resists every key you try until the campfire dies to gray ash. You pocket the unreadable scraps and slip toward Saltport with Black Crow's scouts.",
               reward: {},
               setFlag: {},
-              nextNode: "s2_merge"
+              nextNode: "s3_b1"
             }
           }
         },
         {
           id: "s2_b3_b",
-          label: "Track the courier's fresh trail back toward the ridge to map Vane's siege camps.",
+          label: "Track the courier's fresh trail back toward the ridge to map Vane's supply roads.",
           check: {
             stat: "agi",
             threshold: 5,
             success: {
-              text: "Following the churned hoofprints through the pine mist, you reach an overlook above Vane's main lines and count every siege ladder and banner. You return to camp before sunrise with a clean advantage.",
+              text: "Following the churned hoofprints through the pine mist, you reach an overlook above the Saltport road and count every wagon and banner before rejoining the rebels at the coast.",
               reward: { stats: { agi: 1 } },
               setFlag: {},
-              nextNode: "s2_merge"
+              nextNode: "s3_b1"
             },
             fail: {
-              text: "A heavy downpour washes out the hoofprints before you reach the ridge, forcing you to turn back empty-handed. Dawn breaks with Vane's exact strength still shrouded in mist.",
+              text: "A heavy downpour washes out the hoofprints before you reach the ridge, forcing you to turn back empty-handed and join the march down to Saltport.",
               reward: {},
               setFlag: {},
-              nextNode: "s2_merge"
+              nextNode: "s3_b1"
             }
           }
         },
         {
           id: "s2_b3_c",
-          label: "Toss the unreadable pouch into the embers and prepare for the march on Ironhold.",
-          resultText: "Black wax curls and spits in the charcoal pit until nothing remains of Vane's ciphers but gray ash. You tighten your sword belt as Black Crow's fighters extinguish the fires and form up for Ironhold.",
+          label: "Toss the unreadable pouch into the embers and slip down toward Saltport's docks.",
+          resultText: "Black wax curls and spits in the charcoal pit until nothing remains of Vane's ciphers but gray ash. You tighten your sword belt as Black Crow's fighters extinguish the fires and move toward the foggy wharves of Saltport.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_b1"
+        },
+        {
+          id: "s2_b3_d",
+          label: "[Infiltrate] Don the courier's cloak and bluff your way into Vane's Saltport garrison.",
+          check: {
+            stat: "cha",
+            threshold: 5,
+            success: {
+              text: "With the courier's gray mantle around your shoulders and his brass harbor pass tucked cleanly in your palm, you ride straight past Vane's outer pickets into Saltport's sea-gate—a rebel ghost walking inside the lion's keep.",
+              reward: { items: ["smuggler_pass"] },
+              setFlag: { double_agent: true },
+              nextNode: "s3_a1"
+            },
+            fail: {
+              text: "A sharp-eyed sergeant notices the fresh bloodstains along your saddlebag and confiscates the courier's pass at the barrier. You talk your way past arrest as a hired rider, yet cold suspicion trails you into Saltport.",
+              reward: {},
+              setFlag: { double_agent: true, camp_suspicion: true },
+              nextNode: "s3_a1"
+            }
+          }
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 3 - PATH A: SALTPORT GARRISON
+    // ==========================================
+    s3_a1: {
+      act: "Act III · Saltport Garrison (1 / 3)",
+      title: "The Saltport Sea-Gate",
+      image: "assets/images/loc_harbor.webp",
+      sound: "ambient",
+      text: "Salt wind and rotting kelp greet you at Saltport, the stone harbor town feeding Lord Vane's southern supply line. Northern halberdiers choke the sea-gate, confiscating salt fish and timber while furious sailors shove against the iron barricade. Behind the customs house, foreign galleys bob in the gray swell, unloading crates stamped with no house crest in Valen.",
+      extraText: [
+        {
+          when: { flag: "double_agent" },
+          text: "Walking under a borrowed oath beneath Vane's banners keeps your pulse steady and your fingers close to your hilt; one loose word here means the harbor gallows."
+        },
+        {
+          when: { flag: "soldiers_loyal" },
+          text: "A pair of northern sergeants who remember you from the ridge camp salute smartly and wave you past the customs queue."
+        },
+        {
+          when: { flag: "camp_suspicion" },
+          text: "The gate captain eyes your mud-caked boots a beat too long before letting you into the quay, murmuring to a clerk to watch where you go."
+        }
+      ],
+      choices: [
+        {
+          id: "s3_a1_a",
+          label: "Audit the customs clerk's harbor manifest to trace the unmarked foreign crates.",
+          check: {
+            stat: "int",
+            threshold: 5,
+            success: {
+              text: "Beneath falsified herring weights, you uncover regular silver disbursements paying southern sellswords to land before the Ironhold siege. You memorize every ship name and captain's mark before the clerk notices.",
+              reward: { stats: { int: 1 } },
+              setFlag: { harbor_intel: true },
+              nextNode: "s3_a2"
+            },
+            fail: {
+              text: "The irritable clerk slams the ledger shut and barks for a patrol when you press too hard on the foreign tallies. You back down empty-handed, leaving sour muttering along the quay.",
+              reward: { stats: { cha: -1 } },
+              setFlag: {},
+              nextNode: "s3_a2"
+            }
+          }
+        },
+        {
+          id: "s3_a1_b",
+          label: "Waded into the dockside brawl and force the rioting dockhands back with cold steel.",
+          combat: {
+            stat: "str",
+            threshold: 5,
+            bonusItem: "master_dagger",
+            success: {
+              text: "You disarm a drunken bosun in two clean strokes and shove the brawlers apart before blood can spill onto the flagstones. Both guards and dockhands give {name} a wide, wary berth.",
+              reward: { stats: { str: 1 } },
+              setFlag: {},
+              nextNode: "s3_a2"
+            },
+            fail: {
+              text: "An iron boat-hook clips your shoulder in the crush before the halberdiers restore order. You walk down to the inner wharf nursing a stiff, bruised arm.",
+              reward: { stats: { str: -1 } },
+              setFlag: {},
+              nextNode: "s3_a2"
+            }
+          }
+        },
+        {
+          id: "s3_a1_c",
+          label: "Slip quietly along the seawall and count the watchtowers from the fog.",
+          resultText: "You keep your hood low against the brine spray, tracing the guard rotations and the chain booms stretching across the harbor mouth without drawing a single officer's stare.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_a2"
+        }
+      ]
+    },
+
+    s3_a2: {
+      act: "Act III · Saltport Garrison (2 / 3)",
+      title: "The Sellsword Dock",
+      image: "assets/images/loc_harbor.webp",
+      sound: "ambient",
+      text: "Down on the timber pier, a scarred southern mercenary captain leans against a salt barrel, tossing brass dice with two smugglers while his men unload siege ropes. A fast coastal caravel rocks quietly at the far mooring, its sails already half-unfurled for the midnight tide. The captain eyes your belt and grins, 'Everything in Saltport has a price—coin, steel, or the right word.'",
+      extraText: [
+        {
+          when: { flag: "wanderer" },
+          text: "The knotted rope hanging from the captain's lantern is an old free-blade harbor sign—proof these sailors answer to tide and coin, never to Lord Vane."
+        }
+      ],
+      choices: [
+        {
+          id: "s3_a2_a",
+          label: "Pay the captain from your gold pouch for Vane's debt tally and a wax harbor pass.",
+          requires: { item: "gold_pouch" },
+          consumeItem: "gold_pouch",
+          resultText: "Gold rings sweet against the damp planks. The captain pockets your heavy pouch, slips you an official Saltport wax pass, and whispers the exact sum Lord Vane still owes the southern sellswords—a debt Vane cannot possibly pay.",
+          reward: { items: ["smuggler_pass"] },
+          setFlag: { harbor_intel: true },
+          nextNode: "s3_a3"
+        },
+        {
+          id: "s3_a2_b",
+          label: "Answer the free-blade lantern sign in dock slang and claim safe harbor passage.",
+          requires: { flag: "wanderer" },
+          resultText: "Three quiet words of harbor cant wipe the grin off the captain's face and earn a sharp nod of brotherhood. He presses a stamped Saltport wax pass into your palm without asking a single copper.",
+          reward: { items: ["smuggler_pass"] },
+          setFlag: {},
+          nextNode: "s3_a3"
+        },
+        {
+          id: "s3_a2_c",
+          label: "Buy a round of spiced rum and pry the captain loose about Vane's mercenary contract.",
+          check: {
+            stat: "cha",
+            threshold: 6,
+            success: {
+              text: "Two mugs of dark rum loosen the captain's caution. He boasts that Vane's northern treasury is nearly dry—and that the southern blades will turn their coats the moment their coin runs late.",
+              reward: {},
+              setFlag: { harbor_intel: true },
+              nextNode: "s3_a3"
+            },
+            fail: {
+              text: "The captain drinks your rum, laughs at your probing questions, and offers nothing but tall tales about sea serpents before turning back to his dice.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_a3"
+            }
+          }
+        },
+        {
+          id: "s3_a2_d",
+          label: "Leave the sellswords to their dice and walk the pier before the fog thickens.",
+          resultText: "You keep your distance from the mercenary barrels and step back into the salt mist as twilight swallows the harbor bells.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_a3"
+        }
+      ]
+    },
+
+    s3_a3: {
+      act: "Act III · Saltport Garrison (3 / 3)",
+      title: "The Midnight Pier",
+      image: "assets/images/loc_harbor.webp",
+      sound: "ambient",
+      text: "Midnight bells toll through a blinding harbor squall. Below the stone steps, the southern caravel casts off its bowlines—the last ship leaving Valen before winter seals the strait. Above the quay, a single lantern burns in the locked harbor tax tower where Vane's coastal ciphers sit behind iron shutters. Behind you lies the dark inland road toward Ironhold. Decide, {name}: sail away from a dying kingdom, gamble everything on the tower, or march back into the storm.",
+      extraText: [],
+      choices: [
+        {
+          id: "s3_a3_exile_pass",
+          label: "[Leave Valen] Flash your Saltport wax pass, leap aboard the caravel, and sail into exile.",
+          requires: { item: "smuggler_pass" },
+          resultText: "The bosun checks the crimson wax stamp by storm-lantern and hauls you onto the wet oak deck as the mainsail snaps full. Saltport's torches shrink to pinpricks behind the stern while Valen's war fades into the spray.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_exile"
+        },
+        {
+          id: "s3_a3_exile_gold",
+          label: "[Leave Valen] Toss your gold pouch to the captain and buy passage away from Valen forever.",
+          requires: { item: "gold_pouch" },
+          consumeItem: "gold_pouch",
+          resultText: "The heavy purse lands cleanly in the captain's palm. Without a word he signals the helmsman, and the caravel surges past the breakwater—carrying {name} far beyond Lord Vane, Black Crow, and the ashes of Ironhold.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_exile"
+        },
+        {
+          id: "s3_a3_heist",
+          label: "[High Risk: Capture Ends Journey] Scale the wet tax tower to steal Vane's harbor cipher chest.",
+          combat: {
+            stat: "agi",
+            threshold: 6,
+            bonusItem: "hunter_cloak",
+            success: {
+              text: "You climb the slick limestone drainpipe in the teeth of the gale, pry the shutter latch, and sweep Vane's coastal shipping ledgers plus a blank wax pass into your pack before vanishing across the rooftops toward the inland road.",
+              reward: { items: ["smuggler_pass"] },
+              setFlag: { harbor_intel: true },
+              nextNode: "s2_merge"
+            },
+            fail: {
+              text: "A rusted iron bracket tears loose beneath your boot, plunging you onto the cobbles right between two harbor patrols. Before you can draw steel, halberd shafts pin your arms and heavy iron manacles snap shut around your wrists.",
+              reward: {},
+              setFlag: {},
+              nextNode: "end_chains"
+            }
+          }
+        },
+        {
+          id: "s3_a3_march",
+          label: "Turn your back on the sea and take the muddy inland road toward Ironhold.",
+          resultText: "You watch the caravel's stern lantern vanish into the rain, then pull your cloak tight and strike east toward the granite hills of Ironhold. Whatever waits at the Council gate, you will meet it on dry ground.",
           reward: {},
           setFlag: {},
           nextNode: "s2_merge"
@@ -784,10 +1026,223 @@ const STORY = {
     },
 
     // ==========================================
-    // ACT 2 MERGE: THE IRONHOLD COUNCIL
+    // ACT 3 - PATH B: SALTPORT DOCKS & SMUGGLERS
+    // ==========================================
+    s3_b1: {
+      act: "Act III · Saltport Docks (1 / 3)",
+      title: "The Saltcellar Tavern",
+      image: "assets/images/loc_harbor.webp",
+      sound: "ambient",
+      text: "Beneath a sagging sail-loft near the tide line lies the Saltcellar, a smoky cellar tavern where Black Crow's harbor contacts trade rumors with smugglers and runaway sailors. Tallow candles flicker over charts of Vane's blockade barges. Every conversation dies the moment you descend the wooden stairs, and half a dozen hands drop toward belt knives.",
+      extraText: [
+        {
+          when: { flag: "double_agent" },
+          text: "Word of a turncoat slipping out of Lord Vane's northern camp has already reached the docks—some eyes burn with greed for what you know, others with cold distrust."
+        },
+        {
+          when: { flag: "people_support" },
+          text: "A fisherman from the border hamlets recognizes your face from the grain road and mutters to the room that {name} fights for the common folk."
+        },
+        {
+          when: { flag: "convoy_burned" },
+          text: "Whispers of the scorched wheat wagons still sour the room; hungry dockworkers watch the rebel cloaks with bitter silence."
+        }
+      ],
+      choices: [
+        {
+          id: "s3_b1_a",
+          label: "Tap the free-blade harbor mark on the oak counter and claim a smuggler's pass.",
+          requires: { flag: "wanderer" },
+          resultText: "The scarred tavern keeper studies your knuckles, then reaches beneath the brine keg and slides a forged Saltport wax pass across the plank. 'Old road keeps old debts,' she murmurs.",
+          reward: { items: ["smuggler_pass"] },
+          setFlag: {},
+          nextNode: "s3_b2"
+        },
+        {
+          id: "s3_b1_b",
+          label: "Address the wary smuggler captains and win their harbor seals for the cause.",
+          check: {
+            stat: "cha",
+            threshold: 5,
+            success: {
+              text: "You remind them that Vane's blockade starves their boats just as surely as it starves the border villages. Grudging nods travel around the room, and the guildmaster hands you a clean Saltport wax pass.",
+              reward: { stats: { cha: 1 }, items: ["smuggler_pass"] },
+              setFlag: {},
+              nextNode: "s3_b2"
+            },
+            fail: {
+              text: "A gray-bearded skipper spits onto the sawdust and vows never to bleed for rebel banners. You keep your seat in the corner, but the smugglers lock their coffers tight.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_b2"
+            }
+          }
+        },
+        {
+          id: "s3_b1_c",
+          label: "Listen quietly beside the back stairs and piece together Vane's barge schedules.",
+          check: {
+            stat: "int",
+            threshold: 5,
+            success: {
+              text: "Piecing together loose boasts from drunken dock-pilots, you map out the exact tide hours when Vane's foreign mercenary barges dock—and how thin their silver chest has grown.",
+              reward: {},
+              setFlag: { harbor_intel: true },
+              nextNode: "s3_b2"
+            },
+            fail: {
+              text: "Nothing rises above the clatter of dice cups except wild rumors and sailors' curses. You finish your mug with no firmer proof than when you entered.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s3_b2"
+            }
+          }
+        },
+        {
+          id: "s3_b1_d",
+          label: "Take a bowl of fish stew in the dark corner and wait for the ebb tide.",
+          resultText: "You keep your eyes on the steaming wooden bowl and let the cellar noise wash over you until the rebel scout taps your shoulder for the night's work.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_b2"
+        }
+      ]
+    },
+
+    s3_b2: {
+      act: "Act III · Saltport Docks (2 / 3)",
+      title: "The Black Fleet",
+      image: "assets/images/loc_harbor.webp",
+      sound: "ambient",
+      text: "At low tide, Vane's armored supply barge glides past the breakwater with dimmed lanterns, heavy with crossbow bolts, southern mercenary manifests, and tax silver bound for Ironhold. Black Crow's fighters crouch behind the wet pilings, waiting for your word before the harbor watch changes.",
+      extraText: [],
+      choices: [
+        {
+          id: "s3_b2_a",
+          label: "Bribe the barge's nervous helmsman with your gold pouch for the cargo manifest and a wax pass.",
+          requires: { item: "gold_pouch" },
+          consumeItem: "gold_pouch",
+          resultText: "Under cover of the fog, the helmsman trades Vane's sealed shipping ledger and a spare harbor pass for your heavy coin pouch—slipping away into the mist without a single blade drawn.",
+          reward: { items: ["smuggler_pass"] },
+          setFlag: { harbor_intel: true },
+          nextNode: "s3_b3"
+        },
+        {
+          id: "s3_b2_b",
+          label: "Swim the black water beneath the hull, slice the mooring lines, and snatch the captain's log.",
+          combat: {
+            stat: "agi",
+            threshold: 6,
+            bonusItem: "hunter_cloak",
+            success: {
+              text: "You glide silently up the wet stern-post, drop the lone lookout without a splash, and seize the mercenary shipping ledger before cutting the barge adrift into the harbor shoals.",
+              reward: { stats: { agi: 1 } },
+              setFlag: { harbor_intel: true },
+              nextNode: "s3_b3"
+            },
+            fail: {
+              text: "An icy wave slams you against the barnacled pilings, tearing your breath away and alerting the deck guards. You drag yourself back onto the mudflat shivering and bruised.",
+              reward: { stats: { agi: -1 } },
+              setFlag: {},
+              nextNode: "s3_b3"
+            }
+          }
+        },
+        {
+          id: "s3_b2_c",
+          label: "Torch a pitch skiff to scatter the guards while the rebels raid the armory crates.",
+          combat: {
+            stat: "str",
+            threshold: 5,
+            bonusItem: "master_dagger",
+            success: {
+              text: "You heave the flaming skiff straight against the pier guards' shield line, breaking their ranks long enough for the rebels to haul steel and arrows off into the alleys.",
+              reward: { stats: { str: 1 } },
+              setFlag: {},
+              nextNode: "s3_b3"
+            },
+            fail: {
+              text: "Wet salt timber refuses to catch quickly, and a heavy crossbow stock cracks against your ribs in the ensuing scramble before you pull back into the fog.",
+              reward: { stats: { str: -1 } },
+              setFlag: {},
+              nextNode: "s3_b3"
+            }
+          }
+        },
+        {
+          id: "s3_b2_d",
+          label: "Stay hidden among the pilings and count the guard lanterns until the barge clears.",
+          resultText: "You keep your steel sheathed while the dark hull groans against the mooring ropes, memorizing the patrol cadence without risking a premature alarm.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_b3"
+        }
+      ]
+    },
+
+    s3_b3: {
+      act: "Act III · Saltport Docks (3 / 3)",
+      title: "The Harbor Fog",
+      image: "assets/images/loc_harbor.webp",
+      sound: "ambient",
+      text: "Iron alarm bells erupt across Saltport. Vane's garrison seals the upper streets with torch-lit pike lines, trapping every smuggler and rebel down by the sea mist. Ahead of you, a sleek smuggler's sloop slips its moorings for the open sea; to your left, the harbor commander's armored coach rattles past with shackled border hostages and dispatch chests; to your right lies the dry drainage ditch leading inland toward Ironhold.",
+      extraText: [],
+      choices: [
+        {
+          id: "s3_b3_exile_pass",
+          label: "[Leave Valen] Show your Saltport wax pass, board the smuggler's sloop, and leave Valen behind.",
+          requires: { item: "smuggler_pass" },
+          resultText: "The skipper glances once at the stamped pass and pulls you over the gunwale as oars bite the black water. Behind the stern, the clanging bells of Saltport die away beneath the open sea.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_exile"
+        },
+        {
+          id: "s3_b3_exile_wanderer",
+          label: "[Leave Valen] Whistle up an old dockside skiff and vanish beyond the breakwater alone.",
+          requires: { flag: "wanderer" },
+          resultText: "No crown ever bought your oath, and no burning port will claim your bones. You untie a weathered fishing skiff beneath the fog, catch the offshore wind, and leave Valen's rival lords to fight over cinders.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_exile"
+        },
+        {
+          id: "s3_b3_ambush",
+          label: "[High Risk: Capture Ends Journey] Ambush the commander's coach to free the hostages and seize his dispatches.",
+          combat: {
+            stat: "str",
+            threshold: 6,
+            bonusItem: "master_dagger",
+            success: {
+              text: "You vault from the fog onto the coach roof, cleave the harness reins, and cut the escort down before the pike line can close. The freed border folk scatter into the hills singing {name}'s name while you snatch Vane's harbor dispatches and flee east.",
+              reward: {},
+              setFlag: { harbor_intel: true, people_support: true },
+              nextNode: "s2_merge"
+            },
+            fail: {
+              text: "The commander's armored guard holds the narrow alley like an iron vise, snapping your weapon aside as pike shafts close in from both ends. Bruised and outmatched, you are hauled in chains onto the prison wagon bound for Ironhold's cells.",
+              reward: {},
+              setFlag: {},
+              nextNode: "end_chains"
+            }
+          }
+        },
+        {
+          id: "s3_b3_inland",
+          label: "Slip through the dry storm culvert and march inland toward Ironhold.",
+          resultText: "You drop into the stone culvert just as northern torches sweep the wharf above. Hours later, you climb out into the pine hills with sea salt dried on your cloak and Ironhold's towers waiting ahead.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_merge"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 4: THE IRONHOLD COUNCIL (BRIDGE)
     // ==========================================
     s2_merge: {
-      act: "Act II · The Council Gate",
+      act: "Act IV · The Council Gate",
       title: "The Council of Ironhold",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -800,6 +1255,14 @@ const STORY = {
         {
           when: { flag: "faction_crow" },
           text: "You enter at Black Crow's flank in mud-stained boots, drawing bitter glares from every velvet-robed lord on the bench."
+        },
+        {
+          when: { flag: "double_agent" },
+          text: "Having walked behind both enemy lines between the ridge and Saltport, you read the quiet panic hidden behind every captain's bravado."
+        },
+        {
+          when: { flag: "harbor_intel" },
+          text: "From the ledgers you uncovered in Saltport, you know Lord Vane's treasury is nearly empty—and his southern sellswords will not bleed for unpaid vows."
         },
         {
           when: { flag: "kael_alive" },
@@ -880,10 +1343,10 @@ const STORY = {
     },
 
     // ==========================================
-    // ACT 3: THE SIEGE OF IRONHOLD
+    // ACT 5: THE SIEGE OF IRONHOLD
     // ==========================================
     s3_01: {
-      act: "Act III · Ironhold (1 / 3)",
+      act: "Act V · Ironhold (1 / 3)",
       title: "Eve of the Siege",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -896,6 +1359,14 @@ const STORY = {
         {
           when: { flag: "secret_path" },
           text: "The overgrown culvert you mapped in the Thornwood runs straight beneath Ironhold's eastern drain, unguarded in the sleet."
+        },
+        {
+          when: { flag: "harbor_intel" },
+          text: "Down by the southern tents, Vane's hired mercenaries grumble over the unpaid Saltport silver—exactly as the coastal ledgers warned."
+        },
+        {
+          when: { item: "smuggler_pass" },
+          text: "The Saltport wax pass tucked inside your sleeve still opens supply carts and nervous sentry posts along the outer perimeter."
         },
         {
           when: { flag: "wanderer" },
@@ -956,7 +1427,7 @@ const STORY = {
     },
 
     s3_02: {
-      act: "Act III · Ironhold (2 / 3)",
+      act: "Act V · Ironhold (2 / 3)",
       title: "Fire at the Gate",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1046,7 +1517,7 @@ const STORY = {
     },
 
     s3_03: {
-      act: "Act III · Ironhold (3 / 3)",
+      act: "Act V · Ironhold (3 / 3)",
       title: "The Throne Courtyard",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1118,7 +1589,32 @@ const STORY = {
     },
 
     // ==========================================
-    // ENDINGS (5 STANDARD + 1 SECRET PRISMATIC)
+    // EARLY ALTERNATIVE ENDINGS (ACT III)
+    // ==========================================
+    end_exile: {
+      ending: true,
+      endingId: "end_exile",
+      badge: "Beyond the Salt",
+      title: "The Saltbound Exile",
+      hint: "Secure passage at Saltport's midnight docks and leave Valen's war behind forever.",
+      image: "assets/images/loc_harbor.webp",
+      summaryReason: "Seeing only ruin ahead for Valen's banners, you took the midnight tide out of Saltport and chose survival over a crown of ash.",
+      text: "By sunrise the granite cliffs of Valen sink beneath the gray horizon. Months later, in sunlit southern ports far from Ironhold's winter smoke, travelers whisper of a burning throne and lords who devoured one another for empty stone. On the quiet deck of a merchant vessel, {name} watches the open sea without regret—free of oaths, free of blood, and alive beneath a warmer sky."
+    },
+
+    end_chains: {
+      ending: true,
+      endingId: "end_chains",
+      badge: "Iron & Stone",
+      title: "Chains of Ironhold",
+      hint: "Gamble on a high-risk raid in Saltport without the speed or steel to escape the snare.",
+      image: "assets/images/loc_harbor.webp",
+      summaryReason: "Caught during a desperate midnight gamble in Saltport, your journey ended behind the iron bars of Ironhold's dungeon.",
+      text: "The iron door slams shut in the damp undercroft beneath Ironhold, drowning out the distant war horns above. Through a finger-wide grate, {name} watches winter sleet turn to drifting ash as armies clash for a throne you will never see. When the bells finally stop ringing, nobody comes down the stone stairs with a key—only the quiet weight of chains and the memory of one gamble too far."
+    },
+
+    // ==========================================
+    // GRAND ENDINGS (5 STANDARD + 1 SECRET PRISMATIC)
     // ==========================================
     end_shadow: {
       ending: true,
