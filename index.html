@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Crown of Ashes</title>
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23141824'/%3E%3Cpath fill='%23f2b63d' d='M2 5h2v2h2V4h4v3h2V5h2v6H2z'/%3E%3Cpath fill='%23f08c4b' d='M3 11h10v2H3z'/%3E%3Crect x='7' y='7' width='2' height='2' fill='%23b84a4a'/%3E%3C/svg%3E"
+  />
   <link rel="stylesheet" href="css/reset.css" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -15,13 +20,22 @@
     Browser storage is unavailable. Your journey will continue without saving.
   </div>
 
-  <main class="app-shell">
-    <!-- 1. START SCREEN -->
+  <!-- 1. START SCREEN -->
+  <main id="centered-shell" class="app-shell">
     <section id="start-screen" class="screen card">
       <div class="media-frame cover-frame">
         <img id="cover-image" src="assets/images/bg_cover.webp" alt="Crown of Ashes cover art" />
       </div>
       <div class="screen-body center-text">
+        <div class="title-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 16" shape-rendering="crispEdges" width="60" height="40">
+            <path fill="#f2b63d" d="M2 5h2v3h3V3h2v4h2V2h2v5h2V3h2v5h3V5h2v7H2z" />
+            <path fill="#f08c4b" d="M3 12h18v2H3z" />
+            <rect x="6" y="8" width="2" height="2" fill="#b84a4a" />
+            <rect x="11" y="7" width="2" height="2" fill="#8ce6a3" />
+            <rect x="16" y="8" width="2" height="2" fill="#b84a4a" />
+          </svg>
+        </div>
         <p class="eyebrow">A Tale of Steel, Oaths &amp; Treason</p>
         <h1 class="game-title">Crown of Ashes</h1>
         <p class="subtitle">
@@ -83,7 +97,7 @@
       </div>
     </section>
 
-    <!-- 2.5 PROLOGUE SCREEN (HUD-LESS) -->
+    <!-- 2.5 PROLOGUE SCREEN -->
     <section id="prologue-screen" class="screen card hidden" aria-labelledby="prologue-title">
       <div class="screen-body prologue-body">
         <p class="eyebrow">Prologue</p>
@@ -109,51 +123,6 @@
             Continue March <span class="key-hint">[Enter]</span>
           </button>
         </div>
-      </div>
-    </section>
-
-    <!-- 3. GAMEPLAY SCREEN -->
-    <section id="game-screen" class="screen card hidden">
-      <header class="hud-bar">
-        <div id="hud-stats" class="hud-stats" aria-live="polite"></div>
-        <div class="hud-right">
-          <div id="hud-items" class="hud-items" aria-live="polite"></div>
-          <button id="btn-open-chronicle" class="btn btn-icon" type="button" title="Chronicle, Lore & Achievements (J)">
-            Chronicle [J]
-          </button>
-          <button id="btn-toggle-audio" class="btn btn-icon" type="button" aria-label="Toggle sound" title="Toggle sound & ambience (M)">
-            Sound: Off [M]
-          </button>
-          <button id="btn-open-menu" class="btn btn-icon btn-menu-exit" type="button" title="Menu or Restart">
-            Menu
-          </button>
-        </div>
-      </header>
-
-      <div id="scene-media-frame" class="media-frame">
-        <img id="scene-image" src="" alt="Scene illustration" />
-      </div>
-
-      <article id="scene-content" class="scene-content" title="Click or press Space to complete text">
-        <p id="scene-act" class="eyebrow scene-act hidden"></p>
-        <h2 id="scene-title" class="scene-title"></h2>
-        <div id="scene-text" class="scene-text"></div>
-        <div id="scene-extra-text" class="scene-extra-text"></div>
-        <p id="scene-echo-whisper" class="echo-whisper hidden"></p>
-      </article>
-
-      <!-- Choices Container -->
-      <div id="choices-container" class="choices-list"></div>
-
-      <!-- Outcome / Check Result Box -->
-      <div id="result-box" class="result-box hidden" aria-live="polite">
-        <span id="result-badge" class="result-badge"></span>
-        <p id="result-text" class="result-text"></p>
-        <p id="result-reward" class="result-reward hidden"></p>
-        <p id="result-spent" class="result-spent hidden"></p>
-        <button id="btn-result-continue" class="btn btn-primary" type="button">
-          Continue <span class="key-hint">[Enter]</span>
-        </button>
       </div>
     </section>
 
@@ -194,23 +163,131 @@
         <div class="ending-actions center-text">
           <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
           <button id="btn-open-codex-ending" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
-          <button id="btn-download-chronicle" class="btn btn-secondary" type="button">Save Scroll (.txt)</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- HOW TO PLAY MODAL -->
+  <!-- 3. FULL-SCREEN RPG COCKPIT GAMEPLAY SCREEN -->
+  <section id="game-screen" class="cockpit-screen hidden" aria-label="Gameplay Screen">
+    <!-- Full-Bleed Scene Backdrop -->
+    <div id="scene-backdrop" class="cockpit-backdrop">
+      <img id="scene-image" src="" alt="Current realm location" />
+      <div class="cockpit-vignette"></div>
+    </div>
+
+    <!-- TOP HUD ROW -->
+    <header class="cockpit-top-bar">
+      <!-- Top-Left: Character & Attributes -->
+      <div class="cockpit-stats-box glass-panel">
+        <div class="cockpit-char-row">
+          <span id="hud-char-name" class="hud-char-name">Wanderer</span>
+          <span class="hud-char-sub">Attributes</span>
+        </div>
+        <div id="hud-stats" class="hud-stats" aria-live="polite"></div>
+      </div>
+
+      <!-- Top-Center: ACT Banner -->
+      <div class="cockpit-act-banner glass-panel">
+        <span id="scene-act" class="act-label">ACT I · THE ROAD</span>
+      </div>
+
+      <!-- Top-Right: Quick System Controls -->
+      <div class="cockpit-system-box glass-panel">
+        <button id="btn-open-chronicle" class="btn btn-icon" type="button" title="Chronicle & Lore [J]">
+          Chronicle [J]
+        </button>
+        <button id="btn-open-menu" class="btn btn-icon" type="button" title="Game Menu [Esc]">
+          Menu [Esc]
+        </button>
+      </div>
+    </header>
+
+    <!-- BOTTOM DOCK: 3-COLUMN BANNERLORD / WITCHER LAYOUT -->
+    <div class="cockpit-bottom-dock">
+      <!-- Bottom-Left (Small Orange Zone): Gear & Relics Grid -->
+      <aside class="cockpit-gear-box glass-panel" aria-label="Equipped Gear and Relics">
+        <div class="dock-header">
+          <span class="dock-label">Gear &amp; Relics</span>
+          <span class="dock-hint">Inspect</span>
+        </div>
+        <div id="hud-items" class="gear-slot-grid" aria-live="polite"></div>
+      </aside>
+
+      <!-- Bottom-Center (Large Orange Zone): Paragraph-by-Paragraph Dialogue Box -->
+      <article id="scene-content" class="cockpit-dialogue-box glass-panel" title="Click or press Space to advance text">
+        <div class="dialogue-header">
+          <h2 id="scene-title" class="scene-title"></h2>
+          <div class="dialogue-controls">
+            <button id="btn-prev-para" class="btn btn-mini hidden" type="button" title="Previous paragraph">▲</button>
+            <span id="para-counter" class="para-counter">1 / 1</span>
+            <button id="btn-skip-para" class="btn btn-mini" type="button" title="Skip to choices">Skip »</button>
+          </div>
+        </div>
+
+        <div id="scene-text" class="dialogue-body"></div>
+        <p id="scene-echo-whisper" class="echo-whisper hidden"></p>
+
+        <div class="dialogue-footer">
+          <span id="dialogue-prompt-hint" class="dialogue-prompt">Click or press [Space] to continue ▼</span>
+        </div>
+      </article>
+
+      <!-- Bottom-Right (Black Zone): Choices / Outcome Panel -->
+      <section class="cockpit-choices-box glass-panel" aria-label="Available Actions">
+        <div class="dock-header">
+          <span id="choices-dock-label" class="dock-label">Your Decision</span>
+          <span id="choices-lock-hint" class="dock-hint">Read scene first</span>
+        </div>
+
+        <div id="choices-container" class="choices-list"></div>
+
+        <div id="result-box" class="result-box hidden" aria-live="polite">
+          <span id="result-badge" class="result-badge"></span>
+          <p id="result-text" class="result-text"></p>
+          <p id="result-reward" class="result-reward hidden"></p>
+          <p id="result-spent" class="result-spent hidden"></p>
+          <button id="btn-result-continue" class="btn btn-primary full-width" type="button">
+            Continue <span class="key-hint">[Enter]</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ESC RPG PAUSE MENU MODAL -->
+  <div id="pause-menu-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="pause-menu-title">
+    <div class="modal-card card pause-card">
+      <p class="eyebrow center-text">Game Paused</p>
+      <h3 id="pause-menu-title" class="center-text">Crown of Ashes</h3>
+      <div class="button-stack pause-stack">
+        <button id="btn-pause-resume" class="btn btn-primary" type="button">Resume Journey [Esc]</button>
+        <button id="btn-pause-chronicle" class="btn btn-ghost" type="button">Chronicle &amp; Realm Lore [J]</button>
+        <button id="btn-pause-codex" class="btn btn-ghost" type="button">Endings Codex</button>
+        <button id="btn-pause-achievements" class="btn btn-ghost" type="button">Achievements</button>
+        <button id="btn-pause-help" class="btn btn-ghost" type="button">How to Play &amp; Gear Guide</button>
+        <button id="btn-toggle-audio" class="btn btn-ghost" type="button">Sound &amp; Ambience: Off [M]</button>
+        <button id="btn-menu-save-exit" class="btn btn-secondary" type="button">Save &amp; Title Screen</button>
+        <button id="btn-menu-restart" class="btn btn-danger" type="button">Abandon &amp; Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOW TO PLAY & GEAR GUIDE MODAL -->
   <div id="how-to-play-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
     <div class="modal-card card">
-      <h3 id="modal-title">How to Play</h3>
+      <h3 id="modal-title">How to Play &amp; Gear System</h3>
       <ul class="bullet-list">
-        <li><strong>Attributes:</strong> Strength, Intellect, Charisma, and Agility start at a base of 2 and scale up to 6 during character creation.</li>
-        <li><strong>Deterministic Checks:</strong> No dice rolls. If your attribute (plus any <code>+1 Gear</code> bonus) meets or exceeds the threshold, you succeed; otherwise, the story adapts to your failure.</li>
-        <li><strong>Gear &amp; Relics:</strong> Click any item badge in your top HUD to inspect its lore and tactical effect.</li>
-        <li><strong>Controls:</strong> Use <code>1</code>–<code>4</code> to choose, <code>Enter</code>/<code>Space</code> to skip typewriter or continue, <code>J</code> for Chronicle, <code>M</code> for Sound, and <code>Esc</code> to close dialogs.</li>
+        <li><strong>Attributes:</strong> Strength, Intellect, Charisma, and Agility start at 2 and scale up to 6 during character creation.</li>
+        <li><strong>Deterministic Checks:</strong> No dice rolls. Hovering a choice highlights the tested attribute in <strong>Green</strong> (if your total meets the threshold) or <strong>Red</strong> (if it falls short).</li>
+        <li><strong>How Gear Works (3 Types):</strong>
+          <br />• <em>Passive +1 Gear</em> (Dagger, Cloak): Permanently adds <code>+1</code> to matching checks without being consumed.
+          <br />• <em>Consumables</em> (Gold Pouch): Spent once to bribe guards or fund allies.
+          <br />• <em>Story Relics</em> (Family Seal, Treason Proof, Secret Letter): Unlock secret paths and determine major endings.
+        </li>
+        <li><strong>Controls:</strong> <code>Space</code>/<code>Enter</code> advances paragraphs, <code>1</code>–<code>4</code> picks a choice, <code>J</code> opens Chronicle, <code>M</code> toggles Sound, and <code>Esc</code> opens the Game Menu.</li>
       </ul>
-      <button id="btn-close-modal" class="btn btn-primary" type="button">Close</button>
+      <button id="btn-close-modal" class="btn btn-primary full-width" type="button">Close</button>
     </div>
   </div>
 
@@ -247,10 +324,13 @@
   <div id="item-lore-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="item-lore-title">
     <div class="modal-card card">
       <div class="modal-header">
-        <span id="item-lore-tag" class="codex-badge">Relic &amp; Gear</span>
+        <span id="item-lore-tag" class="codex-badge">PASSIVE +1 GEAR</span>
         <button id="btn-close-item-lore" class="btn btn-icon" type="button" aria-label="Close Item Lore">Esc</button>
       </div>
-      <h3 id="item-lore-title">Item Title</h3>
+      <div class="item-modal-hero">
+        <div id="item-lore-icon" class="item-modal-icon"></div>
+        <h3 id="item-lore-title">Item Title</h3>
+      </div>
       <p id="item-lore-story" class="scene-text"></p>
       <p id="item-lore-effect" class="summary-reason"></p>
     </div>
@@ -264,21 +344,6 @@
         <button id="btn-close-codex" class="btn btn-icon" type="button" aria-label="Close Endings Codex">Esc</button>
       </div>
       <div id="codex-list" class="codex-grid"></div>
-    </div>
-  </div>
-
-  <!-- MENU / RESTART CONFIRMATION MODAL -->
-  <div id="menu-confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="menu-confirm-title">
-    <div class="modal-card card">
-      <h3 id="menu-confirm-title">Leave Current Scene?</h3>
-      <p class="muted modal-desc">
-        Your progress is saved automatically. You can return to the title screen and resume later, or abandon this run to start fresh.
-      </p>
-      <div class="button-stack">
-        <button id="btn-menu-save-exit" class="btn btn-primary" type="button">Save &amp; Title Screen</button>
-        <button id="btn-menu-restart" class="btn btn-danger" type="button">Abandon &amp; Restart</button>
-        <button id="btn-menu-cancel" class="btn btn-ghost" type="button">Resume Game</button>
-      </div>
     </div>
   </div>
 

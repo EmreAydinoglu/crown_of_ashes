@@ -12,36 +12,57 @@
   let typewriterFinishFn = null;
   let particleMode = "ember";
 
+  // Paragraph-by-paragraph dialogue state
+  let dialogueChunks = [];
+  let currentChunkIndex = 0;
+  let isCurrentChunkTyping = false;
+
+  const ITEM_ICONS = {
+    master_dagger: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#d8e2ec" d="M11 2h3v3l-5 5-2-2z"/><path fill="#9fb3c8" d="M12 3h1v2l-4 4-1-1z"/><path fill="#f2b63d" d="M5 7l4 4-1 1-4-4z"/><path fill="#6e4226" d="M3 11l2 2-2 2-2-2z"/></svg>`,
+    hunter_cloak: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#3a5a40" d="M6 2h4l2 3 2 8H2l2-8z"/><path fill="#588157" d="M6 3h4l1 3 1 6H4l1-6z"/><rect x="7" y="5" width="2" height="2" fill="#f2b63d"/></svg>`,
+    gold_pouch: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#9c6238" d="M6 2h4v2H6zm-1 3h6l2 3v5l-2 2H5l-2-2V8z"/><rect x="7" y="8" width="2" height="3" fill="#f2b63d"/></svg>`,
+    family_seal: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#f2b63d" d="M5 3h6v3h2v6h-2v2H5v-2H3V6h2z"/><rect x="6" y="6" width="4" height="5" fill="#2c190e"/><rect x="7" y="7" width="2" height="3" fill="#ffd166"/></svg>`,
+    treason_proof: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#e6d5b8" d="M3 2h8l2 2v10H3z"/><path fill="#6e4226" d="M5 5h6v1H5zm0 3h5v1H5z"/><path fill="#b84a4a" d="M8 10h3v3H8z"/></svg>`,
+    secret_letter: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#f4e8d1" d="M2 4h12v8H2z"/><path fill="#c2b092" d="M3 5l5 4 5-4v1l-5 4-5-4z"/><rect x="7" y="7" width="2" height="2" fill="#b84a4a"/></svg>`,
+    default: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#f2b63d" d="M7 2h2v3h3v2H9v7H7V7H4V5h3z"/></svg>`
+  };
+
   const ITEM_LORE = {
     master_dagger: {
       title: "Oathbreaker's Edge (Master Dagger)",
+      category: "PASSIVE +1 GEAR",
       lore: "Forged in the lower wards from twice-folded river steel, balanced for silent draws in narrow alleys. Its pommel bears the filed-off crest of a disgraced royal bodyguard.",
-      effect: "Grants +1 Gear on close-quarters Combat checks."
+      effect: "Permanently adds +1 to close-quarters Combat checks without being consumed."
     },
     hunter_cloak: {
       title: "Whisperweave Mantle (Hunter Cloak)",
+      category: "PASSIVE +1 GEAR",
       lore: "Stitched from oil-treated wolf pelts and moss-dyed wool by borderland scouts. Rain beads off its shoulders while its hem swallows footsteps in brush and stone.",
-      effect: "Grants +1 Gear on stealth, pursuit, and Agility checks."
+      effect: "Permanently adds +1 to stealth, pursuit, and Agility checks."
     },
     gold_pouch: {
       title: "Sovereign's Purse (Gold Pouch)",
+      category: "CONSUMABLE",
       lore: "Heavy minted crowns stamped before the succession war fractured the treasury. Coin still buys loose tongues and unbarred gates faster than steel.",
-      effect: "Consumable currency spent to bribe guards or fund allies."
+      effect: "Spent once on Bribe or Aid choices to bypass resistance or win allies."
     },
     family_seal: {
       title: "Signet of House Vane (Family Seal)",
+      category: "STORY RELIC",
       lore: "A tarnished silver ring engraved with the twin-tower sigil of an old border lineage. Magistrates and bannermen still recognize its wax impression.",
-      effect: "Preserved noble relic required for the rightful Lord ending."
+      effect: "Preserved noble relic required to claim the rightful Lord ending."
     },
     treason_proof: {
       title: "Blood-Stained Ledger (Treason Proof)",
+      category: "STORY RELIC",
       lore: "Coded supply manifests and signed writs tying high councilors to the border ambush. In the right hands, ink cuts deeper than a broadsword.",
-      effect: "Critical evidence required to claim the Shadow throne."
+      effect: "Critical evidence required to seize the throne in the Shadow ending."
     },
     secret_letter: {
       title: "Ciphered Missive (Secret Letter)",
+      category: "STORY RELIC",
       lore: "A wax-sealed dispatch intercepted from royal couriers, written in the court's shadow cipher. Every line hints at a conspiracy reaching the inner keep.",
-      effect: "Unlocks hidden dialogue and intelligence paths."
+      effect: "Unlocks hidden intelligence dialogue and secret paths."
     }
   };
 
@@ -81,46 +102,14 @@
   ];
 
   const ACHIEVEMENTS = [
-    {
-      id: "first_steps",
-      title: "Roadbound",
-      desc: "Set foot onto the fractured realm's roads for the first time."
-    },
-    {
-      id: "armed_ready",
-      title: "Quartermaster",
-      desc: "Carry 3 or more relics or items in your pack at once."
-    },
-    {
-      id: "secret_keeper",
-      title: "Whispers in Ink",
-      desc: "Acquire treasonous evidence or ciphered royal correspondence."
-    },
-    {
-      id: "unscathed",
-      title: "Unscathed",
-      desc: "Complete a full journey without failing a single attribute or combat check."
-    },
-    {
-      id: "scarred_survivor",
-      title: "Scarred Survivor",
-      desc: "Endure 3 or more setbacks in a single run and still reach the end."
-    },
-    {
-      id: "silver_tongue",
-      title: "Silver Tongue",
-      desc: "Reach a victory ending without entering a single combat duel."
-    },
-    {
-      id: "ashes_to_ashes",
-      title: "From the Pyre",
-      desc: "Witness the realm fall to cinders in the Ashes ending."
-    },
-    {
-      id: "chronicler",
-      title: "Keeper of Fates",
-      desc: "Unlock all 5 endings in the Endings Codex."
-    }
+    { id: "first_steps", title: "Roadbound", desc: "Set foot onto the fractured realm's roads for the first time." },
+    { id: "armed_ready", title: "Quartermaster", desc: "Carry 3 or more relics or items in your pack at once." },
+    { id: "secret_keeper", title: "Whispers in Ink", desc: "Acquire treasonous evidence or ciphered royal correspondence." },
+    { id: "unscathed", title: "Unscathed", desc: "Complete a full journey without failing a single attribute or combat check." },
+    { id: "scarred_survivor", title: "Scarred Survivor", desc: "Endure 3 or more setbacks in a single run and still reach the end." },
+    { id: "silver_tongue", title: "Silver Tongue", desc: "Reach a victory ending without entering a single combat duel." },
+    { id: "ashes_to_ashes", title: "From the Pyre", desc: "Witness the realm fall to cinders in the Ashes ending." },
+    { id: "chronicler", title: "Keeper of Fates", desc: "Unlock all 5 endings in the Endings Codex." }
   ];
 
   function createDefaultState() {
@@ -283,22 +272,11 @@
 
     const card = document.createElement("div");
     card.className = "toast-card";
-
-    const eyeEl = document.createElement("div");
-    eyeEl.className = "toast-eyebrow";
-    eyeEl.textContent = eyebrow;
-
-    const titleEl = document.createElement("div");
-    titleEl.className = "toast-title";
-    titleEl.textContent = title;
-
-    const descEl = document.createElement("div");
-    descEl.className = "toast-desc";
-    descEl.textContent = desc;
-
-    card.appendChild(eyeEl);
-    card.appendChild(titleEl);
-    card.appendChild(descEl);
+    card.innerHTML = `
+      <div class="toast-eyebrow">${eyebrow}</div>
+      <div class="toast-title">${title}</div>
+      <div class="toast-desc">${desc}</div>
+    `;
     container.appendChild(card);
 
     setTimeout(() => {
@@ -314,8 +292,10 @@
     const label = `Endings Codex (${count} / ${total})`;
     const startBtn = document.getElementById("btn-open-codex-start");
     const endBtn = document.getElementById("btn-open-codex-ending");
+    const pauseBtn = document.getElementById("btn-pause-codex");
     if (startBtn) startBtn.textContent = label;
     if (endBtn) endBtn.textContent = label;
+    if (pauseBtn) pauseBtn.textContent = label;
   }
 
   function refreshContinueButton() {
@@ -369,7 +349,8 @@
             p.y = -10;
             p.x = Math.random() * width;
           }
-          ctx.fillStyle = p.size === 3 ? `rgba(195, 95, 95, ${p.alpha * 0.65})` : `rgba(185, 178, 172, ${p.alpha * 0.7})`;
+          ctx.fillStyle =
+            p.size === 3 ? `rgba(195, 95, 95, ${p.alpha * 0.65})` : `rgba(185, 178, 172, ${p.alpha * 0.7})`;
         } else {
           p.y -= p.speedY;
           p.x += Math.sin(p.phase) * 0.35 + p.driftX;
@@ -379,7 +360,6 @@
           }
           ctx.fillStyle = `rgba(242, 182, 61, ${p.alpha * 0.65})`;
         }
-
         ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       });
 
@@ -578,16 +558,17 @@
     } catch (e) {}
   }
 
-  /* ---------------- TYPEWRITER ENGINE ---------------- */
+  /* ---------------- PARAGRAPH-BY-PARAGRAPH TYPEWRITER ENGINE ---------------- */
   function cancelTypewriter() {
     if (typewriterTimer) {
       clearInterval(typewriterTimer);
       typewriterTimer = null;
     }
     typewriterFinishFn = null;
+    isCurrentChunkTyping = false;
   }
 
-  function finishTypewriter() {
+  function finishCurrentChunkTyping() {
     if (typeof typewriterFinishFn === "function") {
       const fn = typewriterFinishFn;
       cancelTypewriter();
@@ -595,80 +576,169 @@
     }
   }
 
-  function renderSceneTextTypewriter(rawText) {
-    cancelTypewriter();
-    const container = document.getElementById("scene-text");
-    container.innerHTML = "";
-
+  function splitIntoDialogueChunks(rawText, extraEntries) {
     const formatted = interpolateText(rawText);
-    const paragraphs = formatted
+    const rawParas = formatted
       .split(/\n+/)
       .map((p) => p.trim())
       .filter(Boolean);
 
-    if (paragraphs.length === 0) return;
+    const chunks = [];
+    rawParas.forEach((p) => {
+      if (p.length > 230) {
+        const sentences = p.match(/[^.!?]+[.!?]+(?:\s+|$)/g) || [p];
+        let buf = "";
+        sentences.forEach((s) => {
+          if ((buf + s).length > 210 && buf.trim()) {
+            chunks.push({ text: buf.trim(), isExtra: false });
+            buf = s;
+          } else {
+            buf += s;
+          }
+        });
+        if (buf.trim()) chunks.push({ text: buf.trim(), isExtra: false });
+      } else {
+        chunks.push({ text: p, isExtra: false });
+      }
+    });
+
+    (extraEntries || []).forEach((entry) => {
+      const matched =
+        (entry.when?.flag && state.flags[entry.when.flag]) ||
+        (entry.when?.item && state.items.includes(entry.when.item));
+      if (matched) {
+        chunks.push({ text: interpolateText(entry.text), isExtra: true });
+      }
+    });
+
+    if (chunks.length === 0) {
+      chunks.push({ text: "", isExtra: false });
+    }
+    return chunks;
+  }
+
+  function updateChoicesReadiness() {
+    const isLast = currentChunkIndex >= dialogueChunks.length - 1;
+    const choicesContainer = document.getElementById("choices-container");
+    const lockHint = document.getElementById("choices-lock-hint");
+    const prevBtn = document.getElementById("btn-prev-para");
+    const skipBtn = document.getElementById("btn-skip-para");
+    const counterEl = document.getElementById("para-counter");
+    const promptEl = document.getElementById("dialogue-prompt-hint");
+
+    counterEl.textContent = `${currentChunkIndex + 1} / ${dialogueChunks.length}`;
+    prevBtn.classList.toggle("hidden", currentChunkIndex <= 0);
+    skipBtn.classList.toggle("hidden", isLast && !isCurrentChunkTyping);
+
+    if (isLast && !isCurrentChunkTyping) {
+      choicesContainer.classList.remove("reading-hold");
+      lockHint.textContent = "Keys [1-4]";
+      promptEl.textContent = "Choose your action →";
+      promptEl.classList.add("done");
+    } else {
+      choicesContainer.classList.add("reading-hold");
+      lockHint.textContent = "Read scene first";
+      promptEl.textContent = isCurrentChunkTyping
+        ? "Click or press [Space] to complete ▼"
+        : "Click or press [Space] for next ▼";
+      promptEl.classList.remove("done");
+    }
+  }
+
+  function renderDialogueChunk(index, instant = false) {
+    cancelTypewriter();
+    currentChunkIndex = Math.max(0, Math.min(dialogueChunks.length - 1, index));
+    const chunk = dialogueChunks[currentChunkIndex];
+
+    const bodyEl = document.getElementById("scene-text");
+    bodyEl.className = `dialogue-body${chunk.isExtra ? " is-consequence" : ""}`;
+    bodyEl.innerHTML = "";
+
+    const echoEl = document.getElementById("scene-echo-whisper");
+    const isLast = currentChunkIndex >= dialogueChunks.length - 1;
+    if (echoEl && echoEl.dataset.whisper) {
+      echoEl.classList.toggle("hidden", !isLast);
+    }
 
     const reducedMotion =
-      window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      instant || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
     if (reducedMotion) {
-      paragraphs.forEach((pText) => {
-        const p = document.createElement("p");
-        p.textContent = pText;
-        container.appendChild(p);
-      });
+      bodyEl.textContent = chunk.text;
+      isCurrentChunkTyping = false;
+      updateChoicesReadiness();
       return;
     }
 
-    const pElements = paragraphs.map(() => {
-      const p = document.createElement("p");
-      container.appendChild(p);
-      return p;
-    });
-
+    isCurrentChunkTyping = true;
+    const textNode = document.createTextNode("");
     const cursorSpan = document.createElement("span");
     cursorSpan.className = "typewriter-cursor";
     cursorSpan.textContent = "▌";
 
-    let pIdx = 0;
-    let charIdx = 0;
+    bodyEl.appendChild(textNode);
+    bodyEl.appendChild(cursorSpan);
 
-    const renderInstant = () => {
-      paragraphs.forEach((pText, i) => {
-        pElements[i].textContent = pText;
-      });
+    let charIdx = 0;
+    const completeNow = () => {
+      textNode.nodeValue = chunk.text;
       cursorSpan.remove();
+      isCurrentChunkTyping = false;
+      updateChoicesReadiness();
     };
 
-    typewriterFinishFn = renderInstant;
+    typewriterFinishFn = completeNow;
+    updateChoicesReadiness();
 
     typewriterTimer = setInterval(() => {
-      if (pIdx >= paragraphs.length) {
+      charIdx = Math.min(chunk.text.length, charIdx + 2);
+      textNode.nodeValue = chunk.text.slice(0, charIdx);
+      if (charIdx >= chunk.text.length) {
         cancelTypewriter();
-        cursorSpan.remove();
-        return;
+        completeNow();
       }
+    }, 16);
+  }
 
-      const currentFull = paragraphs[pIdx];
-      charIdx = Math.min(currentFull.length, charIdx + 2);
-      pElements[pIdx].textContent = currentFull.slice(0, charIdx);
-      pElements[pIdx].appendChild(cursorSpan);
+  function advanceDialogue() {
+    if (isCurrentChunkTyping) {
+      finishCurrentChunkTyping();
+      return true;
+    }
+    if (currentChunkIndex < dialogueChunks.length - 1) {
+      playTone("click");
+      renderDialogueChunk(currentChunkIndex + 1);
+      return true;
+    }
+    return false;
+  }
 
-      if (charIdx >= currentFull.length) {
-        pIdx += 1;
-        charIdx = 0;
-      }
-    }, 18);
+  function skipToFinalDialogue() {
+    cancelTypewriter();
+    renderDialogueChunk(dialogueChunks.length - 1, true);
   }
 
   /* ---------------- UI & NAVIGATION ---------------- */
   function showScreen(screenId) {
     cancelTypewriter();
     activeScreen = screenId;
-    SCREENS.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) el.classList.toggle("hidden", id !== screenId);
-    });
+    const centeredShell = document.getElementById("centered-shell");
+    const gameScreen = document.getElementById("game-screen");
+
+    if (screenId === "game-screen") {
+      document.body.classList.add("in-cockpit");
+      centeredShell.classList.add("hidden");
+      gameScreen.classList.remove("hidden");
+    } else {
+      document.body.classList.remove("in-cockpit");
+      gameScreen.classList.add("hidden");
+      centeredShell.classList.remove("hidden");
+      SCREENS.filter((id) => id !== "game-screen").forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle("hidden", id !== screenId);
+      });
+    }
+
     if (screenId !== "ending-screen") {
       particleMode = "ember";
     }
@@ -678,10 +748,10 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function setFrameImage(imgId, src) {
+  function setFrameImage(imgId, src, customContainer = null) {
     const img = document.getElementById(imgId);
     if (!img) return;
-    const frame = img.parentElement;
+    const frame = customContainer || img.parentElement;
     if (!src) {
       img.removeAttribute("src");
       frame.classList.add("no-image");
@@ -692,23 +762,13 @@
     img.src = src;
   }
 
-  function triggerSceneFade() {
-    const contentEl = document.getElementById("scene-content");
-    const mediaEl = document.getElementById("scene-media-frame");
-    [contentEl, mediaEl].forEach((el) => {
-      if (!el) return;
-      el.classList.remove("scene-fade-in");
-      void el.offsetWidth;
-      el.classList.add("scene-fade-in");
-    });
-  }
-
   /* ---------------- GEAR LORE MODAL ---------------- */
   function getItemLoreData(itemId) {
     const baseName = LABELS.items?.[itemId] || itemId;
     if (ITEM_LORE[itemId]) return ITEM_LORE[itemId];
     return {
       title: baseName,
+      category: "STORY RELIC",
       lore: "A weathered relic carried along the fractured roads of the realm. Its true worth reveals itself when oaths are tested.",
       effect: "Key item or situational advantage during your journey."
     };
@@ -716,6 +776,8 @@
 
   function openItemLoreModal(itemId) {
     const data = getItemLoreData(itemId);
+    document.getElementById("item-lore-tag").textContent = data.category;
+    document.getElementById("item-lore-icon").innerHTML = ITEM_ICONS[itemId] || ITEM_ICONS.default;
     document.getElementById("item-lore-title").textContent = data.title;
     document.getElementById("item-lore-story").textContent = data.lore;
     document.getElementById("item-lore-effect").textContent = `Effect: ${data.effect}`;
@@ -926,10 +988,8 @@
 
   /* ---------------- PROLOGUE & ACT MAP TRANSITION ---------------- */
   function showPrologueScreen() {
-    const titleEl = document.getElementById("prologue-title");
-    const textEl = document.getElementById("prologue-text");
-    titleEl.textContent = interpolateText(STORY.prologueTitle || "The Broken Realm");
-    textEl.textContent = interpolateText(STORY.prologue || "");
+    document.getElementById("prologue-title").textContent = interpolateText(STORY.prologueTitle || "The Broken Realm");
+    document.getElementById("prologue-text").textContent = interpolateText(STORY.prologue || "");
     showScreen("prologue-screen");
   }
 
@@ -956,13 +1016,7 @@
     stops.forEach((s, i) => {
       const box = document.createElement("div");
       box.className = `map-stop${i < stageIndex ? " visited" : i === stageIndex ? " current" : ""}`;
-      const mark = document.createElement("span");
-      mark.className = "map-stop-marker";
-      mark.textContent = i < stageIndex ? "✔" : i === stageIndex ? "⚔" : s.marker;
-      const name = document.createElement("span");
-      name.textContent = s.name;
-      box.appendChild(mark);
-      box.appendChild(name);
+      box.innerHTML = `<span class="map-stop-marker">${i < stageIndex ? "✔" : i === stageIndex ? "⚔" : s.marker}</span><span>${s.name}</span>`;
       visual.appendChild(box);
     });
 
@@ -982,15 +1036,17 @@
     updateAmbientSound("road");
   }
 
-  /* ---------------- GAMEPLAY ENGINE ---------------- */
+  /* ---------------- GAMEPLAY ENGINE & CONDITIONAL STAT HIGHLIGHT ---------------- */
   function interpolateText(rawText) {
     if (!rawText) return "";
     return rawText.replace(/\{name\}/g, state.name || "Wanderer");
   }
 
   function clearHudHighlights() {
-    document.querySelectorAll(".hud-target-stat").forEach((el) => el.classList.remove("hud-target-stat"));
-    document.querySelectorAll(".hud-target-item").forEach((el) => el.classList.remove("hud-target-item"));
+    document
+      .querySelectorAll(".hud-stat-pass, .hud-stat-fail")
+      .forEach((el) => el.classList.remove("hud-stat-pass", "hud-stat-fail"));
+    document.querySelectorAll(".hud-item-active").forEach((el) => el.classList.remove("hud-item-active"));
   }
 
   function highlightChoiceTargets(choice) {
@@ -1000,26 +1056,34 @@
     const activeCheck = choice.check || choice.combat;
     if (activeCheck) {
       const statPill = document.querySelector(`.stat-pill[data-stat="${activeCheck.stat}"]`);
-      if (statPill) statPill.classList.add("hud-target-stat");
-      if (activeCheck.bonusItem && state.items.includes(activeCheck.bonusItem)) {
-        const itemPill = document.querySelector(`.item-pill[data-item="${activeCheck.bonusItem}"]`);
-        if (itemPill) itemPill.classList.add("hud-target-item");
+      const hasGear = activeCheck.bonusItem && state.items.includes(activeCheck.bonusItem);
+      const effectiveVal = (state.stats[activeCheck.stat] || 0) + (hasGear ? 1 : 0);
+      const willPass = effectiveVal >= activeCheck.threshold;
+
+      if (statPill) {
+        statPill.classList.add(willPass ? "hud-stat-pass" : "hud-stat-fail");
+      }
+      if (hasGear) {
+        const itemSlot = document.querySelector(`.gear-slot[data-item="${activeCheck.bonusItem}"]`);
+        if (itemSlot) itemSlot.classList.add("hud-item-active");
       }
     }
 
     if (choice.requires?.stat) {
       const reqStat = document.querySelector(`.stat-pill[data-stat="${choice.requires.stat}"]`);
-      if (reqStat) reqStat.classList.add("hud-target-stat");
+      const meetsReq = (state.stats[choice.requires.stat] || 0) >= choice.requires.min;
+      if (reqStat) reqStat.classList.add(meetsReq ? "hud-stat-pass" : "hud-stat-fail");
     }
+
     if (choice.requires?.item && state.items.includes(choice.requires.item)) {
-      const reqItem = document.querySelector(`.item-pill[data-item="${choice.requires.item}"]`);
-      if (reqItem) reqItem.classList.add("hud-target-item");
+      const reqItem = document.querySelector(`.gear-slot[data-item="${choice.requires.item}"]`);
+      if (reqItem) reqItem.classList.add("hud-item-active");
     }
 
     const spendId = getChoiceSpendItem(choice);
     if (spendId && state.items.includes(spendId)) {
-      const spendItem = document.querySelector(`.item-pill[data-item="${spendId}"]`);
-      if (spendItem) spendItem.classList.add("hud-target-item");
+      const spendItem = document.querySelector(`.gear-slot[data-item="${spendId}"]`);
+      if (spendItem) spendItem.classList.add("hud-item-active");
     }
   }
 
@@ -1027,34 +1091,58 @@
     const changedStats = new Set(highlights.stats || []);
     const addedItems = new Set(highlights.items || []);
 
+    const charNameEl = document.getElementById("hud-char-name");
+    if (charNameEl) charNameEl.textContent = state.name || "Wanderer";
+
     const statsEl = document.getElementById("hud-stats");
     statsEl.innerHTML = "";
     Object.entries(LABELS.stats).forEach(([key, label]) => {
       const pill = document.createElement("span");
       pill.className = `stat-pill${changedStats.has(key) ? " hud-flash" : ""}`;
       pill.dataset.stat = key;
-      pill.textContent = `${label}: `;
+      pill.textContent = `${label.slice(0, 3).toUpperCase()}: `;
       const val = document.createElement("strong");
       val.textContent = String(state.stats[key]);
       pill.appendChild(val);
       statsEl.appendChild(pill);
     });
 
+    // 6-slot pixel inventory grid in bottom-left dock
     const itemsEl = document.getElementById("hud-items");
     itemsEl.innerHTML = "";
-    state.items.forEach((itemId) => {
-      const pill = document.createElement("button");
-      pill.type = "button";
-      pill.className = `item-pill${addedItems.has(itemId) ? " hud-flash" : ""}`;
-      pill.dataset.item = itemId;
-      pill.title = "Click to inspect item lore & effect";
-      pill.textContent = LABELS.items[itemId] || itemId;
-      pill.addEventListener("click", () => {
-        playTone("click");
-        openItemLoreModal(itemId);
-      });
-      itemsEl.appendChild(pill);
-    });
+    const TOTAL_SLOTS = 6;
+
+    for (let i = 0; i < TOTAL_SLOTS; i++) {
+      const itemId = state.items[i];
+      if (itemId) {
+        const slot = document.createElement("button");
+        slot.type = "button";
+        slot.className = `gear-slot${addedItems.has(itemId) ? " hud-flash" : ""}`;
+        slot.dataset.item = itemId;
+        slot.title = `Inspect ${LABELS.items[itemId] || itemId}`;
+
+        const iconWrap = document.createElement("span");
+        iconWrap.className = "gear-slot-icon";
+        iconWrap.innerHTML = ITEM_ICONS[itemId] || ITEM_ICONS.default;
+
+        const nameWrap = document.createElement("span");
+        nameWrap.className = "gear-slot-name";
+        nameWrap.textContent = LABELS.items[itemId] || itemId;
+
+        slot.appendChild(iconWrap);
+        slot.appendChild(nameWrap);
+        slot.addEventListener("click", () => {
+          playTone("click");
+          openItemLoreModal(itemId);
+        });
+        itemsEl.appendChild(slot);
+      } else {
+        const emptySlot = document.createElement("div");
+        emptySlot.className = "gear-slot empty";
+        emptySlot.innerHTML = `<span class="gear-empty-dot">·</span>`;
+        itemsEl.appendChild(emptySlot);
+      }
+    }
   }
 
   function checkRequirements(req) {
@@ -1136,35 +1224,21 @@
     return null;
   }
 
-  function renderEchoWhisper(node) {
-    const echoEl = document.getElementById("scene-echo-whisper");
-    if (!echoEl) return;
-
+  function computeEchoWhisper(node) {
     const unlocked = loadUnlockedEndings();
-    if (unlocked.length === 0) {
-      echoEl.classList.add("hidden");
-      echoEl.textContent = "";
-      return;
-    }
+    if (unlocked.length === 0) return "";
 
     const visitCount = (state.visitedNodes || []).length;
-    let whisper = "";
-
     if (visitCount === 1) {
-      whisper = "Echo of Past Fates: A strange déjà vu prickles at your neck—you have walked this dusty road before.";
-    } else if ((node.image || "").includes("castle") && unlocked.includes("end_ashes")) {
-      whisper = "Echo of Past Fates: The scent of cold ash lingers between the stones, as if another traveler once knelt here in ruin.";
-    } else if ((node.image || "").includes("tavern") && unlocked.includes("end_shadow")) {
-      whisper = "Echo of Past Fates: Every candlelit corner reminds you that crowns are often won in whispers rather than steel.";
+      return "Echo of Past Fates: A strange déjà vu prickles at your neck—you have walked this dusty road before.";
     }
-
-    if (whisper) {
-      echoEl.textContent = whisper;
-      echoEl.classList.remove("hidden");
-    } else {
-      echoEl.textContent = "";
-      echoEl.classList.add("hidden");
+    if ((node.image || "").includes("castle") && unlocked.includes("end_ashes")) {
+      return "Echo of Past Fates: The scent of cold ash lingers between the stones, as if another traveler once knelt here in ruin.";
     }
+    if ((node.image || "").includes("tavern") && unlocked.includes("end_shadow")) {
+      return "Echo of Past Fates: Every candlelit corner reminds you that crowns are often won in whispers rather than steel.";
+    }
+    return "";
   }
 
   function renderNodeContent(targetId, node) {
@@ -1181,39 +1255,26 @@
 
     renderHud();
     clearHudHighlights();
-    triggerSceneFade();
-    setFrameImage("scene-image", node.image);
+    setFrameImage("scene-image", node.image, document.getElementById("scene-backdrop"));
     updateAmbientSound(node.image || node.act);
 
     const actEl = document.getElementById("scene-act");
-    if (node.act) {
-      actEl.textContent = node.act;
-      actEl.classList.remove("hidden");
-    } else {
-      actEl.textContent = "";
-      actEl.classList.add("hidden");
-    }
+    actEl.textContent = node.act || "ACT I · THE BROKEN REALM";
 
     document.getElementById("scene-title").textContent = interpolateText(node.title);
-    renderSceneTextTypewriter(node.text);
 
-    const extraContainer = document.getElementById("scene-extra-text");
-    extraContainer.innerHTML = "";
-    (node.extraText || []).forEach((entry) => {
-      const matched =
-        (entry.when?.flag && state.flags[entry.when.flag]) ||
-        (entry.when?.item && state.items.includes(entry.when.item));
-      if (matched) {
-        const p = document.createElement("p");
-        p.textContent = interpolateText(entry.text);
-        extraContainer.appendChild(p);
-      }
-    });
+    const echoEl = document.getElementById("scene-echo-whisper");
+    const whisper = computeEchoWhisper(node);
+    echoEl.dataset.whisper = whisper;
+    echoEl.textContent = whisper;
+    echoEl.classList.add("hidden");
 
-    renderEchoWhisper(node);
+    dialogueChunks = splitIntoDialogueChunks(node.text, node.extraText);
+    renderDialogueChunk(0);
 
     const resultBox = document.getElementById("result-box");
     const choicesContainer = document.getElementById("choices-container");
+    document.getElementById("choices-dock-label").textContent = "Your Decision";
     resultBox.classList.add("hidden");
     choicesContainer.classList.remove("hidden");
     choicesContainer.innerHTML = "";
@@ -1266,14 +1327,14 @@
           const bonusText = hasBonus ? " (+1 Gear)" : "";
           const tag = document.createElement("span");
           tag.className = "choice-tag";
-          tag.textContent = `[${LABELS.stats[choice.check.stat]} ${choice.check.threshold}${bonusText}]`;
+          tag.textContent = `[${LABELS.stats[choice.check.stat].slice(0, 3).toUpperCase()} ${choice.check.threshold}${bonusText}]`;
           tagsWrap.appendChild(tag);
         } else if (choice.combat) {
           const hasBonus = choice.combat.bonusItem && state.items.includes(choice.combat.bonusItem);
           const bonusText = hasBonus ? " (+1 Gear)" : "";
           const tag = document.createElement("span");
           tag.className = "choice-tag combat-tag";
-          tag.textContent = `[Combat · ${LABELS.stats[choice.combat.stat]} ${choice.combat.threshold}${bonusText}]`;
+          tag.textContent = `[Combat · ${LABELS.stats[choice.combat.stat].slice(0, 3).toUpperCase()} ${choice.combat.threshold}${bonusText}]`;
           tagsWrap.appendChild(tag);
         }
       }
@@ -1287,7 +1348,13 @@
       btn.addEventListener("focus", () => highlightChoiceTargets(choice));
       btn.addEventListener("blur", clearHudHighlights);
 
-      btn.addEventListener("click", () => handleChoice(choice));
+      btn.addEventListener("click", () => {
+        if (currentChunkIndex < dialogueChunks.length - 1 || isCurrentChunkTyping) {
+          skipToFinalDialogue();
+          return;
+        }
+        handleChoice(choice);
+      });
       choicesContainer.appendChild(btn);
     });
   }
@@ -1326,8 +1393,11 @@
   }
 
   function showResultCard({ variant, badgeText, bodyText, outcomeBranch, changes, nextNode }) {
-    finishTypewriter();
+    skipToFinalDialogue();
     clearHudHighlights();
+
+    document.getElementById("choices-dock-label").textContent = "Consequence";
+    document.getElementById("choices-lock-hint").textContent = "[Enter]";
 
     const choicesContainer = document.getElementById("choices-container");
     const resultBox = document.getElementById("result-box");
@@ -1458,7 +1528,7 @@
     });
   }
 
-  /* ---------------- ENDING, PATHS UNTAKEN & DOWNLOAD ---------------- */
+  /* ---------------- ENDING & PATHS UNTAKEN ---------------- */
   function getPathUntakenHint(achievedId) {
     const candidates = (ENDING_RULES || []).filter((r) => !r.default && r.id !== achievedId);
     for (const rule of candidates) {
@@ -1468,47 +1538,6 @@
       }
     }
     return "";
-  }
-
-  function downloadChronicleScroll(endingNode) {
-    const lines = [
-      "====================================================",
-      "           CROWN OF ASHES — JOURNEY SCROLL          ",
-      "====================================================",
-      `Traveler : ${state.name || "Wanderer"}`,
-      `Ending   : ${endingNode.badge || "Ending"} — ${interpolateText(endingNode.title)}`,
-      "",
-      "FINAL ATTRIBUTES:",
-      ...Object.entries(LABELS.stats).map(([k, lbl]) => `  - ${lbl}: ${state.stats[k]}`),
-      "",
-      "RELICS & ITEMS:",
-      ...(state.items.length ? state.items.map((id) => `  - ${LABELS.items[id] || id}`) : ["  - None"]),
-      "",
-      "KEY OATHS & FLAGS:",
-      ...(Object.keys(state.flags).filter((k) => state.flags[k]).length
-        ? Object.keys(state.flags)
-            .filter((k) => state.flags[k])
-            .map((f) => `  - ${LABELS.flags?.[f] || f}`)
-        : ["  - No major oaths recorded."]),
-      "",
-      "CHRONICLE OF DEEDS:",
-      ...(state.history.length
-        ? state.history.map(
-            (h, i) => `  ${i + 1}. [${h.sceneTitle}] ${h.choiceLabel} -> ${(h.outcome || "neutral").toUpperCase()}`
-          )
-        : ["  - No deeds recorded."]),
-      "===================================================="
-    ];
-
-    const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `crown-of-ashes-${(state.name || "chronicle").toLowerCase().replace(/[^a-z0-9]+/g, "-")}.txt`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
   }
 
   function renderEnding(node, effectiveEndingId) {
@@ -1531,12 +1560,7 @@
     summaryStatsEl.innerHTML = "";
     Object.entries(LABELS.stats).forEach(([k, label]) => {
       const li = document.createElement("li");
-      const nameSpan = document.createElement("span");
-      nameSpan.textContent = label;
-      const valStrong = document.createElement("strong");
-      valStrong.textContent = String(state.stats[k]);
-      li.appendChild(nameSpan);
-      li.appendChild(valStrong);
+      li.innerHTML = `<span>${label}</span><strong>${state.stats[k]}</strong>`;
       summaryStatsEl.appendChild(li);
     });
 
@@ -1579,18 +1603,10 @@
       untakenBox.classList.add("hidden");
     }
 
-    const dlBtn = document.getElementById("btn-download-chronicle");
-    if (dlBtn) {
-      dlBtn.onclick = () => {
-        playTone("click");
-        downloadChronicleScroll(node);
-      };
-    }
-
     refreshCodexButtons();
   }
 
-  /* ---------------- CHRONICLE (LOG, COMPASS, LORE, ACHIEVEMENTS) ---------------- */
+  /* ---------------- CHRONICLE, LORE, ACHIEVEMENTS & CODEX ---------------- */
   function renderOathCompass() {
     const box = document.getElementById("oath-compass-box");
     if (!box) return;
@@ -1631,10 +1647,9 @@
     });
   }
 
-  function openChronicleModal() {
+  function openChronicleModal(initialTab = "log") {
     renderOathCompass();
 
-    // 1. Journey Log
     const listEl = document.getElementById("chronicle-list");
     listEl.innerHTML = "";
     if (!state.history || state.history.length === 0) {
@@ -1652,31 +1667,17 @@
               ? "outcome-fail"
               : "outcome-neutral";
         item.className = `chronicle-entry ${outcomeClass}`;
-
-        const meta = document.createElement("div");
-        meta.className = "chronicle-meta";
-
-        const sceneSpan = document.createElement("span");
-        sceneSpan.textContent = `${idx + 1}. ${entry.sceneTitle || entry.nodeId}`;
-
-        const outcomeSpan = document.createElement("span");
-        outcomeSpan.className = "chronicle-outcome";
-        outcomeSpan.textContent = entry.outcome || "neutral";
-
-        meta.appendChild(sceneSpan);
-        meta.appendChild(outcomeSpan);
-
-        const choiceP = document.createElement("p");
-        choiceP.className = "chronicle-choice";
-        choiceP.textContent = entry.choiceLabel;
-
-        item.appendChild(meta);
-        item.appendChild(choiceP);
+        item.innerHTML = `
+          <div class="chronicle-meta">
+            <span>${idx + 1}. ${entry.sceneTitle || entry.nodeId}</span>
+            <span class="chronicle-outcome">${entry.outcome || "neutral"}</span>
+          </div>
+          <p class="chronicle-choice">${entry.choiceLabel}</p>
+        `;
         listEl.appendChild(item);
       });
     }
 
-    // 2. Realm Lore
     const loreEl = document.getElementById("lore-list");
     loreEl.innerHTML = "";
     LORE_ARCHIVE.forEach((entry) => {
@@ -1693,7 +1694,6 @@
       loreEl.appendChild(card);
     });
 
-    // 3. Achievements
     const achEl = document.getElementById("achievements-list");
     achEl.innerHTML = "";
     const unlockedAchs = loadUnlockedAchievements();
@@ -1711,7 +1711,7 @@
       achEl.appendChild(card);
     });
 
-    switchChronicleTab("log");
+    switchChronicleTab(initialTab);
     document.getElementById("chronicle-modal").classList.remove("hidden");
   }
 
@@ -1731,48 +1731,37 @@
 
       const card = document.createElement("div");
       card.className = `codex-card ${isUnlocked ? "unlocked" : "locked"}`;
-
-      const header = document.createElement("div");
-      header.className = "codex-card-header";
-
-      const badge = document.createElement("span");
-      badge.className = "codex-badge";
-      badge.textContent = isUnlocked ? node.badge || "Unlocked" : "???";
-      header.appendChild(badge);
-
-      const title = document.createElement("h4");
-      title.className = "codex-title";
-      title.textContent = isUnlocked ? interpolateText(node.title) : "Locked Ending";
-
-      const desc = document.createElement("p");
-      desc.className = "codex-desc";
-      desc.textContent = isUnlocked
-        ? interpolateText(node.summaryReason || "")
-        : node.hint || "Walk another path to uncover this fate.";
-
-      card.appendChild(header);
-      card.appendChild(title);
-      card.appendChild(desc);
+      card.innerHTML = `
+        <div class="codex-card-header">
+          <span class="codex-badge">${isUnlocked ? node.badge || "Unlocked" : "???"}</span>
+        </div>
+        <h4 class="codex-title">${isUnlocked ? interpolateText(node.title) : "Locked Ending"}</h4>
+        <p class="codex-desc">${
+          isUnlocked
+            ? interpolateText(node.summaryReason || "")
+            : node.hint || "Walk another path to uncover this fate."
+        }</p>
+      `;
       listEl.appendChild(card);
     });
 
     document.getElementById("codex-modal").classList.remove("hidden");
   }
 
+  const MODAL_IDS = ["pause-menu-modal", "how-to-play-modal", "chronicle-modal", "item-lore-modal", "codex-modal"];
+
   function closeAllModals() {
-    ["how-to-play-modal", "chronicle-modal", "item-lore-modal", "codex-modal", "menu-confirm-modal"].forEach((id) => {
+    MODAL_IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.add("hidden");
     });
   }
 
   function isAnyModalOpen() {
-    return ["how-to-play-modal", "chronicle-modal", "item-lore-modal", "codex-modal", "menu-confirm-modal"].some(
-      (id) => {
-        const el = document.getElementById(id);
-        return el && !el.classList.contains("hidden");
-      }
-    );
+    return MODAL_IDS.some((id) => {
+      const el = document.getElementById(id);
+      return el && !el.classList.contains("hidden");
+    });
   }
 
   /* ---------------- HIDDEN QA DEBUG DRAWER (?debug=1) ---------------- */
@@ -1871,7 +1860,26 @@
     refreshCodexButtons();
 
     document.getElementById("player-name-input").addEventListener("input", updateCreationPreview);
-    document.getElementById("scene-content").addEventListener("click", finishTypewriter);
+
+    // Dialogue box interactions
+    document.getElementById("scene-content").addEventListener("click", (e) => {
+      if (e.target.closest("button")) return;
+      advanceDialogue();
+    });
+
+    document.getElementById("btn-prev-para").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (currentChunkIndex > 0) {
+        playTone("click");
+        renderDialogueChunk(currentChunkIndex - 1, true);
+      }
+    });
+
+    document.getElementById("btn-skip-para").addEventListener("click", (e) => {
+      e.stopPropagation();
+      playTone("click");
+      skipToFinalDialogue();
+    });
 
     document.getElementById("btn-new-game").addEventListener("click", () => {
       playTone("click");
@@ -1923,7 +1931,9 @@
     const toggleAudioBtn = document.getElementById("btn-toggle-audio");
     function toggleAudio() {
       audioEnabled = !audioEnabled;
-      toggleAudioBtn.textContent = audioEnabled ? "Sound: On [M]" : "Sound: Off [M]";
+      toggleAudioBtn.textContent = audioEnabled
+        ? "Sound & Ambience: On [M]"
+        : "Sound & Ambience: Off [M]";
       if (audioEnabled) {
         playTone("click");
         const curNode = STORY.nodes[state.currentNode];
@@ -1934,7 +1944,43 @@
     }
     toggleAudioBtn.addEventListener("click", toggleAudio);
 
-    // Modals wiring
+    // Pause Menu Modal (ESC)
+    const pauseModal = document.getElementById("pause-menu-modal");
+    document.getElementById("btn-open-menu").addEventListener("click", () => {
+      playTone("click");
+      refreshCodexButtons();
+      pauseModal.classList.remove("hidden");
+    });
+    document.getElementById("btn-pause-resume").addEventListener("click", () => {
+      playTone("click");
+      pauseModal.classList.add("hidden");
+    });
+    pauseModal.addEventListener("click", (e) => {
+      if (e.target === pauseModal) pauseModal.classList.add("hidden");
+    });
+
+    document.getElementById("btn-pause-chronicle").addEventListener("click", () => {
+      playTone("click");
+      pauseModal.classList.add("hidden");
+      openChronicleModal("log");
+    });
+    document.getElementById("btn-pause-achievements").addEventListener("click", () => {
+      playTone("click");
+      pauseModal.classList.add("hidden");
+      openChronicleModal("achievements");
+    });
+    document.getElementById("btn-pause-codex").addEventListener("click", () => {
+      playTone("click");
+      pauseModal.classList.add("hidden");
+      openCodexModal();
+    });
+    document.getElementById("btn-pause-help").addEventListener("click", () => {
+      playTone("click");
+      pauseModal.classList.add("hidden");
+      document.getElementById("how-to-play-modal").classList.remove("hidden");
+    });
+
+    // Sub-modals
     const helpModal = document.getElementById("how-to-play-modal");
     document.getElementById("btn-how-to-play").addEventListener("click", () => {
       playTone("click");
@@ -1948,7 +1994,7 @@
     const chronicleModal = document.getElementById("chronicle-modal");
     document.getElementById("btn-open-chronicle").addEventListener("click", () => {
       playTone("click");
-      openChronicleModal();
+      openChronicleModal("log");
     });
     document.getElementById("btn-close-chronicle").addEventListener("click", () =>
       chronicleModal.classList.add("hidden")
@@ -1985,15 +2031,6 @@
       if (e.target === codexModal) codexModal.classList.add("hidden");
     });
 
-    const menuModal = document.getElementById("menu-confirm-modal");
-    document.getElementById("btn-open-menu").addEventListener("click", () => {
-      playTone("click");
-      menuModal.classList.remove("hidden");
-    });
-    document.getElementById("btn-menu-cancel").addEventListener("click", () => menuModal.classList.add("hidden"));
-    menuModal.addEventListener("click", (e) => {
-      if (e.target === menuModal) menuModal.classList.add("hidden");
-    });
     document.getElementById("btn-menu-save-exit").addEventListener("click", () => {
       playTone("click");
       saveGame();
@@ -2002,6 +2039,7 @@
       refreshCodexButtons();
       showScreen("start-screen");
     });
+
     document.getElementById("btn-menu-restart").addEventListener("click", () => {
       playTone("fail");
       clearSave();
@@ -2024,9 +2062,15 @@
       const tag = e.target && e.target.tagName;
       const isTyping = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 
-      if (e.key === "Escape" && isAnyModalOpen()) {
+      if (e.key === "Escape") {
         e.preventDefault();
-        closeAllModals();
+        if (isAnyModalOpen()) {
+          closeAllModals();
+        } else if (activeScreen === "game-screen") {
+          playTone("click");
+          refreshCodexButtons();
+          pauseModal.classList.remove("hidden");
+        }
         return;
       }
 
@@ -2042,7 +2086,7 @@
 
       if (lower === "j" && activeScreen === "game-screen") {
         e.preventDefault();
-        openChronicleModal();
+        openChronicleModal("log");
         return;
       }
 
@@ -2058,14 +2102,11 @@
           return;
         }
         if (activeScreen === "game-screen") {
-          if (typewriterFinishFn) {
-            e.preventDefault();
-            finishTypewriter();
-            return;
-          }
+          e.preventDefault();
+          if (advanceDialogue()) return;
+
           const resultBox = document.getElementById("result-box");
           if (resultBox && !resultBox.classList.contains("hidden")) {
-            e.preventDefault();
             document.getElementById("btn-result-continue").click();
             return;
           }
@@ -2075,6 +2116,11 @@
       if (["1", "2", "3", "4"].includes(e.key) && activeScreen === "game-screen") {
         const choicesContainer = document.getElementById("choices-container");
         if (choicesContainer && !choicesContainer.classList.contains("hidden")) {
+          if (currentChunkIndex < dialogueChunks.length - 1 || isCurrentChunkTyping) {
+            e.preventDefault();
+            skipToFinalDialogue();
+            return;
+          }
           const targetBtn = choicesContainer.querySelector(`button[data-shortcut-key="${e.key}"]`);
           if (targetBtn && !targetBtn.disabled) {
             e.preventDefault();
