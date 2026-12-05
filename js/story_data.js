@@ -13,7 +13,8 @@ const LABELS = {
     gold_pouch: "Heavy Gold Pouch",
     hunter_cloak: "Scout's Cloak",
     secret_letter: "Treason Letter",
-    smuggler_pass: "Saltport Wax Pass"
+    smuggler_pass: "Saltport Wax Pass",
+    abbey_charter: "Aldric's Last Charter"
   },
   flags: {
     avenger: "Swore Vengeance for a Fallen House",
@@ -34,6 +35,9 @@ const LABELS = {
     convoy_burned: "Watched the Border Grain Burn in the Sunken Lane",
     double_agent: "Crossed Enemy Lines as a Double Agent",
     harbor_intel: "Uncovered Vane's Mercenary Shipping Ledgers in Saltport",
+    abbey_shortcut: "Followed Kael's Dry Passage into the Sunken Abbey",
+    charter_found: "Recovered King Aldric's Lost Succession Charter",
+    border_oath: "Won the Loyalty of Ashwood Border Keep",
     council_swayed: "Swayed the Elders of the Ironhold Council",
     wall_scouted: "Scouted Ironhold's Eastern Gatehouse Defenses",
     raid_succeeded: "Shattered the Gatehouse Line During the Siege",
@@ -873,7 +877,7 @@ const STORY = {
         },
         {
           id: "s3_a1_b",
-          label: "Waded into the dockside brawl and force the rioting dockhands back with cold steel.",
+          label: "Wade into the dockside brawl and force the rioting dockhands back with cold steel.",
           combat: {
             stat: "str",
             threshold: 5,
@@ -971,7 +975,7 @@ const STORY = {
       title: "The Midnight Pier",
       image: "assets/images/loc_harbor.webp",
       sound: "ambient",
-      text: "Midnight bells toll through a blinding harbor squall. Below the stone steps, the southern caravel casts off its bowlines—the last ship leaving Valen before winter seals the strait. Above the quay, a single lantern burns in the locked harbor tax tower where Vane's coastal ciphers sit behind iron shutters. Behind you lies the dark inland road toward Ironhold. Decide, {name}: sail away from a dying kingdom, gamble everything on the tower, or march back into the storm.",
+      text: "Midnight bells toll through a blinding harbor squall. Below the stone steps, the southern caravel casts off its bowlines—the last ship leaving Valen before winter seals the strait. Above the quay, a single lantern burns in the locked harbor tax tower where Vane's coastal ciphers sit behind iron shutters. Behind you lies the dark inland road toward Ashwood Reach. Decide, {name}: sail away from a dying kingdom, gamble everything on the tower, or march back into the storm.",
       extraText: [],
       choices: [
         {
@@ -1001,10 +1005,10 @@ const STORY = {
             threshold: 6,
             bonusItem: "hunter_cloak",
             success: {
-              text: "You climb the slick limestone drainpipe in the teeth of the gale, pry the shutter latch, and sweep Vane's coastal shipping ledgers plus a blank wax pass into your pack before vanishing across the rooftops toward the inland road.",
+              text: "You climb the slick limestone drainpipe in the teeth of the gale, pry the shutter latch, and sweep Vane's coastal shipping ledgers plus a blank wax pass into your pack before vanishing across the rooftops toward Ashwood Reach.",
               reward: { items: ["smuggler_pass"] },
               setFlag: { harbor_intel: true },
-              nextNode: "s2_merge"
+              nextNode: "s4_01"
             },
             fail: {
               text: "A rusted iron bracket tears loose beneath your boot, plunging you onto the cobbles right between two harbor patrols. Before you can draw steel, halberd shafts pin your arms and heavy iron manacles snap shut around your wrists.",
@@ -1016,11 +1020,11 @@ const STORY = {
         },
         {
           id: "s3_a3_march",
-          label: "Turn your back on the sea and take the muddy inland road toward Ironhold.",
-          resultText: "You watch the caravel's stern lantern vanish into the rain, then pull your cloak tight and strike east toward the granite hills of Ironhold. Whatever waits at the Council gate, you will meet it on dry ground.",
+          label: "Turn your back on the sea and take the muddy inland road toward Ashwood Reach.",
+          resultText: "You watch the caravel's stern lantern vanish into the rain, then pull your cloak tight and strike east toward the flooded valleys of Ashwood Reach. Whatever waits before Ironhold, you will meet it on dry ground.",
           reward: {},
           setFlag: {},
-          nextNode: "s2_merge"
+          nextNode: "s4_01"
         }
       ]
     },
@@ -1185,7 +1189,7 @@ const STORY = {
       title: "The Harbor Fog",
       image: "assets/images/loc_harbor.webp",
       sound: "ambient",
-      text: "Iron alarm bells erupt across Saltport. Vane's garrison seals the upper streets with torch-lit pike lines, trapping every smuggler and rebel down by the sea mist. Ahead of you, a sleek smuggler's sloop slips its moorings for the open sea; to your left, the harbor commander's armored coach rattles past with shackled border hostages and dispatch chests; to your right lies the dry drainage ditch leading inland toward Ironhold.",
+      text: "Iron alarm bells erupt across Saltport. Vane's garrison seals the upper streets with torch-lit pike lines, trapping every smuggler and rebel down by the sea mist. Ahead of you, a sleek smuggler's sloop slips its moorings for the open sea; to your left, the harbor commander's armored coach rattles past with shackled border hostages and dispatch chests; to your right lies the dry drainage ditch leading inland toward Ashwood Reach.",
       extraText: [],
       choices: [
         {
@@ -1214,10 +1218,10 @@ const STORY = {
             threshold: 6,
             bonusItem: "master_dagger",
             success: {
-              text: "You vault from the fog onto the coach roof, cleave the harness reins, and cut the escort down before the pike line can close. The freed border folk scatter into the hills singing {name}'s name while you snatch Vane's harbor dispatches and flee east.",
+              text: "You vault from the fog onto the coach roof, cleave the harness reins, and cut the escort down before the pike line can close. The freed border folk scatter into the hills singing {name}'s name while you snatch Vane's harbor dispatches and flee east toward Ashwood Reach.",
               reward: {},
               setFlag: { harbor_intel: true, people_support: true },
-              nextNode: "s2_merge"
+              nextNode: "s4_01"
             },
             fail: {
               text: "The commander's armored guard holds the narrow alley like an iron vise, snapping your weapon aside as pike shafts close in from both ends. Bruised and outmatched, you are hauled in chains onto the prison wagon bound for Ironhold's cells.",
@@ -1229,20 +1233,391 @@ const STORY = {
         },
         {
           id: "s3_b3_inland",
-          label: "Slip through the dry storm culvert and march inland toward Ironhold.",
-          resultText: "You drop into the stone culvert just as northern torches sweep the wharf above. Hours later, you climb out into the pine hills with sea salt dried on your cloak and Ironhold's towers waiting ahead.",
+          label: "Slip through the dry storm culvert and march inland toward Ashwood Reach.",
+          resultText: "You drop into the stone culvert just as northern torches sweep the wharf above. Hours later, you climb out into the pine hills with sea salt dried on your cloak and the gray ruins of Ashwood Reach ahead.",
           reward: {},
           setFlag: {},
-          nextNode: "s2_merge"
+          nextNode: "s4_01"
         }
       ]
     },
 
     // ==========================================
-    // ACT 4: THE IRONHOLD COUNCIL (BRIDGE)
+    // ACT 4: SUNKEN ABBEY & ASHWOOD BORDER KEEP
+    // ==========================================
+    s4_01: {
+      act: "Act IV · Ashwood Reach (1 / 4)",
+      title: "Ashwood Crossroads",
+      image: "assets/images/loc_ruins.webp",
+      sound: "ambient",
+      text: "Inland from the coast, autumn floods have turned Ashwood Reach into a maze of mist-choked causeways. At a stone milepost, fleeing villagers bring two urgent tales: down in the half-drowned ruins of the Sunken Abbey lies King Aldric's lost succession charter, sealed before his fever took him; up on the ridge, thirty weary watchmen at Ashwood Border Keep are holding off starving deserters alone. You cannot reach both before nightfall, {name}.",
+      extraText: [
+        {
+          when: { flag: "kael_alive" },
+          text: "Beside the old watermill, a familiar gray cloak steps from the reeds—Scout Kael, pale but steady on his feet, waving you over with an iron vault key in his hand."
+        },
+        {
+          when: { flag: "harbor_intel" },
+          text: "With Saltport's mercenary manifests fresh in your memory, you know an old royal charter forbidding foreign sellswords could break Lord Vane's claim in a single stroke."
+        },
+        {
+          when: { flag: "wounded_road" },
+          text: "The damp valley air bites into your old ambush scar, reminding you how costly every extra mile through Valen has become."
+        }
+      ],
+      choices: [
+        {
+          id: "s4_01_kael",
+          label: "Meet Scout Kael at the watermill and take his secret dry passage into the Sunken Abbey.",
+          requires: { flag: "kael_alive" },
+          resultText: "Kael clasps your forearm tightly, swearing a life debt never rusts. He presses an old scriptorium latch key into your palm and leads you along a hidden stone dike straight to the Sunken Abbey's dry air-shaft.",
+          reward: {},
+          setFlag: { abbey_shortcut: true },
+          nextNode: "s4_02a"
+        },
+        {
+          id: "s4_01_abbey",
+          label: "Take the low marsh causeway straight to the flooded walls of the Sunken Abbey.",
+          resultText: "You leave the ridge fires behind and descend into the pale mist where broken bell-towers rise like drowned ribs from the black river.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s4_02a"
+        },
+        {
+          id: "s4_01_keep",
+          label: "Spur up the muddy ridge to relieve the besieged garrison at Ashwood Border Keep.",
+          resultText: "Relics mean nothing if the border hamlets burn before winter. You climb the stony switchback toward the smoking watchtower where steel already rings against timber.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s4_02b"
+        }
+      ]
+    },
+
+    s4_02a: {
+      act: "Act IV · Sunken Abbey (2 / 4)",
+      title: "The Flooded Cloister",
+      image: "assets/images/loc_ruins.webp",
+      sound: "ambient",
+      text: "Black river water laps halfway up the carved stone columns of the abbey cloister, carrying floating hymn pages and broken rafters toward the sunken archive below. Moss coats every fallen arch, and the freezing current tugs hard wherever the floorboards have collapsed.",
+      extraText: [
+        {
+          when: { flag: "abbey_shortcut" },
+          text: "High along the east gable, Kael's narrow brick ventilation flue runs completely dry above the flooded gallery."
+        },
+        {
+          when: { flag: "seeker" },
+          text: "Etched faintly near the broken archway is a familiar double-stroke mark—your lost sibling sheltered in these ruins long before the floodwaters rose."
+        }
+      ],
+      choices: [
+        {
+          id: "s4_02a_shortcut",
+          label: "Crawl through Kael's dry brick air-flue directly above the flooded cloister.",
+          requires: { flag: "abbey_shortcut" },
+          resultText: "Staying dry and unseen above the rushing black water, you drop softly onto the unbroken stairs leading straight into the inner abbey vaults.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s4_03a"
+        },
+        {
+          id: "s4_02a_agi",
+          label: "Leap across the mossy stone arches high above the icy current.",
+          check: {
+            stat: "agi",
+            threshold: 6,
+            bonusItem: "hunter_cloak",
+            success: {
+              text: "Your boots grip wet limestone with hawk-like balance, carrying you cleanly from pillar to pillar until you land dry-shod on the inner vault threshold.",
+              reward: { stats: { agi: 1 } },
+              setFlag: {},
+              nextNode: "s4_03a"
+            },
+            fail: {
+              text: "A slick keystone shifts beneath your heel, dumping you chest-deep into the freezing river before you haul yourself up onto the vault steps, numb and shivering.",
+              reward: { stats: { agi: -1 } },
+              setFlag: {},
+              nextNode: "s4_03a"
+            }
+          }
+        },
+        {
+          id: "s4_02a_wade",
+          label: "Test each submerged flagstone with a broken staff and wade slowly to the vault stairs.",
+          resultText: "The cold numbs your ankles, yet steady patience keeps you upright across the broken floor until you reach the ironbound archway of the inner vaults.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s4_03a"
+        }
+      ]
+    },
+
+    s4_03a: {
+      act: "Act IV · Sunken Abbey (3 / 4)",
+      title: "The Sunken Vaults",
+      image: "assets/images/loc_ruins.webp",
+      sound: "ambient",
+      text: "Rows of water-swollen oak chests line the vaulted scriptorium beneath flickering storm light. Most scrolls have dissolved into pale pulp, yet one sealed lead reliquary still rests inside the stone wall niches—holding King Aldric's final succession charter, written days before his death to bar any lord who hired foreign sellswords from wearing Valen's crown.",
+      extraText: [
+        {
+          when: { flag: "seeker" },
+          text: "Your fingers brush another angled double-stroke scratched beneath the third wall niche—the exact sign your sibling used to hide precious books in childhood."
+        },
+        {
+          when: { flag: "abbey_shortcut" },
+          text: "Kael's iron latch key matches the rusted keyhole on the dry inner lectern beside the reliquary wall."
+        }
+      ],
+      choices: [
+        {
+          id: "s4_03a_seeker",
+          label: "Follow your sibling's double-stroke mark to the hidden lead box and claim Aldric's Charter.",
+          requires: { flag: "seeker" },
+          resultText: "Behind the loose stone marked by your sibling's hand lies a dry wax-wrapped tube stamped with King Aldric's golden stag. Alongside the royal charter rests a folded slip in your sibling's script: 'Trust neither iron nor ash—meet me when Ironhold stands free.'",
+          reward: { stats: { int: 1 }, items: ["abbey_charter"] },
+          setFlag: { charter_found: true },
+          nextNode: "s4_04"
+        },
+        {
+          id: "s4_03a_shortcut",
+          label: "Unlock the dry inner scriptorium with Kael's key and secure Aldric's Last Charter.",
+          requires: { flag: "abbey_shortcut" },
+          resultText: "Kael's iron key turns with a crisp click, swinging open a cedar compartment untouched by the river. Inside sits King Aldric's Last Charter, its golden wax seal intact and sharp enough to shake Ironhold's Council.",
+          reward: { items: ["abbey_charter"] },
+          setFlag: { charter_found: true },
+          nextNode: "s4_04"
+        },
+        {
+          id: "s4_03a_int",
+          label: "Cross-check the flooded Latin index plaques to pinpoint the sealed royal reliquary.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Tracing the abbot's numbering system across three crumbling bays, you pry open the exact lead tube before the tide rises further and pull out King Aldric's Last Charter intact.",
+              reward: { items: ["abbey_charter"] },
+              setFlag: { charter_found: true },
+              nextNode: "s4_04"
+            },
+            fail: {
+              text: "Rusted iron splinters slice across your palm as you wrench open two empty chests, and rising water forces you back up the stairs before you can find the right niche.",
+              reward: { stats: { agi: -1 } },
+              setFlag: {},
+              nextNode: "s4_04"
+            }
+          }
+        },
+        {
+          id: "s4_03a_safe",
+          label: "Leave the flooded niches undisturbed, gather dry lint and a road chart, and climb back up.",
+          resultText: "You refuse to risk drowning for dead kings' parchment, pocketing a dry upland map before ascending to the abbey's upper cloister.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s4_04"
+        }
+      ]
+    },
+
+    s4_02b: {
+      act: "Act IV · Ashwood Keep (2 / 4)",
+      title: "The Siege of Ashwood Keep",
+      image: "assets/images/loc_camp.webp",
+      sound: "ambient",
+      text: "Ashwood Border Keep is scarcely more than a scarred granite watchtower and a timber stockade, yet fifty border families huddle behind its bars. Outside the gate, a mob of gaunt deserters waves hatchets and torches, screaming for the keep's winter grain. The gray-haired watch captain leans on a chipped halberd and eyes you grimly: 'If that gate breaks, every hamlet in the Reach freezes before midwinter.'",
+      extraText: [
+        {
+          when: { flag: "soldiers_loyal" },
+          text: "Two northern stragglers among the deserters recognize {name} from Vane's ridge camp and lower their spears in uneasy hesitation."
+        },
+        {
+          when: { flag: "people_support" },
+          text: "Inside the stockade, border farmers whisper your name as the one who saved the grain wagons along the sunken lane."
+        }
+      ],
+      choices: [
+        {
+          id: "s4_02b_seal",
+          label: "Raise your Family Seal above the gate and invoke ancient border law to command the field.",
+          requires: { item: "family_seal" },
+          resultText: "Silver catches the torchlight as you speak the old border charter aloud. Shamed by an unbroken noble crest—and promised winter shelter if they drop their torches—half the deserters kneel while the watch captain swears Ashwood Keep to {name}.",
+          reward: { stats: { cha: 1 } },
+          setFlag: { border_oath: true },
+          nextNode: "s4_03b"
+        },
+        {
+          id: "s4_02b_combat",
+          label: "Step outside the stockade and challenge the deserter chief to single combat in the mud.",
+          combat: {
+            stat: "str",
+            threshold: 6,
+            bonusItem: "master_dagger",
+            success: {
+              text: "You slip inside his wild axe swing and slam the flat of your blade across his helm, dropping him flat in the sleet. Stripped of their leader, the deserters scatter into the dark while Ashwood's garrison cheers your name.",
+              reward: {},
+              setFlag: { border_oath: true },
+              nextNode: "s4_03b"
+            },
+            fail: {
+              text: "His axe haft catches your ribs hard before the watchmen pour out of the gate to drive the raiders back. The keep survives the night, though you limp inside bruised and winded.",
+              reward: { stats: { str: -1 } },
+              setFlag: {},
+              nextNode: "s4_03b"
+            }
+          }
+        },
+        {
+          id: "s4_02b_cha",
+          label: "Broker a shared winter pact—hot soup and shelter for every deserter who helps mend the wall.",
+          check: {
+            stat: "cha",
+            threshold: 6,
+            success: {
+              text: "You speak to hungry men like soldiers, not wolves. By midnight, former raiders are hauling timber alongside border farmers, and both village and keep swear their oath to {name}.",
+              reward: {},
+              setFlag: { border_oath: true, people_support: true },
+              nextNode: "s4_03b"
+            },
+            fail: {
+              text: "A stone thrown from the dark shatters your parley, forcing the garrison to hold the timber gate with boiling water and spears until the raiders finally tire and withdraw.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s4_03b"
+            }
+          }
+        },
+        {
+          id: "s4_02b_safe",
+          label: "Take a quiet post on the parapet and help the watchmen hold the timber wall till dawn.",
+          resultText: "You spend the freezing night knocking scaling poles back into the mud alongside silent watchmen. By sunrise the deserters drift away toward the hills, leaving the keep bruised but standing.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s4_03b"
+        }
+      ]
+    },
+
+    s4_03b: {
+      act: "Act IV · Ashwood Keep (3 / 4)",
+      title: "The Watchtower Oath",
+      image: "assets/images/loc_camp.webp",
+      sound: "ambient",
+      text: "Dawn breaks pale and quiet over Ashwood Keep. Smoke curls from bread ovens while the watch captain bandages his knuckles beside the courtyard well. Looking at the hollow-eyed children clutching wooden bowls, he turns to you: 'Lords fight over Ironhold every generation, {name}, and forget who keeps the wolves off the frontier. Before you ride on, help us leave this wall stronger than you found it.'",
+      extraText: [
+        {
+          when: { flag: "border_oath" },
+          text: "The entire garrison already looks to you as their true warden—every watchman salutes as you cross the muddy yard."
+        },
+        {
+          when: { flag: "wounded_road" },
+          text: "An elderly village healer wraps fresh comfrey linen around your old road scar while the men finish tightening the gate chains."
+        }
+      ],
+      choices: [
+        {
+          id: "s4_03b_a",
+          label: "Drill the young watchmen in shield locks and pike bracing along the inner yard.",
+          check: {
+            stat: "str",
+            threshold: 6,
+            success: {
+              text: "Hour by hour, raw border boys learn how to hold a tight shield wall against heavier steel. Your own shoulders sharpen under the iron routine before you take the abbey road south.",
+              reward: { stats: { str: 1 } },
+              setFlag: {},
+              nextNode: "s4_04"
+            },
+            fail: {
+              text: "The sleet turns the yard into slippery clay, cutting the drill short before the recruits can master the lock. Still, they thank you warmly as you saddle up.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s4_04"
+            }
+          }
+        },
+        {
+          id: "s4_03b_b",
+          label: "Rework the keep's grain tallies and watch rotations so the stores last until spring thaw.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Eliminating spoiled barrels and double-counted patrols, you stretch Ashwood's winter stores by six full weeks—earning quiet awe from the watch captain as you depart.",
+              reward: { stats: { int: 1 } },
+              setFlag: {},
+              nextNode: "s4_04"
+            },
+            fail: {
+              text: "The damp ledgers are missing half a season's pages, leaving you with rough estimates rather than certainty before you take the road down to the abbey.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s4_04"
+            }
+          }
+        },
+        {
+          id: "s4_03b_c",
+          label: "Share a quiet loaf by the courtyard fire and ride south toward the old abbey sanctuary.",
+          resultText: "You break warm rye bread with the watchmen in silence, saving your strength before taking the misty road down to the abbey's dry cloister.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s4_04"
+        }
+      ]
+    },
+
+    s4_04: {
+      act: "Act IV · Ashwood Reach (4 / 4)",
+      title: "The Abbot's Crucible",
+      image: "assets/images/loc_ruins.webp",
+      sound: "ambient",
+      text: "Beneath the last unbroken roof of the Sunken Abbey's upper chapel, a blind, silver-haired Abbot tends a small peat fire. He pours two clay cups of bitter thyme tea and slides one across the flagstones toward you. 'Ironhold's bells are already ringing for war, {name},' he murmurs softly. 'Whoever sits on that iron chair will bury half a generation to reach it. Ask yourself before you cross the ridge: must that crown truly be yours?'",
+      extraText: [
+        {
+          when: { flag: "charter_found" },
+          text: "King Aldric's Last Charter rests heavy inside your coat—a parchment capable of unseating warlords if you carry it to Ironhold."
+        },
+        {
+          when: { flag: "border_oath" },
+          text: "Behind you on the ridge, Ashwood Border Keep already flies your watch-lantern; the border hamlets would gladly name you their permanent warden today."
+        },
+        {
+          when: { flag: "kael_alive" },
+          text: "Kael waits quietly by the chapel arch, ready to ride ahead to Ironhold's Council the moment you give the word."
+        }
+      ],
+      choices: [
+        {
+          id: "s4_04_march",
+          label: "Set down the clay cup, tighten your cloak, and march onward toward Ironhold.",
+          resultText: "You bow respectfully to the blind Abbot and step back into the cold mist. Peace bought by hiding while tyrants burn Valen is no peace at all—the road to Ironhold still calls {name}.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_merge"
+        },
+        {
+          id: "s4_04_vow",
+          label: "[Lay Down Arms] Place your steel beside the peat hearth and take the Abbot's Silent Vow.",
+          resultText: "Iron clatters softly onto the worn hearthstone as you unbuckle your sword belt for the last time. The Abbot nods without surprise and hands you a wool robe—while distant war horns fade behind the valley mist.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_vow"
+        },
+        {
+          id: "s4_04_warden",
+          label: "[Claim the Reach] Leave Ironhold's throne to the lords and return as Warden of Ashwood Keep.",
+          requires: { flag: "border_oath" },
+          resultText: "You rise from the hearth and turn your boots back toward the smoking ridge tower. Let Lord Vane and Black Crow bleed over empty stone—the living families of Ashwood Reach need a shield, not another king.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_warden"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 5: THE IRONHOLD COUNCIL (BRIDGE)
     // ==========================================
     s2_merge: {
-      act: "Act IV · The Council Gate",
+      act: "Act V · The Council Gate",
       title: "The Council of Ironhold",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1263,6 +1638,10 @@ const STORY = {
         {
           when: { flag: "harbor_intel" },
           text: "From the ledgers you uncovered in Saltport, you know Lord Vane's treasury is nearly empty—and his southern sellswords will not bleed for unpaid vows."
+        },
+        {
+          when: { flag: "charter_found" },
+          text: "King Aldric's Last Charter sits sealed inside your coat—the dead king's own law barring any lord who hires foreign blades from taking the throne."
         },
         {
           when: { flag: "kael_alive" },
@@ -1332,6 +1711,24 @@ const STORY = {
           nextNode: "s3_01"
         },
         {
+          id: "s2_merge_charter",
+          label: "Unroll King Aldric's Last Charter before the bench and invoke royal succession law.",
+          requires: { item: "abbey_charter" },
+          resultText: "Golden wax gleams under the chamber sconces as you read King Aldric's own decree barring any warlord backed by foreign sellswords from the iron seat. Lord Vane pales while the eldest steward stamps {name}'s claim into the Council record.",
+          reward: { stats: { int: 1 } },
+          setFlag: { council_swayed: true },
+          nextNode: "s3_01"
+        },
+        {
+          id: "s2_merge_ambitious",
+          label: "Reject both rival banners and declare your own third standard before the seven elders.",
+          requires: { flag: "ambitious" },
+          resultText: "You step cleanly away from both factions into the center of the stone floor, declaring that Valen belongs neither to iron tyrants nor burning rebels—but to whoever has the nerve to rebuild it. Startled by {name}'s fierce composure, the elders lean forward as one.",
+          reward: { stats: { cha: 1 } },
+          setFlag: { council_swayed: true },
+          nextNode: "s3_01"
+        },
+        {
           id: "s2_merge_c",
           label: "Hold your tongue and watch which captain reaches for his hilt first.",
           resultText: "You stay silent beneath the vaulted arches while threats trade across the table until the steward strikes the gavel. Parley collapses into cold stares, and everyone leaves the hall knowing steel will decide the night.",
@@ -1343,10 +1740,10 @@ const STORY = {
     },
 
     // ==========================================
-    // ACT 5: THE SIEGE OF IRONHOLD
+    // ACT 6: THE SIEGE OF IRONHOLD
     // ==========================================
     s3_01: {
-      act: "Act V · Ironhold (1 / 3)",
+      act: "Act VI · Ironhold (1 / 3)",
       title: "Eve of the Siege",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1363,6 +1760,10 @@ const STORY = {
         {
           when: { flag: "harbor_intel" },
           text: "Down by the southern tents, Vane's hired mercenaries grumble over the unpaid Saltport silver—exactly as the coastal ledgers warned."
+        },
+        {
+          when: { flag: "border_oath" },
+          text: "Far out on the western ridge, signal lanterns flicker—riders from Ashwood Border Keep have marched through the sleet to stand at {name}'s call."
         },
         {
           when: { item: "smuggler_pass" },
@@ -1427,7 +1828,7 @@ const STORY = {
     },
 
     s3_02: {
-      act: "Act V · Ironhold (2 / 3)",
+      act: "Act VI · Ironhold (2 / 3)",
       title: "Fire at the Gate",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1517,7 +1918,7 @@ const STORY = {
     },
 
     s3_03: {
-      act: "Act V · Ironhold (3 / 3)",
+      act: "Act VI · Ironhold (3 / 3)",
       title: "The Throne Courtyard",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1546,6 +1947,15 @@ const STORY = {
           label: "Break Lord Vane's black wax and cast his treason contract before the courtyard.",
           requires: { flag: "treason_proof" },
           resultText: "You step onto the ash-covered flagstones and hold the sealed mercenary ledger aloft for knights, rebels, and elders alike to read. Lord Vane's hand freezes on his hilt as a stunned hush falls across Ironhold.",
+          reward: {},
+          setFlag: {},
+          nextNode: "__evaluate__"
+        },
+        {
+          id: "s3_03_charter",
+          label: "Hold King Aldric's Last Charter aloft before the throne doors and invoke royal law.",
+          requires: { item: "abbey_charter" },
+          resultText: "You break open the golden stag scroll so knights, elders, and rebels alike can see King Aldric's final seal. Even the coldest veterans bow their heads before the dead king's unbroken law.",
           reward: {},
           setFlag: {},
           nextNode: "__evaluate__"
@@ -1589,7 +1999,7 @@ const STORY = {
     },
 
     // ==========================================
-    // EARLY ALTERNATIVE ENDINGS (ACT III)
+    // EARLY ALTERNATIVE ENDINGS (ACT III & IV)
     // ==========================================
     end_exile: {
       ending: true,
@@ -1613,6 +2023,28 @@ const STORY = {
       text: "The iron door slams shut in the damp undercroft beneath Ironhold, drowning out the distant war horns above. Through a finger-wide grate, {name} watches winter sleet turn to drifting ash as armies clash for a throne you will never see. When the bells finally stop ringing, nobody comes down the stone stairs with a key—only the quiet weight of chains and the memory of one gamble too far."
     },
 
+    end_vow: {
+      ending: true,
+      endingId: "end_vow",
+      badge: "Ashes of Peace",
+      title: "The Silent Vow",
+      hint: "Lay down your sword at the Abbot's hearth in Ashwood Reach and turn away from the war.",
+      image: "assets/images/loc_ruins.webp",
+      summaryReason: "Refusing to feed another generation to Ironhold's crown, you laid down steel at the Sunken Abbey and chose quiet penance.",
+      text: "Winters pass softly above the flooded arches of Ashwood Reach. While distant riders bring tales of iron thrones won and lost in blood, {name} tends the peat hearth, dries salvaged chronicles, and shelters every limping deserter who knocks on the chapel door. No bard sings your name in Valen's halls, yet for the first time in your life, the sleep you earn is unbroken."
+    },
+
+    end_warden: {
+      ending: true,
+      endingId: "end_warden",
+      badge: "Shield of the Reach",
+      title: "Warden of the Border",
+      hint: "Earn the oath of Ashwood Border Keep and choose to guard the frontier instead of claiming a throne.",
+      image: "assets/images/loc_camp.webp",
+      summaryReason: "Leaving the capital's bloodshed to rival lords, you took command of Ashwood Border Keep and forged a lasting sanctuary on the frontier.",
+      text: "Whoever sits in Ironhold learns quickly not to send tax collectors past the Ashwood ridge without leave. Under the watchful lantern of {name}, the shattered watchtower grows into a sturdy frontier hold where harvest granaries stay full and bandits vanish at the sight of your patrols. You never wore Valen's crown—yet ten thousand border folk sleep safe because you chose their wall over a burning throne."
+    },
+
     // ==========================================
     // GRAND ENDINGS (5 STANDARD + 1 SECRET PRISMATIC)
     // ==========================================
@@ -1632,7 +2064,7 @@ const STORY = {
       endingId: "end_lord",
       badge: "The Iron Sovereign",
       title: "The New Lord of Ironhold",
-      hint: "Command the room with Charisma and back your claim with noble blood or the people's oath.",
+      hint: "Command the room with Charisma and back your claim with noble blood, royal charter, or the people's oath.",
       image: "assets/images/loc_castle.webp",
       summaryReason: "Through commanding Charisma and true legitimacy, you united soldiers, elders, and common folk beneath one banner.",
       text: "When you speak in the ash-strewn courtyard, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the throne hall while border villagers and weary levies alike bend the knee and chant your name. By the next thaw, the shattered banners of Valen hang side by side beneath the crest of {name}—and the road you walked in rags now leads straight to your seat in Ironhold."
@@ -1699,7 +2131,7 @@ const ENDING_RULES = [
     id: "end_lord",
     all: [
       { stat: "cha", min: 8 },
-      { any: [{ item: "family_seal" }, { flag: "people_support" }] }
+      { any: [{ item: "family_seal" }, { flag: "people_support" }, { item: "abbey_charter" }] }
     ]
   },
   { id: "end_blade", any: [{ stat: "str", min: 8 }, { stat: "agi", min: 8 }] },

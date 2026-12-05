@@ -244,47 +244,53 @@ function runRoute(route) {
 }
 
 // --------------------------------------------------
-// 3. 11 Uçtan Uca Rota (5 Ana + 1 Gizli + 2 Erken Son + Çift Taraflı Ajanlık)
+// 3. 13 Uçtan Uca Rota (5 Ana + 1 Gizli + 4 Erken Son + Act IV Dalları)
 // --------------------------------------------------
 const ROUTES = [
   {
-    name: "1. Shadow Ending (INT + treason_proof + harbor_intel + gold_pouch consumed)",
+    name: "1. Shadow Ending (INT + treason_proof + abbey_charter via seeker + Kael shortcut)",
     creation: ["merchant", "abbey", "brother"],
     choices: [
       "s1_01_a", "s1_02_b", "s1_03_b", "s1_04_a",
       "s2_a1_a", "s2_a2_a", "s2_a3_b",
       "s3_a1_a", "s3_a2_d", "s3_a3_march",
-      "s2_merge_b", "s3_01_c", "s3_02_d", "s3_03_proof"
+      "s4_01_kael", "s4_02a_shortcut", "s4_03a_seeker", "s4_04_march",
+      "s2_merge_charter", "s3_01_c", "s3_02_d", "s3_03_proof"
     ],
     expectedEnding: "end_shadow",
     verify: (state) => {
       assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
       assert(state.items.includes("secret_letter"), "secret_letter should be awarded in s2_a3_b.");
-      assert(Boolean(state.flags.harbor_intel), "harbor_intel should be set in s3_a1_a.");
+      assert(state.items.includes("abbey_charter"), "abbey_charter should be awarded in s4_03a_seeker.");
+      assert(Boolean(state.flags.abbey_shortcut), "abbey_shortcut should be set in s4_01_kael.");
+      assert(Boolean(state.flags.charter_found), "charter_found should be set in s4_03a_seeker.");
     }
   },
   {
-    name: "2. Lord Ending via Family Seal (CHA + family_seal preserved)",
+    name: "2. Lord Ending via Family Seal (border_oath + ambitious third banner)",
     creation: ["lord", "guard", "banner"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
       "s2_a1_a", "s2_a2_c", "s2_a3_d",
       "s3_a1_c", "s3_a2_c", "s3_a3_march",
-      "s2_merge_d", "s3_01_c", "s3_02_b", "s3_03_seal"
+      "s4_01_keep", "s4_02b_seal", "s4_03b_c", "s4_04_march",
+      "s2_merge_ambitious", "s3_01_c", "s3_02_b", "s3_03_seal"
     ],
     expectedEnding: "end_lord",
     verify: (state) => {
       assert(state.items.includes("family_seal"), "family_seal must never be consumed.");
-      assert(Boolean(state.flags.harbor_intel), "harbor_intel should be set in s3_a2_c.");
+      assert(Boolean(state.flags.border_oath), "border_oath should be set in s4_02b_seal.");
+      assert(Boolean(state.flags.council_swayed), "council_swayed should be set in s2_merge_ambitious.");
     }
   },
   {
-    name: "3. Lord Ending via People Support (CHA + Black Crow + smuggler_pass)",
+    name: "3. Lord Ending via People Support (Black Crow + smuggler_pass)",
     creation: ["merchant", "guard", "banner"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_b", "s1_04_b",
       "s2_b1_b", "s2_b2_b", "s2_b3_c",
       "s3_b1_b", "s3_b2_d", "s3_b3_inland",
+      "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
       "s2_merge_a", "s3_01_c", "s3_02_b", "s3_03_people"
     ],
     expectedEnding: "end_lord",
@@ -295,23 +301,28 @@ const ROUTES = [
     }
   },
   {
-    name: "4. Blade Ending via STR (combat + master_dagger +1 Gear)",
+    name: "4. Blade Ending via STR (combat + master_dagger + Ashwood duel)",
     creation: ["smith", "arena", "revenge"],
     choices: [
       "s1_01_b", "s1_02_d", "s1_03_c", "s1_04_a",
       "s2_a1_b", "s2_a2_b", "s2_a3_d",
       "s3_a1_b", "s3_a2_d", "s3_a3_march",
+      "s4_01_keep", "s4_02b_combat", "s4_03b_c", "s4_04_march",
       "s2_merge_c", "s3_01_a", "s3_02_a", "s3_03_raid"
     ],
-    expectedEnding: "end_blade"
+    expectedEnding: "end_blade",
+    verify: (state) => {
+      assert(Boolean(state.flags.border_oath), "border_oath should be set after s4_02b_combat.");
+    }
   },
   {
-    name: "5. Blade Ending via AGI (wanderer pass + hunter_cloak +1 Gear)",
+    name: "5. Blade Ending via AGI (wanderer pass + hunter_cloak + Flooded Cloister)",
     creation: ["hunter", "docks", "freedom"],
     choices: [
       "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_b",
       "s2_b1_c", "s2_b2_c", "s2_b3_b",
       "s3_b1_a", "s3_b2_b", "s3_b3_inland",
+      "s4_01_abbey", "s4_02a_agi", "s4_03a_safe", "s4_04_march",
       "s2_merge_c", "s3_01_b", "s3_02_c", "s3_03_raid"
     ],
     expectedEnding: "end_blade",
@@ -327,6 +338,7 @@ const ROUTES = [
       "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_a",
       "s2_a1_b", "s2_a2_c", "s2_a3_d",
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
+      "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
       "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_balance"
@@ -338,6 +350,7 @@ const ROUTES = [
       "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
       "s2_a1_c", "s2_a2_a", "s2_a3_d",
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
+      "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
       "s2_merge_c", "s3_01_c", "s3_02_b", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
@@ -354,6 +367,7 @@ const ROUTES = [
       "s1_01_c", "s1_02_c", "s1_03_c", "s1_04_b",
       "s2_b1_b", "s2_b2_b", "s2_b3_c",
       "s3_b1_d", "s3_b2_d", "s3_b3_inland",
+      "s4_01_keep", "s4_02b_safe", "s4_03b_c", "s4_04_march",
       "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
@@ -362,13 +376,14 @@ const ROUTES = [
     }
   },
   {
-    name: "9. Secret Ending (Bloodless Dawn: Kael + Treason Proof + Council + Truce)",
+    name: "9. Secret Ending (Bloodless Dawn: Kael + Treason + Charter + Council + Truce)",
     creation: ["lord", "abbey", "brother"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_a", "s1_04_a",
       "s2_a1_a", "s2_a2_a", "s2_a3_b",
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
-      "s2_merge_d", "s3_01_c", "s3_02_b", "s3_03_proof"
+      "s4_01_kael", "s4_02a_shortcut", "s4_03a_shortcut", "s4_04_march",
+      "s2_merge_d", "s3_01_c", "s3_02_b", "s3_03_charter"
     ],
     expectedEnding: "end_dawn",
     verify: (state) => {
@@ -378,6 +393,7 @@ const ROUTES = [
       assert(Boolean(state.flags.truce_brokered), "truce_brokered must be set.");
       assert(state.items.includes("family_seal"), "family_seal must be preserved.");
       assert(state.items.includes("secret_letter"), "secret_letter must be carried.");
+      assert(state.items.includes("abbey_charter"), "abbey_charter must be preserved.");
     }
   },
   {
@@ -409,6 +425,34 @@ const ROUTES = [
     verify: (state) => {
       assert(Boolean(state.flags.double_agent), "double_agent must be set after s2_b3_d.");
       assert(state.items.includes("smuggler_pass"), "smuggler_pass must be awarded on s2_b3_d pass.");
+    }
+  },
+  {
+    name: "12. Early Ending 3: The Silent Vow (Sunken Abbey + Abbot's Hearth)",
+    creation: ["merchant", "abbey", "brother"],
+    choices: [
+      "s1_01_a", "s1_02_c", "s1_03_a", "s1_04_b",
+      "s2_b1_b", "s2_b2_c", "s2_b3_c",
+      "s3_b1_d", "s3_b2_d", "s3_b3_inland",
+      "s4_01_kael", "s4_02a_shortcut", "s4_03a_seeker", "s4_04_vow"
+    ],
+    expectedEnding: "end_vow",
+    verify: (state) => {
+      assert(state.items.includes("abbey_charter"), "abbey_charter should be recovered before taking the vow.");
+    }
+  },
+  {
+    name: "13. Early Ending 4: Warden of the Border (Ashwood Keep Oath)",
+    creation: ["lord", "guard", "banner"],
+    choices: [
+      "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
+      "s2_a1_a", "s2_a2_c", "s2_a3_d",
+      "s3_a1_c", "s3_a2_d", "s3_a3_march",
+      "s4_01_keep", "s4_02b_seal", "s4_03b_a", "s4_04_warden"
+    ],
+    expectedEnding: "end_warden",
+    verify: (state) => {
+      assert(Boolean(state.flags.border_oath), "border_oath must be set to claim Ashwood Keep.");
     }
   }
 ];
