@@ -7,6 +7,7 @@
     "validate": "node js/validate.js",
     "test:routes": "node tests/simulate_endings.js",
     "test": "npm run validate && npm run test:routes",
-    "analyze": "node tests/analyze_balance.js"
+    "analyze": "node tests/analyze_balance.js",
+    "graph": "node scripts/generate_graph.js"
   }
 }
