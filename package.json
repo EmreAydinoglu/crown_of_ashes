@@ -8,6 +8,7 @@
     "test:routes": "node tests/simulate_endings.js",
     "test": "npm run validate && npm run test:routes",
     "analyze": "node tests/analyze_balance.js",
-    "graph": "node scripts/generate_graph.js"
+    "graph": "node scripts/generate_graph.js",
+    "check:assets": "node scripts/check_assets.js"
   }
 }

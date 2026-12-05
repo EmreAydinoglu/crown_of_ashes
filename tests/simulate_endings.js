@@ -286,6 +286,7 @@ const ROUTES = [
     expectedEnding: "end_lord",
     verify: (state) => {
       assert(state.items.includes("family_seal"), "family_seal must never be consumed.");
+      assert(!state.items.includes("smuggler_pass"), "smuggler_pass should be consumed in s7_02_pass.");
       assert(Boolean(state.flags.border_oath), "border_oath should be set in s4_02b_seal.");
       assert(Boolean(state.flags.council_fractured), "council_fractured should be set in s6_02_watch.");
       assert(Boolean(state.flags.council_swayed), "council_swayed should be set in s6_04_ambitious.");

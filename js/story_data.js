@@ -1,4 +1,4 @@
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 
 const LABELS = {
   stats: {
@@ -194,7 +194,7 @@ const STORY = {
       act: "Act I · Scene 1 / 4",
       title: "Rainy Crossroads",
       image: "assets/images/loc_road.webp",
-      sound: "ambient",
+      sound: "road",
       text: "Cold autumn rain turns the Ironhold trade road into ankle-deep mud, {name}. Ahead of you, the lead merchant wagon sinks to its axle, halting the caravan in a narrow hollow. The drivers curse and whip the mules, yet the pine ridge above the road has gone unnaturally quiet. Something is moving behind the wet branches.",
       extraText: [
         {
@@ -270,7 +270,7 @@ const STORY = {
       act: "Act I · Scene 2 / 4",
       title: "Bandit Ambush",
       image: "assets/images/loc_road.webp",
-      sound: "ambient",
+      sound: "road",
       text: "A dozen ragged deserters burst from the wet brush, wearing rusted mail and notched steel. Two archers drop to one knee along the ridge while a scarred captain steps into the mud, blade raised toward the lead wagon. 'Drop the cargo and live,' he shouts over the rain. The merchants freeze, looking to you as the bowstrings creak tighter.",
       extraText: [
         {
@@ -344,7 +344,7 @@ const STORY = {
       act: "Act I · Scene 3 / 4",
       title: "The Wounded Scout",
       image: "assets/images/loc_road.webp",
-      sound: "ambient",
+      sound: "road",
       text: "As the last deserters vanish into the mist, a ragged groan rises from the roadside ditch. Half-buried in the ferns lies a young scout wearing the iron-gray tunic of the Ironhold Council. A black-fletched crossbow bolt juts from beneath his collarbone—far too clean and heavy to belong to starving bandits. He grips your wrist with trembling fingers and whispers, 'Kael... tell the Council... Vane's road is not safe.'",
       extraText: [
         {
@@ -398,7 +398,7 @@ const STORY = {
       act: "Act I · Scene 4 / 4",
       title: "The Oakhaven Crossroads",
       image: "assets/images/loc_tavern.webp",
-      sound: "ambient",
+      sound: "tavern",
       text: "By dusk the caravan reaches Oakhaven, a timber border town clinging to the crossroads before Ironhold. Peace lasts scarcely an hour. Torchlight floods the square as Lord Vane's northern garrison raids the tavern cellars for hidden rebel steel, shoving townsfolk into the rain. From the rooftops, Black Crow's cloaked fighters answer with pitch torches, setting a grain cart ablaze as steel rings across the cobbles. In the burning square, {name}, neutrality runs out.",
       extraText: [
         {
@@ -433,7 +433,7 @@ const STORY = {
       act: "Act II · Lord Vane's Camp (1 / 3)",
       title: "The Northern Camp",
       image: "assets/images/loc_camp.webp",
-      sound: "ambient",
+      sound: "camp",
       text: "Lord Vane's war camp stretches across a bleak ridge overlooking the valley—row upon row of gray tents, sharpened stakes, and silent sentries. As a newcomer, you draw cold stares from veterans who have bled under Vane's banner for three winters. Near the ration wagons, exhausted levies begin shouting over spoiled bread while Vane's captains watch closely to see how you handle unrest.",
       extraText: [],
       choices: [
@@ -492,7 +492,7 @@ const STORY = {
       act: "Act II · Lord Vane's Camp (2 / 3)",
       title: "The Captured Spy",
       image: "assets/images/loc_camp.webp",
-      sound: "ambient",
+      sound: "camp",
       text: "Before dawn, outriders drag a hooded courier into the provost tent, caught sketching the camp's eastern earthworks. He carries a merchant's travel pass stamped in Ironhold, yet his boots are caked with Thornwood moss. Lord Vane leaves you alone with the lantern and the prisoner, ordering you to find out who sent him—and what he heard.",
       extraText: [],
       choices: [
@@ -552,7 +552,7 @@ const STORY = {
       act: "Act II · Lord Vane's Camp (3 / 3)",
       title: "The Command Ledger",
       image: "assets/images/loc_camp.webp",
-      sound: "ambient",
+      sound: "camp",
       text: "On the eve of the coastal supply march to Saltport, you are ordered to deliver vanguard tallies to Lord Vane's empty command tent. Beneath the rolled siege map sits a leather-bound ledger locked with a brass clasp, a half-burned wax letter tucked between its pages. The crest pressed into the wax belongs to a foreign mercenary company—the same blades that raided the border passes before the king's heir died.",
       extraText: [
         {
@@ -653,7 +653,7 @@ const STORY = {
       act: "Act II · Black Crow Woods (1 / 3)",
       title: "The Thornwood Hollow",
       image: "assets/images/loc_forest.webp",
-      sound: "ambient",
+      sound: "forest",
       text: "Miles beneath the wet canopy of the Thornwood, Black Crow's followers huddle around smokeless charcoal pits—runaway smiths, starved farmers, and scarred deserters sharpening stolen pikes. Black Crow watches you from a fallen oak, hood drawn low over pale eyes. Vane's outriders are tightening their cordon around the woods, and the rebels need a clear way toward Ironhold.",
       extraText: [],
       choices: [
@@ -701,7 +701,7 @@ const STORY = {
       act: "Act II · Black Crow Woods (2 / 3)",
       title: "The Tax Convoy",
       image: "assets/images/loc_forest.webp",
-      sound: "ambient",
+      sound: "forest",
       text: "At dusk, Black Crow springs a trap along the sunken lane where Vane's tax wagons haul winter wheat and silver stripped from the border hamlets. Iron-helmed guards lock shields around the lead cart while hollow-cheeked villagers watch in terror from the roadside ditches. Black Crow wants the wagons burned; the villagers are praying for the grain to survive the frost.",
       extraText: [],
       choices: [
@@ -761,7 +761,7 @@ const STORY = {
       act: "Act II · Black Crow Woods (3 / 3)",
       title: "The Royal Courier",
       image: "assets/images/loc_forest.webp",
-      sound: "ambient",
+      sound: "forest",
       text: "On the final night before moving toward the supply docks of Saltport, rebel bowmen bring down a lone courier riding hard along the forest road. Strapped to his saddle lies a black-wax dispatch tube stamped with Lord Vane's private signet and a brass harbor pass. Inside, dense lines of military shorthand hide a secret pact—one Black Crow cannot read.",
       extraText: [
         {
@@ -852,7 +852,7 @@ const STORY = {
       act: "Act III · Saltport Garrison (1 / 3)",
       title: "The Saltport Sea-Gate",
       image: "assets/images/loc_harbor.webp",
-      sound: "ambient",
+      sound: "harbor",
       text: "Salt wind and rotting kelp greet you at Saltport, the stone harbor town feeding Lord Vane's southern supply line. Northern halberdiers choke the sea-gate, confiscating salt fish and timber while furious sailors shove against the iron barricade. Behind the customs house, foreign galleys bob in the gray swell, unloading crates stamped with no house crest in Valen.",
       extraText: [
         {
@@ -925,7 +925,7 @@ const STORY = {
       act: "Act III · Saltport Garrison (2 / 3)",
       title: "The Sellsword Dock",
       image: "assets/images/loc_harbor.webp",
-      sound: "ambient",
+      sound: "harbor",
       text: "Down on the timber pier, a scarred southern mercenary captain leans against a salt barrel, tossing brass dice with two smugglers while his men unload siege ropes. A fast coastal caravel rocks quietly at the far mooring, its sails already half-unfurled for the midnight tide. The captain eyes your belt and grins, 'Everything in Saltport has a price—coin, steel, or the right word.'",
       extraText: [
         {
@@ -988,7 +988,7 @@ const STORY = {
       act: "Act III · Saltport Garrison (3 / 3)",
       title: "The Midnight Pier",
       image: "assets/images/loc_harbor.webp",
-      sound: "ambient",
+      sound: "harbor",
       text: "Midnight bells toll through a blinding harbor squall. Below the stone steps, the southern caravel casts off its bowlines—the last ship leaving Valen before winter seals the strait. Above the quay, a single lantern burns in the locked harbor tax tower where Vane's coastal ciphers sit behind iron shutters. Behind you lies the dark inland road toward Ashwood Reach. Decide, {name}: sail away from a dying kingdom, gamble everything on the tower, or march back into the storm.",
       extraText: [],
       choices: [
@@ -1050,7 +1050,7 @@ const STORY = {
       act: "Act III · Saltport Docks (1 / 3)",
       title: "The Saltcellar Tavern",
       image: "assets/images/loc_harbor.webp",
-      sound: "ambient",
+      sound: "harbor",
       text: "Beneath a sagging sail-loft near the tide line lies the Saltcellar, a smoky cellar tavern where Black Crow's harbor contacts trade rumors with smugglers and runaway sailors. Tallow candles flicker over charts of Vane's blockade barges. Every conversation dies the moment you descend the wooden stairs, and half a dozen hands drop toward belt knives.",
       extraText: [
         {
@@ -1131,7 +1131,7 @@ const STORY = {
       act: "Act III · Saltport Docks (2 / 3)",
       title: "The Black Fleet",
       image: "assets/images/loc_harbor.webp",
-      sound: "ambient",
+      sound: "harbor",
       text: "At low tide, Vane's armored supply barge glides past the breakwater with dimmed lanterns, heavy with crossbow bolts, southern mercenary manifests, and tax silver bound for Ironhold. Black Crow's fighters crouch behind the wet pilings, waiting for your word before the harbor watch changes.",
       extraText: [],
       choices: [
@@ -1202,7 +1202,7 @@ const STORY = {
       act: "Act III · Saltport Docks (3 / 3)",
       title: "The Harbor Fog",
       image: "assets/images/loc_harbor.webp",
-      sound: "ambient",
+      sound: "harbor",
       text: "Iron alarm bells erupt across Saltport. Vane's garrison seals the upper streets with torch-lit pike lines, trapping every smuggler and rebel down by the sea mist. Ahead of you, a sleek smuggler's sloop slips its moorings for the open sea; to your left, the harbor commander's armored coach rattles past with shackled border hostages and dispatch chests; to your right lies the dry drainage ditch leading inland toward Ashwood Reach.",
       extraText: [],
       choices: [
@@ -1263,7 +1263,7 @@ const STORY = {
       act: "Act IV · Ashwood Reach (1 / 4)",
       title: "Ashwood Crossroads",
       image: "assets/images/loc_ruins.webp",
-      sound: "ambient",
+      sound: "ruins",
       text: "Inland from the coast, autumn floods have turned Ashwood Reach into a maze of mist-choked causeways. At a stone milepost, fleeing villagers bring two urgent tales: down in the half-drowned ruins of the Sunken Abbey lies King Aldric's lost succession charter, sealed before his fever took him; up on the ridge, thirty weary watchmen at Ashwood Border Keep are holding off starving deserters alone. You cannot reach both before nightfall, {name}.",
       extraText: [
         {
@@ -1312,7 +1312,7 @@ const STORY = {
       act: "Act IV · Sunken Abbey (2 / 4)",
       title: "The Flooded Cloister",
       image: "assets/images/loc_ruins.webp",
-      sound: "ambient",
+      sound: "ruins",
       text: "Black river water laps halfway up the carved stone columns of the abbey cloister, carrying floating hymn pages and broken rafters toward the sunken archive below. Moss coats every fallen arch, and the freezing current tugs hard wherever the floorboards have collapsed.",
       extraText: [
         {
@@ -1370,7 +1370,7 @@ const STORY = {
       act: "Act IV · Sunken Abbey (3 / 4)",
       title: "The Sunken Vaults",
       image: "assets/images/loc_ruins.webp",
-      sound: "ambient",
+      sound: "ruins",
       text: "Rows of water-swollen oak chests line the vaulted scriptorium beneath flickering storm light. Most scrolls have dissolved into pale pulp, yet one sealed lead reliquary still rests inside the stone wall niches—holding King Aldric's final succession charter, written days before his death to bar any lord who hired foreign sellswords from wearing Valen's crown.",
       extraText: [
         {
@@ -1436,7 +1436,7 @@ const STORY = {
       act: "Act IV · Ashwood Keep (2 / 4)",
       title: "The Siege of Ashwood Keep",
       image: "assets/images/loc_camp.webp",
-      sound: "ambient",
+      sound: "camp",
       text: "Ashwood Border Keep is scarcely more than a scarred granite watchtower and a timber stockade, yet fifty border families huddle behind its bars. Outside the gate, a mob of gaunt deserters waves hatchets and torches, screaming for the keep's winter grain. The gray-haired watch captain leans on a chipped halberd and eyes you grimly: 'If that gate breaks, every hamlet in the Reach freezes before midwinter.'",
       extraText: [
         {
@@ -1514,7 +1514,7 @@ const STORY = {
       act: "Act IV · Ashwood Keep (3 / 4)",
       title: "The Watchtower Oath",
       image: "assets/images/loc_camp.webp",
-      sound: "ambient",
+      sound: "camp",
       text: "Dawn breaks pale and quiet over Ashwood Keep. Smoke curls from bread ovens while the watch captain bandages his knuckles beside the courtyard well. Looking at the hollow-eyed children clutching wooden bowls, he turns to you: 'Lords fight over Ironhold every generation, {name}, and forget who keeps the wolves off the frontier. Before you ride on, help us leave this wall stronger than you found it.'",
       extraText: [
         {
@@ -1582,7 +1582,7 @@ const STORY = {
       act: "Act IV · Ashwood Reach (4 / 4)",
       title: "The Abbot's Crucible",
       image: "assets/images/loc_ruins.webp",
-      sound: "ambient",
+      sound: "ruins",
       text: "Beneath the last unbroken roof of the Sunken Abbey's upper chapel, a blind, silver-haired Abbot tends a small peat fire. He pours two clay cups of bitter thyme tea and slides one across the flagstones toward you. 'Ironhold's bells are already ringing for war, {name},' he murmurs softly. 'Whoever sits on that iron chair will bury half a generation to reach it. Ask yourself before you cross Black Pass: must that crown truly be yours?'",
       extraText: [
         {
@@ -1634,7 +1634,7 @@ const STORY = {
       act: "Act V · Black Pass (1 / 5)",
       title: "The Frozen Causeway",
       image: "assets/images/loc_pass.webp",
-      sound: "ambient",
+      sound: "pass",
       text: "High above the timberline, biting snow buries Black Pass—the lone stone bridge linking the borderlands to Ironhold's valley. Ahead, yellow-and-black banners snap over a spiked barricade manned by the Gilded Company, foreign sellswords collecting blood-tolls from every traveler. Halfway up the slick causeway, a refugee family's handcart has overturned in a snowdrift while their children shiver behind an abandoned mule.",
       extraText: [
         {
@@ -1695,7 +1695,7 @@ const STORY = {
       act: "Act V · Black Pass (2 / 5)",
       title: "Parley with the Gilded Captain",
       image: "assets/images/loc_camp.webp",
-      sound: "ambient",
+      sound: "camp",
       text: "Inside the lee of the stone tollhouse, Captain Varro of the Gilded Company warms ringed fingers over a charcoal brazier. Three hundred veteran foreign lancers camp behind his barricade—men hired by northern coin, yet loyal only to gold. Varro looks you up and down with amused dark eyes: 'Lord Vane's silver wagons are three weeks overdue, traveler. Give me a reason to lift the chains for {name} instead of stripping your boots.'",
       extraText: [
         {
@@ -1796,7 +1796,7 @@ const STORY = {
       act: "Act V · Black Pass (3 / 5)",
       title: "Blood on the Bridge",
       image: "assets/images/loc_pass.webp",
-      sound: "ambient",
+      sound: "pass",
       text: "Halfway across Black Pass Bridge, the gale dies just long enough for steel to whisper out of scabbards. Out of the blowing snow behind the far stone arch step masked outriders—sent to make sure {name} never reaches Ironhold's Council alive. Torchlight flares off slick parapets as they lock shields across the narrow span.",
       extraText: [
         {
@@ -1887,7 +1887,7 @@ const STORY = {
       act: "Act V · Black Pass (4 / 5)",
       title: "The Sellsword's Offer",
       image: "assets/images/loc_camp.webp",
-      sound: "ambient",
+      sound: "camp",
       text: "Beyond the far arch of Black Pass, the wind drops and dawn paints the mountain snow pale gold. Captain Varro rides up leading a spare warhorse draped in gilded cloth, eyeing the valley smoke curling from Ironhold far below. 'Look down there, {name},' he says quietly. 'A dead king's rock surrounded by starving wolves. Ride south with the Gilded Company instead—my second banner needs a captain who actually survives.'",
       extraText: [
         {
@@ -1937,7 +1937,7 @@ const STORY = {
       act: "Act V · Black Pass (5 / 5)",
       title: "Descent into the Valley",
       image: "assets/images/loc_pass.webp",
-      sound: "ambient",
+      sound: "pass",
       text: "The mountain clouds tear open to reveal the vast stone bowl of Ironhold Valley. Below you, gray northern tents carpet the northern ridge while Black Crow's cooking fires smudge the southern woods. Between them looms Ironhold itself—its massive granite curtain wall flying a single pale truce pennant for forty-eight hours of Council parley. Every road you walked since the rainy crossroads converges right here, {name}.",
       extraText: [
         {
@@ -1988,7 +1988,7 @@ const STORY = {
       act: "Act VI · Ironhold Parley (1 / 5)",
       title: "The Truce Pavilion",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Inside Ironhold's outer bailey, a canvas pavilion draped in white linen hosts the opening parley. Swords are stacked in iron racks at the doorway, yet hatred hangs thicker than chimney smoke between Lord Vane's northern officers, Black Crow's scarred lieutenants, and the seven velvet-robed Council elders. Wine stewards weave silently through the tense crowd before the evening banquet begins.",
       extraText: [
         {
@@ -2072,7 +2072,7 @@ const STORY = {
       act: "Act VI · Ironhold Parley (2 / 5)",
       title: "The Poisoned Goblet",
       image: "assets/images/loc_tavern.webp",
-      sound: "ambient",
+      sound: "tavern",
       text: "As night falls, the parley moves into the timber-beamed guest hall. At the head table, the Eldest Steward rises with trembling hands to raise a silver goblet of spiced red wine: 'To forty-eight hours without blood, and to the peace of Valen.' Just behind his shoulder, a pale cupbearer with ink-stained knuckles retreats toward the kitchen door a step too fast—leaving a faint curl of pale foam along the silver rim.",
       extraText: [
         {
@@ -2150,7 +2150,7 @@ const STORY = {
       act: "Act VI · Ironhold Parley (3 / 5)",
       title: "Midnight Audiences",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Long after midnight, heavy boots echo down the locked stone corridors of Ironhold's guest wing. One hour apart, two hooded envoys tap softly at your oak door—first a silver-ringed knight speaking for Lord Vane, then a soot-stained courier carrying Black Crow's scorched feather. Neither trusts the morning Council; both offer {name} power in exchange for betraying the other when the truce expires.",
       extraText: [
         {
@@ -2231,7 +2231,7 @@ const STORY = {
       act: "Act VI · Ironhold Parley (4 / 5)",
       title: "The Council of Ironhold",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Dawn fills the vaulted Council chamber beneath the empty iron dais of Valen. Lord Vane demands the fortress keys in the name of iron law; Black Crow demands the nobles' heads in the name of the starved. Amid shouting delegations and drawn glares, the chamber finally stills as the surviving elders turn toward you and ask, 'Before the truce bell tolls, what does {name} counsel?'",
       extraText: [
         {
@@ -2371,7 +2371,7 @@ const STORY = {
       act: "Act VI · Ironhold Parley (5 / 5)",
       title: "The Night of Falling Banners",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Before the truce bell finishes tolling, treachery erupts in the lower cloister. Black smoke billows beneath the carved archway as rogue spearmen torch the tapestries and rush the narrow gallery—intent on slaughtering the unarmed elders and kitchen servants before the armies outside can even form ranks. An iron-bound gallery door stands half-open between the fleeing civilians and twenty leveling spears.",
       extraText: [
         {
@@ -2422,7 +2422,7 @@ const STORY = {
       act: "Act VII · Siege of Ironhold (1 / 5)",
       title: "Eve of the Siege",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Parley ends in smoke and betrayal. By midnight, hundreds of watchfires ring the muddy slopes around Ironhold as freezing rain turns to sleet. Siege ladders lean against wet timber frames, and nervous men mutter prayers behind their shields. Every ally you earned, coin you kept, and road you mapped now weighs against the granite walls before sunrise.",
       extraText: [
         {
@@ -2547,7 +2547,7 @@ const STORY = {
       act: "Act VII · Siege of Ironhold (2 / 5)",
       title: "The Outer Ward Breach",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "War horns shatter the freezing dark. Flaming pitch pots arc over Ironhold's outer curtain wall as scaling ladders slam into wet stone and archers trade lethal volleys through the sleet. To reach the inner gatehouse intact, {name} must find a way through the outer ward before the narrow killing ground swallows both armies.",
       extraText: [
         {
@@ -2599,6 +2599,7 @@ const STORY = {
           id: "s7_02_pass",
           label: "Use your Saltport Wax Pass to ride inside the outer sally-port aboard an ammunition cart.",
           requires: { item: "smuggler_pass" },
+          consumeItem: "smuggler_pass",
           resultText: "Choking smoke and frantic orders let your stamped harbor pass clear the outer gate guards without inspection. Moments later you drop behind the inner barricade with the entire gatehouse in sight.",
           reward: {},
           setFlag: { inner_advantage: true },
@@ -2640,7 +2641,7 @@ const STORY = {
       act: "Act VII · Siege of Ironhold (3 / 5)",
       title: "Fire at the Gate",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Flaming arrows rain across the inner ward, illuminating the clash of northern pikemen, rebel axes, and Ironhold's stubborn garrison at the inner gatehouse. Smoke swallows the courtyard as both commanders scream for the decisive blow. One bold stroke right now will decide how {name} enters the inner bailey.",
       extraText: [
         {
@@ -2743,7 +2744,7 @@ const STORY = {
       act: "Act VII · Siege of Ironhold (4 / 5)",
       title: "The Burning Granaries",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Beyond the broken gatehouse, stray fire-arrows ignite the timber roof of Ironhold's winter granary—the last store of wheat keeping the city's families alive through snow. Trapped women and apprentices hammer against a jammed iron bar while smoke blackens the sky. Fifty paces ahead, Lord Vane's knights and Black Crow's survivors are already racing toward the great throne hall doors.",
       extraText: [],
       choices: [
@@ -2770,7 +2771,7 @@ const STORY = {
       act: "Act VII · Siege of Ironhold (5 / 5)",
       title: "The Inner Bailey Reckoning",
       image: "assets/images/loc_castle.webp",
-      sound: "ambient",
+      sound: "castle",
       text: "Before the splintered oak doors of Ironhold's Great Hall, Lord Vane and Black Crow finally stand ten paces apart across the ash-dusted flagstones—swords bared, cloaks torn, surrounded by exhausted remnants of both armies. Sparks drift off burning banners as both warlords glare at you, {name}: the final obstacle between them and the empty iron throne of Valen.",
       extraText: [
         {
@@ -2874,7 +2875,7 @@ const STORY = {
       act: "Act VIII · The Throne of Ashes (1 / 3)",
       title: "The Shattered Threshold",
       image: "assets/images/loc_throne.webp",
-      sound: "ambient",
+      sound: "throne",
       text: "Ash drifts through high broken lancets like quiet winter snow, settling across the long stone floor of Ironhold's Throne Hall. At the far end rests the blackened iron seat of Valen—empty for three bitter winters. Slowly, the survivors of a fractured kingdom file in behind you, {name}: bloodied knights, soot-stained rebels, shivering citizens, and what remains of the Council. Everything you did since the rainy crossroads now stands beside you in this room.",
       extraText: [
         {
@@ -2958,7 +2959,7 @@ const STORY = {
       act: "Act VIII · The Throne of Ashes (2 / 3)",
       title: "The Last Reckoning",
       image: "assets/images/loc_throne.webp",
-      sound: "ambient",
+      sound: "throne",
       text: "Before any crown can be claimed or refused, the realm demands a verdict on the men who tore Valen apart. Lord Vane's hand rests heavily on his pommel; Black Crow glares through soot-blackened hair, blade half-drawn; captive officers kneel between the columns waiting to learn what kind of age {name} intends to usher in.",
       extraText: [
         {
@@ -3002,7 +3003,7 @@ const STORY = {
       act: "Act VIII · The Throne of Ashes (3 / 3)",
       title: "Judgment of Valen",
       image: "assets/images/loc_throne.webp",
-      sound: "ambient",
+      sound: "throne",
       text: "The iron dais waits three steps above you, {name}. Outside, winter dawn begins to break over the valley of Ironhold. Inside, the whole fate of Valen balances on the final proof, oath, or blade you lay before the hall.",
       extraText: [
         {
@@ -3090,6 +3091,7 @@ const STORY = {
       title: "The Saltbound Exile",
       hint: "Secure passage at Saltport's midnight docks and leave Valen's war behind forever.",
       image: "assets/images/loc_harbor.webp",
+      sound: "harbor",
       summaryReason: "Seeing only ruin ahead for Valen's banners, you took the midnight tide out of Saltport and chose survival over a crown of ash.",
       text: "By sunrise the granite cliffs of Valen sink beneath the gray horizon. Months later, in sunlit southern ports far from Ironhold's winter smoke, travelers whisper of a burning throne and lords who devoured one another for empty stone. On the quiet deck of a merchant vessel, {name} watches the open sea without regret—free of oaths, free of blood, and alive beneath a warmer sky."
     },
@@ -3101,6 +3103,7 @@ const STORY = {
       title: "Chains of Ironhold",
       hint: "Gamble on a high-risk raid in Saltport without the speed or steel to escape the snare.",
       image: "assets/images/loc_harbor.webp",
+      sound: "ashes",
       summaryReason: "Caught during a desperate midnight gamble in Saltport, your journey ended behind the iron bars of Ironhold's dungeon.",
       text: "The iron door slams shut in the damp undercroft beneath Ironhold, drowning out the distant war horns above. Through a finger-wide grate, {name} watches winter sleet turn to drifting ash as armies clash for a throne you will never see. When the bells finally stop ringing, nobody comes down the stone stairs with a key—only the quiet weight of chains and the memory of one gamble too far."
     },
@@ -3112,6 +3115,7 @@ const STORY = {
       title: "The Silent Vow",
       hint: "Lay down your sword at the Abbot's hearth in Ashwood Reach and turn away from the war.",
       image: "assets/images/loc_ruins.webp",
+      sound: "ruins",
       summaryReason: "Refusing to feed another generation to Ironhold's crown, you laid down steel at the Sunken Abbey and chose quiet penance.",
       text: "Winters pass softly above the flooded arches of Ashwood Reach. While distant riders bring tales of iron thrones won and lost in blood, {name} tends the peat hearth, dries salvaged chronicles, and shelters every limping deserter who knocks on the chapel door. No bard sings your name in Valen's halls, yet for the first time in your life, the sleep you earn is unbroken."
     },
@@ -3123,6 +3127,7 @@ const STORY = {
       title: "Warden of the Border",
       hint: "Earn the oath of Ashwood Border Keep and choose to guard the frontier instead of claiming a throne.",
       image: "assets/images/loc_camp.webp",
+      sound: "camp",
       summaryReason: "Leaving the capital's bloodshed to rival lords, you took command of Ashwood Border Keep and forged a lasting sanctuary on the frontier.",
       text: "Whoever sits in Ironhold learns quickly not to send tax collectors past the Ashwood ridge without leave. Under the watchful lantern of {name}, the shattered watchtower grows into a sturdy frontier hold where harvest granaries stay full and bandits vanish at the sight of your patrols. You never wore Valen's crown—yet ten thousand border folk sleep safe because you chose their wall over a burning throne."
     },
@@ -3134,6 +3139,7 @@ const STORY = {
       title: "Captain of the Gilded Banner",
       hint: "Earn the Gilded Company's token at Black Pass and ride south with Captain Varro.",
       image: "assets/images/loc_pass.webp",
+      sound: "pass",
       summaryReason: "Trading a dying kingdom's iron throne for honest steel and southern gold, you rode out of Black Pass as captain of the Gilded Company.",
       text: "Before winter melts off Ironhold's valley, the yellow-and-black banners of the Gilded Company already fly across sun-baked southern trade roads. Riding at Captain Varro's flank—and soon leading your own hundred lances—{name} never bends the knee to a council or king again. In Valen they remember a ghost who slipped through Black Pass; in the south, merchant princes pay chests of silver merely to keep your banner on their side."
     },
@@ -3145,6 +3151,7 @@ const STORY = {
       title: "The Pyre of Parley",
       hint: "Bar the burning gallery door during the betrayal at Ironhold's Council to buy the hostages' escape with your life.",
       image: "assets/images/loc_castle.webp",
+      sound: "ashes",
       summaryReason: "When truce dissolved into slaughter, you barred the iron gallery door from within and stood alone so the unarmed could live.",
       text: "They find your notched steel beside the melted iron crossbar long after the flames die down—and seven broken spear shafts scattered across the flagstones before you. Every elder, scribe, and kitchen child you pushed down the postern stair reaches the valley alive. When Ironhold's bells are finally cast anew, one name is carved into the bronze above every lord and king: {name}, who held the gallery door when every oath in Valen broke."
     },
@@ -3159,6 +3166,39 @@ const STORY = {
       title: "Justice from the Shadows",
       hint: "Uncover hidden treason and let sharp Intellect speak louder than steel.",
       image: "assets/images/loc_throne.webp",
+      sound: "castle",
+      extraText: [
+              {
+                      "when": {
+                              "flag": "kael_alive"
+                      },
+                      "text": "Scout Kael becomes your first eyes along the northern trade roads, ensuring no lord raises a secret banner unseen."
+              },
+              {
+                      "when": {
+                              "flag": "steward_saved"
+                      },
+                      "text": "In the Council chamber, the Eldest Steward you pulled from poison signs every quiet decree your network places on his desk."
+              },
+              {
+                      "when": {
+                              "flag": "border_oath"
+                      },
+                      "text": "Far to the west, Ashwood Border Keep keeps its watchfires lit in your name, anchoring the frontier against deserters."
+              },
+              {
+                      "when": {
+                              "flag": "mercs_bought"
+                      },
+                      "text": "Captain Varro's Gilded Company withdraws south across Black Pass without looting a single hamlet, honoring the bargain you struck."
+              },
+              {
+                      "when": {
+                              "flag": "citadel_saved"
+                      },
+                      "text": "Because you pulled Ironhold's winter granaries from the flames, the capital survives the frost without bread riots."
+              }
+      ],
       summaryReason: "With sharp Intellect and sealed proof of treason, you dismantled the conspiracy without needing a crown.",
       text: "Before another sword can rise, you break the black wax and read Lord Vane's mercenary contract aloud before the Council and his own stunned captains. One by one, the northern knights lower their banners and bind their disgraced commander in iron. When the elders offer you the throne, {name}, you refuse—choosing instead to sit behind the curtain as Ironhold's unseen spymaster, the quiet mind that keeps Valen's peace alive."
     },
@@ -3170,6 +3210,45 @@ const STORY = {
       title: "The New Lord of Ironhold",
       hint: "Command the room with Charisma and back your claim with noble blood, royal charter, or the people's oath.",
       image: "assets/images/loc_throne.webp",
+      sound: "throne",
+      extraText: [
+              {
+                      "when": {
+                              "flag": "kael_alive"
+                      },
+                      "text": "Scout Kael kneels before the dais as your newly named Master of Outriders, wearing the iron stag upon a clean cloak."
+              },
+              {
+                      "when": {
+                              "flag": "steward_saved"
+                      },
+                      "text": "The Eldest Steward stands beside your iron seat, binding the surviving noble houses to the charter with steady hands."
+              },
+              {
+                      "when": {
+                              "flag": "border_oath"
+                      },
+                      "text": "Ashwood Border Keep becomes the first loyal march of your reign, its watchmen rewarded with full royal stores."
+              },
+              {
+                      "when": {
+                              "flag": "mercs_bought"
+                      },
+                      "text": "Rather than bleeding the countryside, Captain Varro's Gilded lances escort spring merchant caravans under your royal writ."
+              },
+              {
+                      "when": {
+                              "flag": "citadel_saved"
+                      },
+                      "text": "The families whose winter wheat you hauled from the burning granary are the first to raise {name}'s banner above the market square."
+              },
+              {
+                      "when": {
+                              "flag": "bane_of_vane"
+                      },
+                      "text": "With Lord Vane humbled before his own knights in the inner bailey, no northern house dares whisper against your house again."
+              }
+      ],
       summaryReason: "Through commanding Charisma and true legitimacy, you united soldiers, elders, and common folk beneath one banner.",
       text: "When you speak in the ash-strewn hall, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the royal vaults while border villagers and weary levies alike bend the knee and chant your name. By the next thaw, the shattered banners of Valen hang side by side beneath the crest of {name}—and the road you walked in rags now leads straight to your seat in Ironhold."
     },
@@ -3181,6 +3260,39 @@ const STORY = {
       title: "The Legendary Blade",
       hint: "Push Strength or Agility to its peak and carve your name through Ironhold by force.",
       image: "assets/images/loc_camp.webp",
+      sound: "camp",
+      extraText: [
+              {
+                      "when": {
+                              "flag": "kael_alive"
+                      },
+                      "text": "Weeks later on a muddy frontier road, Scout Kael rides alongside you long enough to trade a flask and swear Ironhold still speaks your name in awe."
+              },
+              {
+                      "when": {
+                              "flag": "border_oath"
+                      },
+                      "text": "Whenever your travels pass Ashwood Ridge, the border watchmen throw open their gates and pour warm ale without asking a copper."
+              },
+              {
+                      "when": {
+                              "flag": "mercs_bought"
+                      },
+                      "text": "South of Black Pass, Captain Varro's veterans still toast the lone warrior who outfought their champion and kept his word."
+              },
+              {
+                      "when": {
+                              "flag": "citadel_saved"
+                      },
+                      "text": "Even bards who fear your steel remember that you stopped mid-siege to drag Ironhold's common folk clear of the burning granary."
+              },
+              {
+                      "when": {
+                              "flag": "bane_of_vane"
+                      },
+                      "text": "Your duel with Lord Vane on the ash-strewn flagstones becomes the refrain of every winter tavern song from Saltport to the northern hills."
+              }
+      ],
       summaryReason: "Your unmatched mastery of combat broke the siege and forged a legend no lord could ever command.",
       text: "No council decree or noble seal won Ironhold—your steel did. Both factions part in silent awe as you walk past the empty throne, leaving the surviving lords to argue over stone and ink while you ride back toward the open frontier. For generations to come, tavern songs across Valen tell of {name}, the lone warrior who shattered the siege of Ironhold and vanished into the rain."
     },
@@ -3192,6 +3304,39 @@ const STORY = {
       title: "The Frontier Arbiter",
       hint: "Temper two distinct strengths without giving yourself over to any single extreme.",
       image: "assets/images/loc_road.webp",
+      sound: "road",
+      extraText: [
+              {
+                      "when": {
+                              "flag": "kael_alive"
+                      },
+                      "text": "Scout Kael rides at your flank across the frontier marches, turning two survivors of a rainy ambush into the realm's quiet shield."
+              },
+              {
+                      "when": {
+                              "flag": "steward_saved"
+                      },
+                      "text": "Back in Ironhold, the Eldest Steward defends your frontier charter whenever impatient lords try to raise old tolls again."
+              },
+              {
+                      "when": {
+                              "flag": "border_oath"
+                      },
+                      "text": "Ashwood Border Keep serves as the heart of your patrol network, linking distant hamlets to the capital's uneasy peace."
+              },
+              {
+                      "when": {
+                              "flag": "mercs_bought"
+                      },
+                      "text": "Captain Varro clears Black Pass before the spring thaw, leaving the mountain trade road open to caravans once more."
+              },
+              {
+                      "when": {
+                              "flag": "citadel_saved"
+                      },
+                      "text": "Saved from the siege flames, Ironhold's winter wheat feeds both city apprentices and border refugees until the first harvest."
+              }
+      ],
       summaryReason: "By balancing strength, wit, and nerve rather than chasing one extreme, you held the fractured border together.",
       text: "You claim neither crown nor shadow throne, knowing Valen is too bruised for another absolute ruler. Instead, you broker a fragile charter between Ironhold's elders, the northern garrisons, and the border hamlets—taking command of the frontier roads yourself. Peace in Valen remains hard and imperfect, yet as long as {name} patrols the marches, the realm does not burn."
     },
@@ -3203,6 +3348,33 @@ const STORY = {
       title: "The Price of Doubt",
       hint: "Walk into the final hall without decisive proof, mastery, or leverage.",
       image: "assets/images/bg_cover.webp",
+      sound: "ashes",
+      extraText: [
+              {
+                      "when": {
+                              "flag": "kael_alive"
+                      },
+                      "text": "Only Scout Kael lingers by the smoking postern gate long enough to clasp your wrist before vanishing west into the rain."
+              },
+              {
+                      "when": {
+                              "flag": "border_oath"
+                      },
+                      "text": "Far behind the smoke, Ashwood Border Keep bars its timber gate against the chaos—one small lamp still burning in a broken realm."
+              },
+              {
+                      "when": {
+                              "flag": "citadel_saved"
+                      },
+                      "text": "At least the families you dragged from the burning granary reach the valley hills alive, carrying seed wheat out of the ruin."
+              },
+              {
+                      "when": {
+                              "flag": "council_fractured"
+                      },
+                      "text": "With the Eldest Steward lost to poison before the siege even began, no voice remains inside Ironhold strong enough to summon another truce."
+              }
+      ],
       summaryReason: "Without decisive leverage, mastery, or proof at the final hour, the realm fractured into flame and ash.",
       text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the throne hall erupts one last time. Fire leaps from the tapestries to the high rafters as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and {name} walks back into the mud with nothing left to rule."
     },
@@ -3214,6 +3386,39 @@ const STORY = {
       badge: "The Unbroken Crown",
       title: "The Bloodless Dawn",
       image: "assets/images/loc_throne.webp",
+      sound: "throne",
+      extraText: [
+              {
+                      "when": {
+                              "flag": "charter_found"
+                      },
+                      "text": "King Aldric's Last Charter hangs framed beneath the high arches, sealing foreign sellswords out of Valen's succession forever."
+              },
+              {
+                      "when": {
+                              "flag": "border_oath"
+                      },
+                      "text": "Riders from Ashwood Border Keep escort the first spring supply wagons into Ironhold beneath banners of unbroken peace."
+              },
+              {
+                      "when": {
+                              "flag": "mercs_bought"
+                      },
+                      "text": "Captain Varro salutes from Black Pass before marching the Gilded Company homeward, paid in peace rather than plunder."
+              },
+              {
+                      "when": {
+                              "flag": "citadel_saved"
+                      },
+                      "text": "The winter granaries you rescued feed the entire valley through the thaw, turning a season of dread into Valen's first hopeful spring."
+              },
+              {
+                      "when": {
+                              "flag": "bane_of_vane"
+                      },
+                      "text": "Having faced Lord Vane in the bailey and still chosen law over slaughter, {name} proves a fallen house can rise without becoming what destroyed it."
+              }
+      ],
       summaryReason: "By saving Kael and the Eldest Steward, exposing Vane's treason, winning the Council, halting the siege, and choosing mercy, you forged a bloodless dawn for Valen.",
       text: "Winter sunlight pours through Ironhold's high arches onto a hall unstained by fresh blood. Scout Kael and the Eldest Steward stand beside you as you break the black wax on Lord Vane's treason contract, stripping the northern warlord of his sword without a single duel. Even Black Crow's weary fighters kneel beside the northern levies as the Council lifts the blackened iron crown—not to a conqueror, nor to a shadow behind the curtain, but to {name}, the first ruler since King Aldric crowned in mercy rather than ash."
     },
@@ -3225,6 +3430,39 @@ const STORY = {
       badge: "The Velvet Tyrant",
       title: "The Architect of Ruin",
       image: "assets/images/loc_throne.webp",
+      sound: "throne",
+      extraText: [
+              {
+                      "when": {
+                              "flag": "kael_alive"
+                      },
+                      "text": "Beside the granite pillar, Scout Kael realizes too late that the stranger who saved him on a rainy road was never a servant of the Council."
+              },
+              {
+                      "when": {
+                              "flag": "steward_saved"
+                      },
+                      "text": "The Eldest Steward whose life you spared now stamps your iron edicts with trembling fingers, bound forever by a debt turned chain."
+              },
+              {
+                      "when": {
+                              "flag": "mercs_bought"
+                      },
+                      "text": "Captain Varro's Gilded lances line Ironhold's battlements in gold and black—your private guard over a realm that dares not breathe without leave."
+              },
+              {
+                      "when": {
+                              "flag": "citadel_saved"
+                      },
+                      "text": "Because you preserved the winter granaries, Ironhold's starving citizens obey the hand that holds both their bread and their fear."
+              },
+              {
+                      "when": {
+                              "flag": "bane_of_vane"
+                      },
+                      "text": "Kneeling in irons before the dais, Lord Vane finally understands that vengeance was only the first piece you moved on the board."
+              }
+      ],
       summaryReason: "Playing double agent across every camp, spinning rival envoys into ruin, and pronouncing an iron verdict, you claimed Valen's throne through sheer Machiavellian mastery.",
       text: "Only when the blackened iron crown settles onto your brow do Lord Vane, Black Crow, and the pale Council elders finally see the entire board. Every defection, every whispered midnight hour, every bought mercenary lance, and every burned banner led to this single moment. Nobody dares lift steel in Ironhold's vaulted hall as {name} leans back into the cold iron seat—not the savior Valen prayed for, but the unseen architect who broke two armies against each other and took the ashes whole."
     }
