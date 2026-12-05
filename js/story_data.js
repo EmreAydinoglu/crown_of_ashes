@@ -47,10 +47,16 @@ const LABELS = {
     web_spun: "Turned Both Factions' Envoys Against Each Other in Secret",
     inner_advantage: "Secured a Tactical Edge Inside Ironhold's Inner Defenses",
     council_swayed: "Swayed the Elders of the Ironhold Council",
+    postern_open: "Unlocked Ironhold's Forgotten Postern Gate with Kael",
     wall_scouted: "Scouted Ironhold's Eastern Gatehouse Defenses",
     raid_succeeded: "Shattered the Gatehouse Line During the Siege",
     truce_brokered: "Forced a Ceasefire Amid the Burning Gate",
-    gate_scarred: "Bore the Scars of the Burning Gatehouse Assault"
+    gate_scarred: "Bore the Scars of the Burning Gatehouse Assault",
+    citadel_saved: "Saved Ironhold's Winter Granaries and Civilians from the Flames",
+    bane_of_vane: "Settled Your House's Blood Debt Face-to-Face with Lord Vane",
+    bailey_pacified: "Outmaneuvered Both Warlords in Ironhold's Inner Bailey",
+    mercy_shown: "Chose Mercy and Law Over Vengeance Before the Throne",
+    iron_verdict: "Pronounced an Iron Verdict Over the Fallen Warlords"
   }
 };
 
@@ -2388,7 +2394,7 @@ const STORY = {
           resultText: "You catch two spear thrusts on borrowed oak and drive the fleeing stewards down the smoke-choked spiral steps until freezing night air hits your face. Behind you, Ironhold's great portcullis crashes shut—the siege has begun.",
           reward: {},
           setFlag: {},
-          nextNode: "s3_01"
+          nextNode: "s7_01"
         },
         {
           id: "s6_05_slip",
@@ -2396,7 +2402,7 @@ const STORY = {
           resultText: "Glass and embers shower your cloak as you drop cleanly into the frozen grass below the curtain wall. Looking back up at the burning windows, you grip your hilt and vanish into the valley watchfires.",
           reward: {},
           setFlag: {},
-          nextNode: "s3_01"
+          nextNode: "s7_01"
         },
         {
           id: "s6_05_martyr",
@@ -2410,14 +2416,14 @@ const STORY = {
     },
 
     // ==========================================
-    // ACT 7: THE SIEGE OF IRONHOLD (BRIDGE)
+    // ACT 7: THE SIEGE OF IRONHOLD
     // ==========================================
-    s3_01: {
-      act: "Act VII · Ironhold (1 / 3)",
+    s7_01: {
+      act: "Act VII · Siege of Ironhold (1 / 5)",
       title: "Eve of the Siege",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
-      text: "Parley ends in smoke and betrayal. By midnight, hundreds of watchfires ring the muddy slopes around Ironhold as freezing rain turns to sleet. Siege ladders lean against wet timber frames, and nervous men mutter prayers behind their shields. Whatever truth or steel you carry will be tested before sunrise.",
+      text: "Parley ends in smoke and betrayal. By midnight, hundreds of watchfires ring the muddy slopes around Ironhold as freezing rain turns to sleet. Siege ladders lean against wet timber frames, and nervous men mutter prayers behind their shields. Every ally you earned, coin you kept, and road you mapped now weighs against the granite walls before sunrise.",
       extraText: [
         {
           when: { flag: "soldiers_loyal" },
@@ -2440,24 +2446,16 @@ const STORY = {
           text: "Veterans mutter in hushed respect about the bridge ambush you broke at Black Pass; nobody doubts {name}'s nerve tonight."
         },
         {
-          when: { flag: "border_oath" },
-          text: "Far out on the western ridge, signal lanterns flicker—riders from Ashwood Border Keep have marched through the sleet to stand at {name}'s call."
-        },
-        {
           when: { flag: "web_spun" },
           text: "Thanks to the conflicting midnight watchwords you fed both envoys, Vane's vanguard and Black Crow's raiders are already marching blind toward each other in the sleet."
         },
         {
           when: { flag: "inner_advantage" },
-          text: "From the envoys' overlapping schedules, you know the exact twenty-minute blind window when the inner barbican winch stands unguarded."
+          text: "From the envoys' overlapping schedules, you already know the exact twenty-minute blind window at Ironhold's inner barbican winch."
         },
         {
           when: { flag: "council_fractured" },
           text: "Inside the fortress walls, the Eldest Steward's death has left the garrison command bitter and leaderless."
-        },
-        {
-          when: { item: "smuggler_pass" },
-          text: "The Saltport wax pass tucked inside your sleeve still opens supply carts and nervous sentry posts along the outer perimeter."
         },
         {
           when: { flag: "wanderer" },
@@ -2466,67 +2464,188 @@ const STORY = {
       ],
       choices: [
         {
-          id: "s3_01_a",
+          id: "s7_01_kael",
+          label: "Signal Scout Kael beneath the eastern ivy to unlock Ironhold's forgotten Council postern.",
+          requires: { flag: "kael_alive" },
+          resultText: "A hooded lantern blinks twice from the drainage arch. Kael draws back the oiled iron bolt from inside the curtain wall, handing {name} an unseen doorway straight into the outer ward.",
+          reward: {},
+          setFlag: { postern_open: true },
+          nextNode: "s7_02"
+        },
+        {
+          id: "s7_01_gold",
+          label: "Spend your last heavy gold pouch to bribe the unpaid mercenary pickets guarding the western breach.",
+          requires: { item: "gold_pouch" },
+          consumeItem: "gold_pouch",
+          resultText: "Your final purse of sovereigns buys what three winters of threats could not. The frozen mercenaries pocket the coin and pledge to drop their spears the instant {name} approaches the west wall.",
+          reward: {},
+          setFlag: { mercs_bought: true },
+          nextNode: "s7_02"
+        },
+        {
+          id: "s7_01_border",
+          label: "Send your torch signal to Ashwood Keep's border riders to pin the fortress flanks at dawn.",
+          requires: { flag: "border_oath" },
+          resultText: "Three answering flares bloom along the western ridge. Knowing Ashwood's hardy horsemen will draw half the wall garrison away gives {name} a decisive opening at the outer ward.",
+          reward: {},
+          setFlag: { inner_advantage: true },
+          nextNode: "s7_02"
+        },
+        {
+          id: "s7_01_a",
           label: "Strap on heavy steel and drill the vanguard breach team through the sleet.",
           check: {
             stat: "str",
-            threshold: 6,
+            threshold: 7,
             success: {
               text: "Under your relentless pace, the breach column locks shields like a moving iron wall. By the time the sleet eases, every warrior beside you is ready to break the gatehouse timber in one push.",
               reward: { stats: { str: 1 } },
               setFlag: {},
-              nextNode: "s3_02"
+              nextNode: "s7_02"
             },
             fail: {
               text: "The freezing wind saps the recruits' endurance, and a splintered battering beam delays your preparations until near dawn. You enter the assault tired and short on momentum.",
               reward: {},
               setFlag: {},
-              nextNode: "s3_02"
+              nextNode: "s7_02"
             }
           }
         },
         {
-          id: "s3_01_b",
+          id: "s7_01_b",
           label: "Scale the icy outer buttress in the dark to mark the gatehouse blind spots.",
           check: {
             stat: "agi",
-            threshold: 6,
+            threshold: 7,
             bonusItem: "hunter_cloak",
             success: {
               text: "Clinging to frost-slick mortar with numb fingers, you reach the parapet shadow and spot the frayed winch ropes holding the eastern portcullis. You descend unseen with the key to the fortress in mind.",
               reward: { stats: { agi: 1 } },
               setFlag: { wall_scouted: true },
-              nextNode: "s3_02"
+              nextNode: "s7_02"
             },
             fail: {
               text: "A sheet of ice snaps beneath your boot, sending loose gravel clattering down the wall and drawing a blind volley of arrows. You drop safely into the ditch, forced to abort the climb.",
               reward: {},
               setFlag: {},
-              nextNode: "s3_02"
+              nextNode: "s7_02"
             }
           }
         },
         {
-          id: "s3_01_c",
+          id: "s7_01_c",
           label: "Whet your blade beside the dying embers and wait for the first horn.",
           resultText: "Steel hisses softly against the whetstone as sleet needles the watchfire. You save your strength in quiet stillness until the brass war horns finally split the freezing dark.",
           reward: {},
           setFlag: {},
-          nextNode: "s3_02"
+          nextNode: "s7_02"
         }
       ]
     },
 
-    s3_02: {
-      act: "Act VII · Ironhold (2 / 3)",
+    s7_02: {
+      act: "Act VII · Siege of Ironhold (2 / 5)",
+      title: "The Outer Ward Breach",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "War horns shatter the freezing dark. Flaming pitch pots arc over Ironhold's outer curtain wall as scaling ladders slam into wet stone and archers trade lethal volleys through the sleet. To reach the inner gatehouse intact, {name} must find a way through the outer ward before the narrow killing ground swallows both armies.",
+      extraText: [
+        {
+          when: { flag: "postern_open" },
+          text: "Beneath the eastern ivy curtain, Kael's unlocked Council postern stands ajar—a silent shadow lane straight behind the outer archers."
+        },
+        {
+          when: { flag: "secret_path" },
+          text: "The iron grate over the Thornwood drainage culvert lies half-submerged in freezing runoff, completely forgotten by the wall commanders."
+        },
+        {
+          when: { flag: "mercs_bought" },
+          text: "Along the western bastion, the Gilded Company's yellow-and-black lanterns dip twice—they are holding the breach open for you."
+        },
+        {
+          when: { item: "smuggler_pass" },
+          text: "Two panicked supply wagons carrying Saltport seals are still trying to haul crossbow bolts through the outer sally-port."
+        }
+      ],
+      choices: [
+        {
+          id: "s7_02_postern",
+          label: "Slip through Kael's unlocked Council postern and take the outer archer tower from behind.",
+          requires: { flag: "postern_open" },
+          resultText: "You ghost up the narrow spiral steps without losing a drop of blood, silencing the outer watch-bell and seizing high ground overlooking Ironhold's inner gatehouse.",
+          reward: {},
+          setFlag: { inner_advantage: true },
+          nextNode: "s7_03"
+        },
+        {
+          id: "s7_02_culvert",
+          label: "Wade through the Thornwood culvert beneath the outer wall and emerge behind the barricades.",
+          requires: { flag: "secret_path" },
+          resultText: "Icy water bites at your knees as you emerge from the stone grate right behind the stunned outer ward garrison, clearing a clean approach to the inner gate.",
+          reward: {},
+          setFlag: { inner_advantage: true },
+          nextNode: "s7_03"
+        },
+        {
+          id: "s7_02_mercs",
+          label: "Flash your Gilded Company signal and march through the western breach unopposed.",
+          requires: { flag: "mercs_bought" },
+          resultText: "Captain Varro's veterans ground their pikes and step aside in iron discipline as {name} strides past the outer battlements without a single arrow loosed at your cloak.",
+          reward: {},
+          setFlag: { inner_advantage: true },
+          nextNode: "s7_03"
+        },
+        {
+          id: "s7_02_pass",
+          label: "Use your Saltport Wax Pass to ride inside the outer sally-port aboard an ammunition cart.",
+          requires: { item: "smuggler_pass" },
+          resultText: "Choking smoke and frantic orders let your stamped harbor pass clear the outer gate guards without inspection. Moments later you drop behind the inner barricade with the entire gatehouse in sight.",
+          reward: {},
+          setFlag: { inner_advantage: true },
+          nextNode: "s7_03"
+        },
+        {
+          id: "s7_02_storm",
+          label: "Climb the burning siege ladders straight into the outer breach steel-first.",
+          combat: {
+            stat: "str",
+            threshold: 7,
+            bonusItem: "master_dagger",
+            success: {
+              text: "Shrugging off splintered timber and sparks, you heave a defender off the parapet and carve a foothold wide enough to dominate the outer wall.",
+              reward: {},
+              setFlag: { inner_advantage: true },
+              nextNode: "s7_03"
+            },
+            fail: {
+              text: "A falling scaling beam clips your shoulder and sends you tumbling into the rubble before you drag yourself through the shattered outer arch bleeding and winded.",
+              reward: { stats: { str: -1 } },
+              setFlag: { gate_scarred: true },
+              nextNode: "s7_03"
+            }
+          }
+        },
+        {
+          id: "s7_02_safe",
+          label: "Keep behind the heavy oak mantelets and advance steadily as the outer arch gives way.",
+          resultText: "You stay low behind splintering shields while both factions pay the blood price for the outer ditch, stepping into the smoky outer ward intact as the inner gate looms ahead.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s7_03"
+        }
+      ]
+    },
+
+    s7_03: {
+      act: "Act VII · Siege of Ironhold (3 / 5)",
       title: "Fire at the Gate",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
-      text: "War horns split the freezing dark. Flaming arrows arc across the gray sky, illuminating the clash of northern pikemen, rebel axes, and Ironhold's stubborn garrison at the inner gatehouse. Smoke swallows the courtyard as both commanders scream for the decisive blow. One bold stroke right now will decide who enters the throne hall standing.",
+      text: "Flaming arrows rain across the inner ward, illuminating the clash of northern pikemen, rebel axes, and Ironhold's stubborn garrison at the inner gatehouse. Smoke swallows the courtyard as both commanders scream for the decisive blow. One bold stroke right now will decide how {name} enters the inner bailey.",
       extraText: [
         {
           when: { flag: "council_swayed" },
-          text: "A hooded runner slips through the smoke with word from the elders: the inner postern latch is unlocked if you can halt the slaughter."
+          text: "A hooded runner slips through the smoke with word from the elders: the inner keep doors will unbar the moment you break the slaughter."
         },
         {
           when: { flag: "wall_scouted" },
@@ -2534,21 +2653,21 @@ const STORY = {
         },
         {
           when: { flag: "inner_advantage" },
-          text: "The twenty-minute barbican blind window you deduced during parley opens right now—leaving the gatehouse command gallery wide open."
+          text: "Thanks to the tactical opening you secured in the outer ward, the inner gatehouse command gallery stands wide open before you."
         }
       ],
       choices: [
         {
-          id: "s3_02_adv",
-          label: "Exploit your inner gatehouse intelligence and seize the barbican winch room without a siege brawl.",
+          id: "s7_03_adv",
+          label: "Exploit your tactical advantage to seize the barbican winch room and break the gatehouse command.",
           requires: { flag: "inner_advantage" },
-          resultText: "Timing the guard change to the heartbeat, you slip straight into the unguarded winch chamber, drop the iron pawl, and throw the inner archway wide open—breaking the entire siege line in a single bloodless stroke.",
+          resultText: "Striking straight from your superior footing into the unguarded winch chamber, you drop the iron pawl and throw the inner archway wide open—seizing control of the gatehouse in a single clean stroke.",
           reward: {},
           setFlag: { raid_succeeded: true },
-          nextNode: "s3_03"
+          nextNode: "s7_04"
         },
         {
-          id: "s3_02_a",
+          id: "s7_03_a",
           label: "Lead a relentless storm right through the burning gatehouse.",
           combat: {
             stat: "str",
@@ -2558,18 +2677,18 @@ const STORY = {
               text: "You shatter the bar with a captured halberd and carve straight through the choking smoke at the head of the charge. Defenders yield the courtyard stone by stone as your war cry echoes off the keep.",
               reward: { stats: { str: 1 } },
               setFlag: { raid_succeeded: true },
-              nextNode: "s3_03"
+              nextNode: "s7_04"
             },
             fail: {
               text: "Burning pitch rains from the murder holes and forces your column back behind shattered shields. You claw your way inside only after both sides bleed themselves raw.",
               reward: {},
               setFlag: { gate_scarred: true },
-              nextNode: "s3_03"
+              nextNode: "s7_04"
             }
           }
         },
         {
-          id: "s3_02_b",
+          id: "s7_03_b",
           label: "Step between the clashing banners under a white standard and force a ceasefire.",
           check: {
             stat: "cha",
@@ -2578,18 +2697,18 @@ const STORY = {
               text: "Standing unarmed amid falling sparks, you roar at captains and rebels alike to look at the burning keep they claim to save. One by one, exhausted soldiers lower their spears, opening the path to a bloodless reckoning.",
               reward: { stats: { cha: 1 } },
               setFlag: { truce_brokered: true },
-              nextNode: "s3_03"
+              nextNode: "s7_04"
             },
             fail: {
               text: "An arrow splits the white cloth above your head, and hatred drowns out every plea for mercy. You draw steel to survive as the gate gives way in flames.",
               reward: {},
               setFlag: { gate_scarred: true },
-              nextNode: "s3_03"
+              nextNode: "s7_04"
             }
           }
         },
         {
-          id: "s3_02_c",
+          id: "s7_03_c",
           label: "Vault the eastern parapet alone and sever the gatehouse winch from above.",
           combat: {
             stat: "agi",
@@ -2599,63 +2718,315 @@ const STORY = {
               text: "You sprint across the narrow battlements through flying embers, drop the lone winch guard, and slice the hemp cables cleanly. The inner gate crashes open in seconds, turning the entire battle in your favor.",
               reward: { stats: { agi: 1 } },
               setFlag: { raid_succeeded: true },
-              nextNode: "s3_03"
+              nextNode: "s7_04"
             },
             fail: {
               text: "Two armored crossbowmen cut off the stair landing, forcing you into a desperate leap into a hay wagon below. By the time you limp into the courtyard, the gate has fallen in blood and ruin.",
               reward: {},
               setFlag: { gate_scarred: true },
-              nextNode: "s3_03"
+              nextNode: "s7_04"
             }
           }
         },
         {
-          id: "s3_02_d",
+          id: "s7_03_d",
           label: "Guard your flanks in the smoke and endure until the melee breaks.",
-          resultText: "You keep your shield high and your footing sure as sparks swirl through the shattered archway. When the inner gate finally splinters inward, you step into the smoking courtyard still standing, though neither army looks to you for command.",
+          resultText: "You keep your shield high and your footing sure as sparks swirl through the shattered archway. When the inner gate finally splinters inward, you step into the smoking bailey still standing.",
           reward: {},
           setFlag: {},
-          nextNode: "s3_03"
+          nextNode: "s7_04"
         }
       ]
     },
 
-    s3_03: {
-      act: "Act VII · Ironhold (3 / 3)",
-      title: "The Throne Courtyard",
+    s7_04: {
+      act: "Act VII · Siege of Ironhold (4 / 5)",
+      title: "The Burning Granaries",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
-      text: "Ash drifts like snow across the broken flagstones of Ironhold's inner courtyard. Lord Vane stands grim-faced beside a dozen bleeding knights, while Black Crow's ragged survivors ring the opposite steps, blades still wet. Behind the shattered oak doors rests the empty iron throne of Valen—and every weary eye in the courtyard turns to you, {name}, waiting to see what you bring to this final hour.",
+      text: "Beyond the broken gatehouse, stray fire-arrows ignite the timber roof of Ironhold's winter granary—the last store of wheat keeping the city's families alive through snow. Trapped women and apprentices hammer against a jammed iron bar while smoke blackens the sky. Fifty paces ahead, Lord Vane's knights and Black Crow's survivors are already racing toward the great throne hall doors.",
+      extraText: [],
+      choices: [
+        {
+          id: "s7_04_save",
+          label: "Stop the advance, wrench the burning bar free, and organize a bucket line to save the granary and civilians.",
+          resultText: "Blistering iron sears your palms as you heave the jammed bolt clear and haul choking families out into the freezing sleet. Your muscles burn with exhaustion, yet dozens of living voices roar {name}'s name across the smoky ward.",
+          reward: { stats: { str: -1 } },
+          setFlag: { people_support: true, citadel_saved: true },
+          nextNode: "s7_05"
+        },
+        {
+          id: "s7_04_press",
+          label: "Leave the granary to the fire and sprint ahead to cut off Vane and Black Crow before the throne doors.",
+          resultText: "You harden your heart against the cries behind you and drive straight up the marble steps ahead of both warlords, seizing the inner archway before either banner can claim the high ground.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s7_05"
+        }
+      ]
+    },
+
+    s7_05: {
+      act: "Act VII · Siege of Ironhold (5 / 5)",
+      title: "The Inner Bailey Reckoning",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "Before the splintered oak doors of Ironhold's Great Hall, Lord Vane and Black Crow finally stand ten paces apart across the ash-dusted flagstones—swords bared, cloaks torn, surrounded by exhausted remnants of both armies. Sparks drift off burning banners as both warlords glare at you, {name}: the final obstacle between them and the empty iron throne of Valen.",
       extraText: [
         {
-          when: { flag: "steward_saved" },
-          text: "Beside the shattered oak doors stands the Eldest Steward you saved from poison, ready to witness whatever verdict you pronounce."
-        },
-        {
-          when: { flag: "web_spun" },
-          text: "Both armies stand half-broken from crashing straight into the midnight trap you spun—leaving neither warlord strong enough to challenge {name} alone."
-        },
-        {
-          when: { flag: "treason_proof" },
-          text: "With Lord Vane's sealed treason contract gripped in your hand, you hold the weapon that can shatter his entire northern command without spilling another drop of blood."
+          when: { flag: "truce_brokered" },
+          text: "Because you forced a ceasefire at the gate, half the surviving soldiers keep their points lowered, waiting to see who dares spill the first drop of blood now."
         },
         {
           when: { flag: "raid_succeeded" },
-          text: "Your decisive strike at the gate broke the siege; friend and foe alike watch your blade with hushed respect."
+          text: "After watching you break the gatehouse line, neither Lord Vane's knights nor Black Crow's raiders rush to cross your steel."
         },
         {
-          when: { flag: "truce_brokered" },
-          text: "Because you halted the slaughter at the gate, enough living captains and elders remain to hear a lasting settlement."
-        },
-        {
-          when: { flag: "gate_scarred" },
-          text: "Soot and dried blood streak your tunic from the brutal struggle at the burning gatehouse, reminding every onlooker what this courtyard already cost."
+          when: { flag: "avenger" },
+          text: "Looking into Lord Vane's cold gray eyes brings back the smoke of your fallen house—the oath that drove you onto the road stands ten paces away."
         }
       ],
       choices: [
         {
-          id: "s3_03_proof",
-          label: "Break Lord Vane's black wax and cast his treason contract before the courtyard.",
+          id: "s7_05_avenger",
+          label: "[Vengeance] Step directly in front of Lord Vane and demand blood justice for your fallen house.",
+          requires: { flag: "avenger" },
+          combat: {
+            stat: "str",
+            threshold: 7,
+            bonusItem: "master_dagger",
+            success: {
+              text: "Steel rings like thunder across the quiet bailey. You batter Vane's longsword wide, shear the iron crest from his pauldron, and force the northern lord to one knee before his stunned knights—settling your house's debt at last.",
+              reward: { stats: { str: 1 } },
+              setFlag: { bane_of_vane: true },
+              nextNode: "s8_01"
+            },
+            fail: {
+              text: "Vane's heavy gauntlet catches your cheek and drives you back across the flagstones, yet you slash his banner cloak in half and roar your house's name until his captains recoil in uneasy dread.",
+              reward: { stats: { str: -1 } },
+              setFlag: { bane_of_vane: true },
+              nextNode: "s8_01"
+            }
+          }
+        },
+        {
+          id: "s7_05_web",
+          label: "Read aloud the contradictory midnight signals you fed both envoys and shatter both warlords' authority.",
+          requires: { flag: "web_spun" },
+          resultText: "Gasps ripple through both bleeding ranks as Vane's captains and Black Crow's lieutenants realize they marched straight into each other's swords on your hidden cue. Paralyzed by mutual distrust, both commanders lose their grip on the bailey.",
+          reward: {},
+          setFlag: { bailey_pacified: true },
+          nextNode: "s8_01"
+        },
+        {
+          id: "s7_05_agent",
+          label: "Call out both camps' secret watchwords to prove you walked behind every line they trusted.",
+          requires: { flag: "double_agent" },
+          resultText: "Every officer in the bailey freezes as you recite northern cipher keys and Thornwood rally whistles side by side. Neither faction dares strike blind while {name} knows every secret in their tents.",
+          reward: {},
+          setFlag: { bailey_pacified: true },
+          nextNode: "s8_01"
+        },
+        {
+          id: "s7_05_intel",
+          label: "Cast Saltport's unpaid mercenary manifests at Vane's feet to peel his weary northern captains away.",
+          requires: { flag: "harbor_intel" },
+          resultText: "Parchment scatters across the soot-blackened stone. Seeing proof that Vane bled their winter pay dry for foreign sellswords, half the northern captains lower their halberds and step clear of their lord.",
+          reward: {},
+          setFlag: { bailey_pacified: true },
+          nextNode: "s8_01"
+        },
+        {
+          id: "s7_05_int",
+          label: "Read the chokepoint beneath the Great Hall arch and pin both warlords' guards out of position.",
+          check: {
+            stat: "int",
+            threshold: 7,
+            success: {
+              text: "With three crisp commands to the neutral citadel watch, you seal the narrow archway stairs so neither faction can outflank the other—forcing both lords into cold stalemate before the throne doors.",
+              reward: { stats: { int: 1 } },
+              setFlag: { bailey_pacified: true },
+              nextNode: "s8_01"
+            },
+            fail: {
+              text: "Shouts and smoke drown out your orders before the watch can form, leaving the bailey locked in snarling tension as the Great Hall doors groan open.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s8_01"
+            }
+          }
+        },
+        {
+          id: "s7_05_push",
+          label: "Shoulder past both rival warlords and push open the shattered doors of the Throne Hall.",
+          resultText: "You leave Vane and Black Crow glaring across the ash and drive both palms against the cracked oak leaves, stepping first across the threshold where King Aldric once sat.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s8_01"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 8: THE THRONE OF ASHES
+    // ==========================================
+    s8_01: {
+      act: "Act VIII · The Throne of Ashes (1 / 3)",
+      title: "The Shattered Threshold",
+      image: "assets/images/loc_throne.webp",
+      sound: "ambient",
+      text: "Ash drifts through high broken lancets like quiet winter snow, settling across the long stone floor of Ironhold's Throne Hall. At the far end rests the blackened iron seat of Valen—empty for three bitter winters. Slowly, the survivors of a fractured kingdom file in behind you, {name}: bloodied knights, soot-stained rebels, shivering citizens, and what remains of the Council. Everything you did since the rainy crossroads now stands beside you in this room.",
+      extraText: [
+        {
+          when: { flag: "kael_alive" },
+          text: "Scout Kael takes his stand beside the first granite pillar, hand steady on his hilt—the living proof that mercy on a muddy road can outlast armies."
+        },
+        {
+          when: { flag: "steward_saved" },
+          text: "The Eldest Steward walks unassisted to the foot of the dais, his silver chain catching the pale winter light."
+        },
+        {
+          when: { flag: "council_fractured" },
+          text: "Where seven elders once stood, only pale, divided survivors remain—haunted by the night poison broke the Council."
+        },
+        {
+          when: { flag: "charter_found" },
+          text: "King Aldric's golden-sealed charter rests warm against your heart—ancient law carried up from a drowned abbey."
+        },
+        {
+          when: { flag: "citadel_saved" },
+          text: "Through the cracked doors rises the quiet weeping and gratitude of families whose winter bread you pulled from the flames."
+        },
+        {
+          when: { flag: "bane_of_vane" },
+          text: "Lord Vane enters with a torn cloak and a grim red mark across his jaw, his invincible aura shattered before the realm."
+        },
+        {
+          when: { flag: "bailey_pacified" },
+          text: "Both factions' soldiers stand with lowered spears, outthought and outplayed before a single sword could touch the throne dais."
+        },
+        {
+          when: { flag: "soldiers_loyal" },
+          text: "Scarred northern veterans line the left nave, watching {name} with steadier loyalty than they ever gave their own lord."
+        },
+        {
+          when: { flag: "people_support" },
+          text: "Beyond the open threshold, border villagers and city folk press close to the stone steps, whispering your name like a prayer."
+        },
+        {
+          when: { flag: "truce_brokered" },
+          text: "Because you halted the slaughter at the gate, far more faces stand upright in this hall than lie beneath the snow outside."
+        },
+        {
+          when: { flag: "convoy_burned" },
+          text: "Yet the memory of scorched winter wheat in the Thornwood still clings like cold smoke to the rebel cloaks along the wall."
+        },
+        {
+          when: { flag: "gate_scarred" },
+          text: "Soot and dried crimson streak your armor from the brutal struggle outside, reminding every onlooker what this stone cost."
+        }
+      ],
+      choices: [
+        {
+          id: "s8_01_law",
+          label: "Turn toward the surviving elders and remind the hall that Valen is ruled by law, not fire.",
+          resultText: "Your steady words echo off the high stone vaults, quieting the coughs and clinking mail until every eye rests on the iron dais.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s8_02"
+        },
+        {
+          id: "s8_01_cost",
+          label: "Look out across the wounded soldiers and common folk and speak plainly of the blood this war cost.",
+          resultText: "Silence deepens across the nave as knights and rebels alike lower their eyes to the ash dusting their boots.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s8_02"
+        },
+        {
+          id: "s8_01_silent",
+          label: "Walk down the center aisle in unbroken silence until you stand before the dais steps.",
+          resultText: "Only the crunch of ash beneath your boots fills the vaulted hall; when you finally turn back to face the realm, no one dares speak before {name}.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s8_02"
+        }
+      ]
+    },
+
+    s8_02: {
+      act: "Act VIII · The Throne of Ashes (2 / 3)",
+      title: "The Last Reckoning",
+      image: "assets/images/loc_throne.webp",
+      sound: "ambient",
+      text: "Before any crown can be claimed or refused, the realm demands a verdict on the men who tore Valen apart. Lord Vane's hand rests heavily on his pommel; Black Crow glares through soot-blackened hair, blade half-drawn; captive officers kneel between the columns waiting to learn what kind of age {name} intends to usher in.",
+      extraText: [
+        {
+          when: { flag: "bane_of_vane" },
+          text: "Lord Vane's bruised jaw tightens—after your clash in the bailey, he knows better than to mistake your restraint for weakness."
+        },
+        {
+          when: { flag: "bailey_pacified" },
+          text: "With both armies neutralized in the courtyard, neither warlord has enough loyal blades left to defy whatever judgment you pronounce."
+        }
+      ],
+      choices: [
+        {
+          id: "s8_02_mercy",
+          label: "Pronounce mercy and open trial: lower all blades and bind every faction under the Council's law.",
+          resultText: "You command the chains unlocked from common prisoners and swear that revenge dies on these flagstones today. A breath of stunned relief sweeps the vaulted hall—perhaps Valen truly can heal without another purge.",
+          reward: {},
+          setFlag: { mercy_shown: true },
+          nextNode: "s8_03"
+        },
+        {
+          id: "s8_02_iron",
+          label: "Pronounce an iron verdict: cast both rival banners into the brazier and break every faction to your will.",
+          resultText: "Flames roar skyward as northern gray and rebel black curl to cinders in the bronze bowl. Cold dread freezes the hall—every lord, knight, and rebel realizes mercy will not rule Ironhold while {name} stands.",
+          reward: {},
+          setFlag: { iron_verdict: true },
+          nextNode: "s8_03"
+        },
+        {
+          id: "s8_02_exile",
+          label: "Strip both warlords of their banners and banish them unarmed beyond the northern snows.",
+          resultText: "Neither execution nor forgiveness—only cold exile beyond the passes. Both camps murmur uneasily, yet neither raises steel as the last decision before the throne draws near.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s8_03"
+        }
+      ]
+    },
+
+    s8_03: {
+      act: "Act VIII · The Throne of Ashes (3 / 3)",
+      title: "Judgment of Valen",
+      image: "assets/images/loc_throne.webp",
+      sound: "ambient",
+      text: "The iron dais waits three steps above you, {name}. Outside, winter dawn begins to break over the valley of Ironhold. Inside, the whole fate of Valen balances on the final proof, oath, or blade you lay before the hall.",
+      extraText: [
+        {
+          when: { flag: "mercy_shown" },
+          text: "Your pledge of mercy has quieted the trembling hall—even weary rivals look toward the dais hoping for a dawn without more graves."
+        },
+        {
+          when: { flag: "iron_verdict" },
+          text: "Smoke from the burned banners curls around the iron throne, casting long crimson shadows across every kneeling figure in the nave."
+        }
+      ],
+      choices: [
+        {
+          id: "s8_03_web",
+          label: "Unfold every secret pact you brokered in the dark and claim mastery over the broken board.",
+          requires: { flag: "web_spun" },
+          resultText: "You speak quietly, naming every secret bribe, forged signal, and betrayed watchword that brought both armies to ruin at your feet. Silence falls like cold granite across Ironhold as the realm realizes {name} orchestrated the end from the shadows.",
+          reward: {},
+          setFlag: {},
+          nextNode: "__evaluate__"
+        },
+        {
+          id: "s8_03_proof",
+          label: "Break Lord Vane's black wax and cast his treason contract before the throne hall.",
           requires: { flag: "treason_proof" },
           resultText: "You step onto the ash-covered flagstones and hold the sealed mercenary ledger aloft for knights, rebels, and elders alike to read. Lord Vane's hand freezes on his hilt as a stunned hush falls across Ironhold.",
           reward: {},
@@ -2663,8 +3034,8 @@ const STORY = {
           nextNode: "__evaluate__"
         },
         {
-          id: "s3_03_charter",
-          label: "Hold King Aldric's Last Charter aloft before the throne doors and invoke royal law.",
+          id: "s8_03_charter",
+          label: "Hold King Aldric's Last Charter aloft before the throne and invoke royal law.",
           requires: { item: "abbey_charter" },
           resultText: "You break open the golden stag scroll so knights, elders, and rebels alike can see King Aldric's final seal. Even the coldest veterans bow their heads before the dead king's unbroken law.",
           reward: {},
@@ -2672,8 +3043,8 @@ const STORY = {
           nextNode: "__evaluate__"
         },
         {
-          id: "s3_03_seal",
-          label: "Raise your Family Seal before the shattered doors and claim the right to judge Valen.",
+          id: "s8_03_seal",
+          label: "Raise your Family Seal before the dais and claim the ancient right to judge Valen.",
           requires: { item: "family_seal" },
           resultText: "Cold silver catches the ember light as you raise your house's seal above the ash. Even the proudest northern captains lower their points, forced to answer before blood that predates this war.",
           reward: {},
@@ -2681,27 +3052,27 @@ const STORY = {
           nextNode: "__evaluate__"
         },
         {
-          id: "s3_03_people",
+          id: "s8_03_people",
           label: "Invoke the oath of the border villages and demand a peace worthy of the living.",
           requires: { flag: "people_support" },
-          resultText: "Your voice carries past the ruined gate to the border folk gathered beyond the outer ditch, answered by a deep roar that rattles the courtyard shutters. Neither banner can claim Valen while the people call for {name}.",
+          resultText: "Your voice carries past the ruined gate to the border folk gathered beyond the outer ditch, answered by a deep roar that rattles the hall shutters. Neither banner can claim Valen while the people call for {name}.",
           reward: {},
           setFlag: {},
           nextNode: "__evaluate__"
         },
         {
-          id: "s3_03_raid",
-          label: "Plant your steel on the dais steps and claim the judgment of the gate's victor.",
+          id: "s8_03_raid",
+          label: "Plant your steel on the dais steps and claim the judgment of the siege's victor.",
           requires: { flag: "raid_succeeded" },
-          resultText: "Iron rings sharply against stone as you step onto the dais unchallenged. After what you tore through in the burning archway, not a single warrior in the courtyard dares test {name}'s edge again.",
+          resultText: "Iron rings sharply against stone as you step onto the dais unchallenged. After what you tore through in the burning gatehouse, not a single warrior in the hall dares test {name}'s edge again.",
           reward: {},
           setFlag: {},
           nextNode: "__evaluate__"
         },
         {
-          id: "s3_03_a",
-          label: "Step onto the stone dais and let the weight of your deeds decide Valen's fate.",
-          resultText: "You walk alone to the foot of the empty iron throne, carrying nothing but the roads you survived, the oaths you kept, and the scars you paid for. Across the silent courtyard, the fate of Valen settles upon who {name} has become.",
+          id: "s8_03_a",
+          label: "Ascend the stone steps and let the weight of your deeds decide Valen's fate.",
+          resultText: "You walk alone to the foot of the empty iron throne, carrying nothing but the roads you survived, the oaths you kept, and the scars you paid for. Across the silent hall, the fate of Valen settles upon who {name} has become.",
           reward: {},
           setFlag: {},
           nextNode: "__evaluate__"
@@ -2779,7 +3150,7 @@ const STORY = {
     },
 
     // ==========================================
-    // GRAND ENDINGS (5 STANDARD + 1 SECRET PRISMATIC)
+    // GRAND ENDINGS (5 STANDARD + 2 SECRET PRISMATIC)
     // ==========================================
     end_shadow: {
       ending: true,
@@ -2787,7 +3158,7 @@ const STORY = {
       badge: "Dagger in the Dark",
       title: "Justice from the Shadows",
       hint: "Uncover hidden treason and let sharp Intellect speak louder than steel.",
-      image: "assets/images/loc_castle.webp",
+      image: "assets/images/loc_throne.webp",
       summaryReason: "With sharp Intellect and sealed proof of treason, you dismantled the conspiracy without needing a crown.",
       text: "Before another sword can rise, you break the black wax and read Lord Vane's mercenary contract aloud before the Council and his own stunned captains. One by one, the northern knights lower their banners and bind their disgraced commander in iron. When the elders offer you the throne, {name}, you refuse—choosing instead to sit behind the curtain as Ironhold's unseen spymaster, the quiet mind that keeps Valen's peace alive."
     },
@@ -2798,9 +3169,9 @@ const STORY = {
       badge: "The Iron Sovereign",
       title: "The New Lord of Ironhold",
       hint: "Command the room with Charisma and back your claim with noble blood, royal charter, or the people's oath.",
-      image: "assets/images/loc_castle.webp",
+      image: "assets/images/loc_throne.webp",
       summaryReason: "Through commanding Charisma and true legitimacy, you united soldiers, elders, and common folk beneath one banner.",
-      text: "When you speak in the ash-strewn courtyard, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the throne hall while border villagers and weary levies alike bend the knee and chant your name. By the next thaw, the shattered banners of Valen hang side by side beneath the crest of {name}—and the road you walked in rags now leads straight to your seat in Ironhold."
+      text: "When you speak in the ash-strewn hall, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the royal vaults while border villagers and weary levies alike bend the knee and chant your name. By the next thaw, the shattered banners of Valen hang side by side beneath the crest of {name}—and the road you walked in rags now leads straight to your seat in Ironhold."
     },
 
     end_blade: {
@@ -2830,10 +3201,10 @@ const STORY = {
       endingId: "end_ashes",
       badge: "Ashes Beneath the Crown",
       title: "The Price of Doubt",
-      hint: "Walk into the final courtyard without decisive proof, mastery, or leverage.",
+      hint: "Walk into the final hall without decisive proof, mastery, or leverage.",
       image: "assets/images/bg_cover.webp",
       summaryReason: "Without decisive leverage, mastery, or proof at the final hour, the realm fractured into flame and ash.",
-      text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the courtyard erupts one last time. Fire leaps from the stables to the great hall as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and {name} walks back into the mud with nothing left to rule."
+      text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the throne hall erupts one last time. Fire leaps from the tapestries to the high rafters as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and {name} walks back into the mud with nothing left to rule."
     },
 
     end_dawn: {
@@ -2842,9 +3213,20 @@ const STORY = {
       endingId: "end_dawn",
       badge: "The Unbroken Crown",
       title: "The Bloodless Dawn",
-      image: "assets/images/loc_castle.webp",
-      summaryReason: "By saving Kael, exposing Vane's treason, winning the Council, and halting the slaughter at the gate, you forged a bloodless dawn for Valen.",
-      text: "Before another blade can rise in the ash-strewn courtyard, the silence you won at the burning gate holds. Scout Kael steps beside the Council elders to bear witness as you break the black wax on Lord Vane's mercenary contract, stripping the northern lord of his banner without shedding a single drop of blood. Even Black Crow's fighters lower their pikes as the elders unbar the great doors—not to a conqueror, nor to a shadow behind the curtain, but to {name}, the first ruler since King Aldric crowned in peace rather than ash."
+      image: "assets/images/loc_throne.webp",
+      summaryReason: "By saving Kael and the Eldest Steward, exposing Vane's treason, winning the Council, halting the siege, and choosing mercy, you forged a bloodless dawn for Valen.",
+      text: "Winter sunlight pours through Ironhold's high arches onto a hall unstained by fresh blood. Scout Kael and the Eldest Steward stand beside you as you break the black wax on Lord Vane's treason contract, stripping the northern warlord of his sword without a single duel. Even Black Crow's weary fighters kneel beside the northern levies as the Council lifts the blackened iron crown—not to a conqueror, nor to a shadow behind the curtain, but to {name}, the first ruler since King Aldric crowned in mercy rather than ash."
+    },
+
+    end_usurper: {
+      ending: true,
+      secret: true,
+      endingId: "end_usurper",
+      badge: "The Velvet Tyrant",
+      title: "The Architect of Ruin",
+      image: "assets/images/loc_throne.webp",
+      summaryReason: "Playing double agent across every camp, spinning rival envoys into ruin, and pronouncing an iron verdict, you claimed Valen's throne through sheer Machiavellian mastery.",
+      text: "Only when the blackened iron crown settles onto your brow do Lord Vane, Black Crow, and the pale Council elders finally see the entire board. Every defection, every whispered midnight hour, every bought mercenary lance, and every burned banner led to this single moment. Nobody dares lift steel in Ironhold's vaulted hall as {name} leans back into the cold iron seat—not the savior Valen prayed for, but the unseen architect who broke two armies against each other and took the ashes whole."
     }
   }
 };
@@ -2855,8 +3237,19 @@ const ENDING_RULES = [
     all: [
       { flag: "kael_alive" },
       { flag: "treason_proof" },
+      { flag: "steward_saved" },
       { flag: "council_swayed" },
-      { flag: "truce_brokered" }
+      { flag: "truce_brokered" },
+      { flag: "mercy_shown" }
+    ]
+  },
+  {
+    id: "end_usurper",
+    all: [
+      { flag: "double_agent" },
+      { flag: "web_spun" },
+      { flag: "iron_verdict" },
+      { any: [{ flag: "treason_proof" }, { flag: "mercs_bought" }] }
     ]
   },
   { id: "end_shadow", all: [{ stat: "int", min: 8 }, { flag: "treason_proof" }] },

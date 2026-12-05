@@ -139,21 +139,38 @@ function generateAllBuilds() {
 }
 
 /* ---------------- STRATEGY BOTS ---------------- */
+function isDirectEarlyEnding(choice) {
+  if (!choice.nextNode || choice.nextNode === "__evaluate__") return false;
+  return Boolean(STORY.nodes[choice.nextNode]?.ending);
+}
+
+function hasFailEarlyEnding(choice) {
+  const activeCheck = choice.check || choice.combat;
+  if (!activeCheck?.fail?.nextNode) return false;
+  return Boolean(STORY.nodes[activeCheck.fail.nextNode]?.ending);
+}
+
+function canPassCheck(choice, state) {
+  const activeCheck = choice.check || choice.combat;
+  if (!activeCheck) return true;
+  const val =
+    (state.stats[activeCheck.stat] || 0) +
+    (activeCheck.bonusItem && state.items.includes(activeCheck.bonusItem) ? 1 : 0);
+  return val >= activeCheck.threshold;
+}
+
+function choiceSetsFlag(choice, flagName) {
+  if (choice.setFlag?.[flagName]) return true;
+  const activeCheck = choice.check || choice.combat;
+  if (activeCheck?.success?.setFlag?.[flagName]) return true;
+  return false;
+}
+
 function scoreChoiceForStrategy(choice, state, strategy, rng) {
   const activeCheck = choice.check || choice.combat;
   const baseNoise = rng() * 0.5;
 
   if (strategy === "random") return rng();
-
-  if (strategy.startsWith("stat_")) {
-    const target = strategy.replace("stat_", "");
-    let score = baseNoise;
-    if (activeCheck && activeCheck.stat === target) score += 3;
-    if (choice.reward?.stats?.[target] > 0) score += 2.5;
-    if (activeCheck?.success?.reward?.stats?.[target] > 0) score += 2.5;
-    if (choice.requires) score += 1.5;
-    return score;
-  }
 
   if (strategy === "gated_explorer") {
     let score = baseNoise;
@@ -163,14 +180,65 @@ function scoreChoiceForStrategy(choice, state, strategy, rng) {
     return score;
   }
 
+  let score = baseNoise;
+
+  // Goal-oriented bots march to Ironhold instead of taking voluntary early exits
+  if (isDirectEarlyEnding(choice)) {
+    score -= 20;
+  }
+  if (hasFailEarlyEnding(choice) && !canPassCheck(choice, state)) {
+    score -= 12;
+  }
+
+  if (strategy.startsWith("stat_")) {
+    const target = strategy.replace("stat_", "");
+    if (activeCheck && activeCheck.stat === target) {
+      score += canPassCheck(choice, state) ? 4 : 1;
+    }
+    if (choice.reward?.stats?.[target] > 0) score += 3;
+    if (activeCheck?.success?.reward?.stats?.[target] > 0 && canPassCheck(choice, state)) score += 3;
+    if (choice.requires) score += 1.5;
+    return score;
+  }
+
+  if (strategy === "diplomat_peacemaker") {
+    const dawnFlags = [
+      "kael_alive",
+      "treason_proof",
+      "steward_saved",
+      "council_swayed",
+      "truce_brokered",
+      "mercy_shown"
+    ];
+    dawnFlags.forEach((flag) => {
+      if (choiceSetsFlag(choice, flag) && (!activeCheck || canPassCheck(choice, state))) {
+        score += 10;
+      }
+    });
+    if (activeCheck && (activeCheck.stat === "cha" || activeCheck.stat === "int")) {
+      score += canPassCheck(choice, state) ? 3.5 : -2;
+    }
+    if (choice.reward?.stats?.cha > 0 || choice.reward?.stats?.int > 0) score += 2.5;
+    return score;
+  }
+
+  if (strategy === "double_agent_schemer") {
+    const usurperFlags = ["double_agent", "web_spun", "iron_verdict", "treason_proof", "mercs_bought"];
+    usurperFlags.forEach((flag) => {
+      if (choiceSetsFlag(choice, flag) && (!activeCheck || canPassCheck(choice, state))) {
+        score += 10;
+      }
+    });
+    if (choice.requires?.flag === "double_agent" || choice.requires?.flag === "web_spun") score += 6;
+    if (activeCheck && canPassCheck(choice, state)) score += 2;
+    return score;
+  }
+
   if (strategy === "safe_optimal") {
-    let score = baseNoise;
     if (!activeCheck) {
       score += 1.5;
     } else {
-      const val = (state.stats[activeCheck.stat] || 0) +
-        (activeCheck.bonusItem && state.items.includes(activeCheck.bonusItem) ? 1 : 0);
-      score += val >= activeCheck.threshold ? 3.5 : -2;
+      score += canPassCheck(choice, state) ? 3.5 : -2;
     }
     return score;
   }
@@ -223,8 +291,18 @@ statKeys.forEach((k) => {
 
 const runLengths = [];
 const RANDOM_RUNS_PER_BUILD = 100;
-const STRATEGIES = ["stat_str", "stat_int", "stat_cha", "stat_agi", "gated_explorer", "safe_optimal"];
+const STRATEGIES = [
+  "stat_str",
+  "stat_int",
+  "stat_cha",
+  "stat_agi",
+  "diplomat_peacemaker",
+  "double_agent_schemer",
+  "gated_explorer",
+  "safe_optimal"
+];
 let totalRuns = 0;
+let reachedThroneRuns = 0;
 
 function runSingleSimulation(build, strategy) {
   const state = {
@@ -235,6 +313,7 @@ function runSingleSimulation(build, strategy) {
 
   let currentId = STORY.start;
   let steps = 0;
+  let reachedThrone = false;
   const MAX_STEPS = 60;
 
   while (steps < MAX_STEPS) {
@@ -296,10 +375,16 @@ function runSingleSimulation(build, strategy) {
       nextTarget = branch.nextNode;
     }
 
-    currentId = nextTarget === "__evaluate__" ? evaluateEnding(state) : nextTarget;
+    if (nextTarget === "__evaluate__") {
+      reachedThrone = true;
+      currentId = evaluateEnding(state);
+    } else {
+      currentId = nextTarget;
+    }
   }
 
   totalRuns += 1;
+  if (reachedThrone) reachedThroneRuns += 1;
   runLengths.push(steps);
   statKeys.forEach((k) => {
     const v = state.stats[k] || 0;
@@ -322,6 +407,7 @@ builds.forEach((build) => {
 const avgLen = (runLengths.reduce((a, b) => a + b, 0) / runLengths.length).toFixed(2);
 const minLen = Math.min(...runLengths);
 const maxLen = Math.max(...runLengths);
+const thronePct = ((reachedThroneRuns / totalRuns) * 100).toFixed(1);
 
 console.log("============================================================");
 console.log("  CROWN OF ASHES — 64-BUILD BALANCE & REACHABILITY REPORT");
@@ -329,8 +415,9 @@ console.log("============================================================");
 console.log(`Toplam Sahne (non-ending) : ${Object.values(STORY.nodes).filter((n) => !n.ending).length}`);
 console.log(`Toplam Final              : ${endingEntries.length}`);
 console.log(`Baslangic Build Sayisi    : ${builds.length}`);
-console.log(`Toplam Simulasyon         : ${totalRuns} (6 strateji + ${RANDOM_RUNS_PER_BUILD} rastgele / build)`);
+console.log(`Toplam Simulasyon         : ${totalRuns} (${STRATEGIES.length} strateji + ${RANDOM_RUNS_PER_BUILD} rastgele / build)`);
 console.log(`Oyun Uzunlugu (sahne)     : min=${minLen} | ort=${avgLen} | max=${maxLen}`);
+console.log(`Taht Finaline Ulasan Kosu : ${reachedThroneRuns}/${totalRuns} (%${thronePct})`);
 
 console.log("\n--- 1. FINAL ERISIM DAGILIMI ---");
 Object.entries(endingStats).forEach(([id, info]) => {
