@@ -3,7 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Crown of Ashes</title>
+  <title>Crown of Ashes — Dark Medieval Narrative RPG</title>
+  <meta
+    name="description"
+    content="In a fractured realm of steel, oaths, and treason, shape your past and navigate 8 acts, 40 scenes, and 13 endings in Crown of Ashes."
+  />
+  <!-- Open Graph / Social Sharing -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Crown of Ashes — Dark Medieval Narrative RPG" />
+  <meta
+    property="og:description"
+    content="Every oath has a price and every road leads to a throne—or a pyre. A deterministic 16-bit dark fantasy RPG."
+  />
+  <meta property="og:image" content="assets/images/og_preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Crown of Ashes — Dark Medieval Narrative RPG" />
+  <meta
+    name="twitter:description"
+    content="Every oath has a price and every road leads to a throne—or a pyre."
+  />
+  <meta name="twitter:image" content="assets/images/og_preview.png" />
   <link
     rel="icon"
     type="image/svg+xml"
@@ -45,7 +64,7 @@
       <div class="button-stack">
         <button id="btn-new-game" class="btn btn-primary" type="button">New Adventure</button>
         <button id="btn-continue-game" class="btn btn-secondary hidden" type="button">Continue Journey</button>
-        <button id="btn-open-codex-start" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
+        <button id="btn-open-codex-start" class="btn btn-ghost" type="button">Endings Codex (0 / 13)</button>
         <button id="btn-how-to-play" class="btn btn-ghost" type="button">How to Play</button>
       </div>
     </div>
@@ -241,7 +260,7 @@
       <div class="ending-story-col glass-panel">
         <span id="ending-badge" class="ending-badge"></span>
         <h2 id="ending-title" class="ending-title"></h2>
-        <p id="ending-text" class="ending-narrative"></p>
+        <div id="ending-text" class="ending-narrative"></div>
         <p id="summary-reason" class="summary-reason"></p>
       </div>
 
@@ -274,7 +293,7 @@
         <div class="ending-actions">
           <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
           <button id="btn-copy-summary" class="btn btn-secondary" type="button">Copy Summary</button>
-          <button id="btn-open-codex-ending" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
+          <button id="btn-open-codex-ending" class="btn btn-ghost" type="button">Endings Codex (0 / 13)</button>
         </div>
       </div>
     </div>
@@ -308,10 +327,10 @@
         <li><strong>Deterministic Checks:</strong> No dice rolls. Hovering a choice highlights the tested attribute in <strong>Green</strong> (if your total meets the threshold) or <strong>Red</strong> (if it falls short).</li>
         <li><strong>How Gear Works (3 Types):</strong>
           <br />• <em>Passive +1 Gear</em> (Dagger, Cloak): Permanently adds <code>+1</code> to matching checks without being consumed.
-          <br />• <em>Consumables</em> (Gold Pouch): Spent once to bribe guards or fund allies.
-          <br />• <em>Story Relics</em> (Family Seal, Treason Proof, Secret Letter): Unlock secret paths and determine major endings.
+          <br />• <em>Consumables</em> (Gold Pouch, Wax Pass): Spent once to bribe guards, bypass gates, or fund allies.
+          <br />• <em>Story Relics</em> (Family Seal, Treason Proof, Secret Letter, Aldric's Charter): Unlock secret paths and determine major endings.
         </li>
-        <li><strong>Controls:</strong> <code>Space</code>/<code>Enter</code>/<code>↓</code> advances paragraphs, <code>↑</code> reviews previous text, <code>1</code>–<code>4</code> picks a choice, <code>J</code> opens Chronicle, <code>T</code> toggles Paged/Full text, <code>M</code> toggles Sound, and <code>Esc</code> opens the Game Menu.</li>
+        <li><strong>Controls:</strong> <code>Space</code>/<code>Enter</code>/<code>↓</code> advances paragraphs, <code>↑</code> reviews previous text, <code>1</code>–<code>6</code> picks a choice, <code>J</code> opens Chronicle, <code>T</code> toggles Paged/Full text, <code>M</code> toggles Sound, and <code>Esc</code> opens the Game Menu.</li>
       </ul>
       <button id="btn-close-modal" class="btn btn-primary full-width" type="button">Close</button>
     </div>
@@ -366,7 +385,7 @@
   <div id="codex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="codex-modal-title">
     <div class="modal-card modal-wide card">
       <div class="modal-header">
-        <h3 id="codex-modal-title">Endings Codex (0 / 5)</h3>
+        <h3 id="codex-modal-title">Endings Codex (0 / 13)</h3>
         <button id="btn-close-codex" class="btn btn-icon" type="button" aria-label="Close Endings Codex">Esc</button>
       </div>
       <div id="codex-list" class="codex-grid"></div>

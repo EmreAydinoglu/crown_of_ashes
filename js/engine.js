@@ -2,6 +2,7 @@
   const FULLSCREEN_SCREENS = ["start-screen", "game-screen", "ending-screen"];
   const CENTERED_SCREENS = ["creation-screen", "prologue-screen", "map-screen"];
 
+  const SCHEMA_VERSION = 2;
   const STORAGE_KEY = "crown_of_ashes_save_v1";
   const ENDINGS_CODEX_KEY = "crown_of_ashes_endings_v1";
   const ACHIEVEMENTS_KEY = "crown_of_ashes_achievements_v1";
@@ -15,6 +16,7 @@
   let typewriterFinishFn = null;
   let particleMode = "ember";
   let textDisplayMode = "paged"; // "paged" | "full"
+  let migratedOldSave = false;
 
   // Paragraph-by-paragraph dialogue state
   let dialogueChunks = [];
@@ -31,6 +33,9 @@
     family_seal: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#f2b63d" d="M5 3h6v3h2v6h-2v2H5v-2H3V6h2z"/><rect x="6" y="6" width="4" height="5" fill="#2c190e"/><rect x="7" y="7" width="2" height="3" fill="#ffd166"/></svg>`,
     treason_proof: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#e6d5b8" d="M3 2h8l2 2v10H3z"/><path fill="#6e4226" d="M5 5h6v1H5zm0 3h5v1H5z"/><path fill="#b84a4a" d="M8 10h3v3H8z"/></svg>`,
     secret_letter: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#f4e8d1" d="M2 4h12v8H2z"/><path fill="#c2b092" d="M3 5l5 4 5-4v1l-5 4-5-4z"/><rect x="7" y="7" width="2" height="2" fill="#b84a4a"/></svg>`,
+    smuggler_pass: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#d9cbb3" d="M2 4h12v8H2z"/><path fill="#7a6855" d="M4 6h5v1H4zm0 2h4v1H4z"/><path fill="#a33333" d="M10 7h3v3h-3z"/><rect x="11" y="8" width="1" height="1" fill="#f2b63d"/></svg>`,
+    abbey_charter: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#efe3c8" d="M4 2h8v12H4z"/><path fill="#c9b58e" d="M3 2h1v12H3zm9 0h1v12h-1z"/><path fill="#7c5832" d="M6 4h4v1H6zm0 2h4v1H6zm0 2h3v1H6z"/><path fill="#d49b27" d="M7 10h2v3H7z"/></svg>`,
+    gilded_token: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#f2b63d" d="M5 2h6v2h2v8h-2v2H5v-2H3V4h2z"/><path fill="#b87d14" d="M5 4h6v8H5z"/><path fill="#ffe082" d="M7 5h2v2h2v2H9v2H7V9H5V7h2z"/></svg>`,
     default: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#f2b63d" d="M7 2h2v3h3v2H9v7H7V7H4V5h3z"/></svg>`
   };
 
@@ -70,6 +75,24 @@
       category: "STORY RELIC",
       lore: "A black-wax dispatch intercepted from northern couriers, written in military shorthand. Every line proves a conspiracy reaching the siege of Ironhold.",
       effect: "Unlocks hidden intelligence dialogue and secret paths."
+    },
+    smuggler_pass: {
+      title: "Saltport Wax Pass",
+      category: "CONSUMABLE / PASS",
+      lore: "A brine-stained dockmaster's writ stamped in crimson harbor wax. Every tide-gate captain from Saltport to the river locks knows who issued it—and what happens to those who refuse it.",
+      effect: "Grants safe passage through harbor blockades, postern gates, or smuggler routes."
+    },
+    abbey_charter: {
+      title: "Aldric's Last Charter",
+      category: "STORY RELIC",
+      lore: "Recovered from the flood-darkened vaults of the Sunken Abbey, bearing King Aldric's final royal seal and succession codicil witnessed by the Abbot.",
+      effect: "Irrefutable legal legitimacy before the Council of Ironhold and key to the Lord ending."
+    },
+    gilded_token: {
+      title: "Gilded Company Token",
+      category: "STORY RELIC",
+      lore: "A heavy octagonal coin struck in tarnished gold by Captain Varro's free-company captains. Where iron banners falter, the Gilded Banner marches for whoever holds their mark.",
+      effect: "Commands the loyalty of the Gilded Company mercenaries at critical turning points."
     }
   };
 
@@ -101,17 +124,29 @@
       text: "Lord Vane commands the iron-disciplined northern garrisons under the banner of order, yet dark whispers link his coin to the mercenaries who broke the border passes."
     },
     {
+      id: "lore_saltport",
+      title: "Saltport & The Sunken Abbey",
+      unlockWhen: (st) =>
+        Boolean(st.items.includes("smuggler_pass") || st.items.includes("abbey_charter")) ||
+        (st.visitedNodes || []).length >= 6,
+      text: "Along the salt-choked western coast, smugglers ferry contraband beneath storm lanterns while the half-submerged cloisters of the Sunken Abbey guard King Aldric's forgotten writs."
+    },
+    {
       id: "lore_throne",
-      title: "Ironhold, Seat of Cinders",
-      unlockWhen: (st) => (st.visitedNodes || []).length >= 5 || loadUnlockedEndings().length > 0,
-      text: "Between the northern hosts and the forest rebels stands Ironhold—the last granite fortress that can crown a ruler for Valen or bury the kingdom in ash."
+      title: "Black Pass & The Throne of Ashes",
+      unlockWhen: (st) => (st.visitedNodes || []).length >= 8 || loadUnlockedEndings().length > 0,
+      text: "Beyond the blizzard-swept stone bridge of Black Pass stands Ironhold—the last granite fortress that can crown a ruler for Valen or bury the kingdom in ash."
     }
   ];
 
   const ACHIEVEMENTS = [
     { id: "first_steps", title: "Roadbound", desc: "Set foot onto Valen's fractured roads for the first time." },
     { id: "armed_ready", title: "Quartermaster", desc: "Carry 2 or more relics or items in your pack at once." },
-    { id: "secret_keeper", title: "Whispers in Ink", desc: "Acquire treasonous evidence or ciphered royal correspondence." },
+    { id: "secret_keeper", title: "Whispers in Ink", desc: "Uncover treasonous evidence or ciphered royal correspondence." },
+    { id: "double_agent", title: "Double Agent", desc: "Play both Lord Vane and Black Crow against one another from the shadows." },
+    { id: "border_oath", title: "Shield of Ashwood", desc: "Swear the Warden's Oath to hold Ashwood Keep against the storm." },
+    { id: "end_mercenary", title: "Gilded Captain", desc: "Claim command of the Gilded Banner and forge your own mercenary rule." },
+    { id: "end_usurper", title: "Architect of Ruin", desc: "Unlock the secret Usurper ending through ruthless intrigue." },
     { id: "unscathed", title: "Unscathed", desc: "Complete a full journey without failing a single attribute or combat check." },
     { id: "scarred_survivor", title: "Scarred Survivor", desc: "Endure 3 or more setbacks in a single run and still reach the end." },
     { id: "silver_tongue", title: "Silver Tongue", desc: "Reach a victory ending without entering a single combat duel." },
@@ -121,6 +156,7 @@
 
   function createDefaultState() {
     return {
+      schemaVersion: SCHEMA_VERSION,
       name: "",
       creationAnswers: {},
       stats: { str: 2, int: 2, cha: 2, agi: 2 },
@@ -172,7 +208,15 @@
   function saveGame() {
     if (!hasStorage) return;
     try {
+      state.schemaVersion = SCHEMA_VERSION;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+
+  function clearSave() {
+    if (!hasStorage) return;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
     } catch (e) {}
   }
 
@@ -182,12 +226,30 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       const parsed = JSON.parse(raw);
-      if (!parsed || !parsed.currentNode || !STORY.nodes[parsed.currentNode]) return null;
+      if (!parsed || typeof parsed !== "object") return null;
+
+      // Save Migration Protection: invalidate legacy 3-Act saves or orphaned node IDs
+      const hasValidSchema = parsed.schemaVersion === SCHEMA_VERSION;
+      const hasValidCurrent = Boolean(parsed.currentNode && STORY.nodes[parsed.currentNode]);
+      const hasValidPending =
+        !parsed.pendingNextNode ||
+        parsed.pendingNextNode === "__evaluate__" ||
+        Boolean(STORY.nodes[parsed.pendingNextNode]);
+      const hasValidVisited =
+        !Array.isArray(parsed.visitedNodes) ||
+        parsed.visitedNodes.every((id) => Boolean(STORY.nodes[id]));
+
+      if (!hasValidSchema || !hasValidCurrent || !hasValidPending || !hasValidVisited) {
+        clearSave();
+        migratedOldSave = true;
+        return null;
+      }
 
       const defaults = createDefaultState();
       return {
         ...defaults,
         ...parsed,
+        schemaVersion: SCHEMA_VERSION,
         creationAnswers:
           parsed.creationAnswers && typeof parsed.creationAnswers === "object" ? parsed.creationAnswers : {},
         stats: { ...defaults.stats, ...(parsed.stats || {}) },
@@ -197,15 +259,9 @@
         visitedNodes: Array.isArray(parsed.visitedNodes) ? parsed.visitedNodes : []
       };
     } catch (e) {
+      clearSave();
       return null;
     }
-  }
-
-  function clearSave() {
-    if (!hasStorage) return;
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (e) {}
   }
 
   function getEndingEntries() {
@@ -275,8 +331,18 @@
   function evaluateMidGameAchievements() {
     if ((state.visitedNodes || []).length >= 1) unlockAchievement("first_steps");
     if ((state.items || []).length >= 2) unlockAchievement("armed_ready");
-    if (state.items.includes("treason_proof") || state.items.includes("secret_letter")) {
+    if (
+      Boolean(state.flags.treason_proof) ||
+      state.items.includes("treason_proof") ||
+      state.items.includes("secret_letter")
+    ) {
       unlockAchievement("secret_keeper");
+    }
+    if (Boolean(state.flags.double_agent)) {
+      unlockAchievement("double_agent");
+    }
+    if (Boolean(state.flags.border_oath)) {
+      unlockAchievement("border_oath");
     }
   }
 
@@ -286,11 +352,15 @@
     const failCount = history.filter((h) => h.outcome === "fail").length;
     const combatCount = history.filter((h) => h.isCombat).length;
     const isAshes = endingId === "end_ashes";
+    const isDefeatOrPyre = isAshes || endingId === "end_chains" || endingId === "end_martyr";
 
     if (history.length > 0 && failCount === 0) unlockAchievement("unscathed");
     if (failCount >= 3) unlockAchievement("scarred_survivor");
-    if (!isAshes && combatCount === 0) unlockAchievement("silver_tongue");
+    if (!isDefeatOrPyre && combatCount === 0) unlockAchievement("silver_tongue");
     if (isAshes) unlockAchievement("ashes_to_ashes");
+    if (endingId === "end_warden" || Boolean(state.flags.border_oath)) unlockAchievement("border_oath");
+    if (endingId === "end_mercenary") unlockAchievement("end_mercenary");
+    if (endingId === "end_usurper") unlockAchievement("end_usurper");
 
     const standardIds = getStandardEndingIds();
     const unlocked = loadUnlockedEndings();
@@ -331,7 +401,7 @@
   }
 
   function refreshCodexButtons() {
-    const total = getEndingEntries().length || 5;
+    const total = getEndingEntries().length || 13;
     const count = loadUnlockedEndings().length;
     const label = `Endings Codex (${count} / ${total})`;
     const startBtn = document.getElementById("btn-open-codex-start");
@@ -356,12 +426,13 @@
   /* ---------------- SCENE-REACTIVE WEATHER & PARTICLE CANVAS ---------------- */
   function detectParticleMode(sourceHint) {
     const key = (sourceHint || "").toLowerCase();
-    if (key.includes("ashes")) return "ash";
-    if (key.includes("road")) return "rain";
+    if (key.includes("ashes") || key.includes("pyre")) return "ash";
+    if (key.includes("pass") || key.includes("blizzard")) return "blizzard";
+    if (key.includes("road") || key.includes("harbor")) return "rain";
     if (key.includes("tavern")) return "hearth";
-    if (key.includes("forest")) return "mist";
+    if (key.includes("forest") || key.includes("ruins")) return "mist";
     if (key.includes("camp")) return "sparks";
-    if (key.includes("castle")) return "siege";
+    if (key.includes("castle") || key.includes("throne")) return "siege";
     return "ember";
   }
 
@@ -407,6 +478,19 @@
           if (p.x < -20) p.x = width + 10;
           ctx.fillStyle = `rgba(168, 198, 232, ${p.alpha * 0.42})`;
           ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 7);
+          return;
+        }
+
+        if (particleMode === "blizzard") {
+          p.y += p.speedY * 3.2;
+          p.x -= 3.6 + Math.sin(p.phase) * 0.9;
+          if (p.y > height + 10) {
+            p.y = -10;
+            p.x = Math.random() * (width + 140);
+          }
+          if (p.x < -20) p.x = width + 10;
+          ctx.fillStyle = `rgba(220, 235, 250, ${p.alpha * 0.65})`;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
           return;
         }
 
@@ -472,6 +556,7 @@
         try {
           ambientNodes?.noiseSource?.stop();
           ambientNodes?.droneOsc?.stop();
+          ambientNodes?.lfoOsc?.stop();
         } catch (e) {}
       }, 150);
     } catch (e) {}
@@ -510,6 +595,7 @@
       const droneOsc = ctx.createOscillator();
       const droneGain = ctx.createGain();
       const masterGain = ctx.createGain();
+      let lfoOsc = null;
 
       const key = (moodKey || "").toLowerCase();
       if (key.includes("tavern")) {
@@ -520,7 +606,41 @@
         droneOsc.frequency.value = 110;
         droneGain.gain.value = 0.012;
         masterGain.gain.value = 0.022;
-      } else if (key.includes("castle") || key.includes("camp")) {
+      } else if (key.includes("harbor")) {
+        filter.type = "lowpass";
+        filter.frequency.value = 280;
+        filter.Q.value = 1.4;
+        droneOsc.type = "sine";
+        droneOsc.frequency.value = 73.42;
+        droneGain.gain.value = 0.014;
+        masterGain.gain.value = 0.024;
+
+        lfoOsc = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfoOsc.type = "sine";
+        lfoOsc.frequency.value = 0.14;
+        lfoGain.gain.value = 110;
+        lfoOsc.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfoOsc.start();
+      } else if (key.includes("blizzard") || key.includes("pass")) {
+        filter.type = "bandpass";
+        filter.frequency.value = 620;
+        filter.Q.value = 3.2;
+        droneOsc.type = "sine";
+        droneOsc.frequency.value = 92.5;
+        droneGain.gain.value = 0.011;
+        masterGain.gain.value = 0.022;
+
+        lfoOsc = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfoOsc.type = "sine";
+        lfoOsc.frequency.value = 0.22;
+        lfoGain.gain.value = 180;
+        lfoOsc.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfoOsc.start();
+      } else if (key.includes("siege") || key.includes("castle") || key.includes("camp") || key.includes("throne")) {
         filter.type = "lowpass";
         filter.frequency.value = 210;
         droneOsc.type = "sawtooth";
@@ -535,6 +655,14 @@
         droneOsc.frequency.value = 73.42;
         droneGain.gain.value = 0.015;
         masterGain.gain.value = 0.024;
+      } else if (key.includes("rain") || key.includes("road")) {
+        filter.type = "bandpass";
+        filter.frequency.value = 460;
+        filter.Q.value = 1.5;
+        droneOsc.type = "triangle";
+        droneOsc.frequency.value = 82.41;
+        droneGain.gain.value = 0.01;
+        masterGain.gain.value = 0.021;
       } else {
         filter.type = "bandpass";
         filter.frequency.value = 420;
@@ -554,7 +682,7 @@
 
       noiseSource.start();
       droneOsc.start();
-      ambientNodes = { noiseSource, droneOsc, masterGain };
+      ambientNodes = { noiseSource, droneOsc, lfoOsc, masterGain };
     } catch (e) {}
   }
 
@@ -722,7 +850,7 @@
       nextBtn.classList.add("hidden");
       skipBtn.classList.add("hidden");
       choicesContainer.classList.remove("reading-hold");
-      lockHint.textContent = "Keys [1-4]";
+      lockHint.textContent = "Keys [1-6]";
       promptEl.textContent = "Choose your action →";
       promptEl.classList.add("done");
       return;
@@ -736,7 +864,7 @@
 
     if (isLast && !isCurrentChunkTyping) {
       choicesContainer.classList.remove("reading-hold");
-      lockHint.textContent = "Keys [1-4]";
+      lockHint.textContent = "Keys [1-6]";
       promptEl.textContent = "Choose your action →";
       promptEl.classList.add("done");
     } else {
@@ -962,7 +1090,6 @@
       const opts = step.options || [];
       if (opts.length === 0) return;
 
-      // Pick the option offering the highest bonus in preset.targetStat
       let bestOpt = null;
       let bestScore = 0;
       opts.forEach((o) => {
@@ -1143,10 +1270,37 @@
     showScreen("creation-screen");
   }
 
-  /* ---------------- PROLOGUE & ACT MAP TRANSITION ---------------- */
+  /* ---------------- PROLOGUE & 8-ACT MAP TRANSITION ---------------- */
   function getActGroup(actLabel) {
     if (!actLabel || typeof actLabel !== "string") return "";
     return actLabel.split("·")[0].trim();
+  }
+
+  function parseActStageIndex(actLabel) {
+    const group = getActGroup(actLabel).toLowerCase();
+    const romanMap = {
+      viii: 7,
+      vii: 6,
+      vi: 5,
+      iv: 3,
+      v: 4,
+      iii: 2,
+      ii: 1,
+      i: 0,
+      "8": 7,
+      "7": 6,
+      "6": 5,
+      "5": 4,
+      "4": 3,
+      "3": 2,
+      "2": 1,
+      "1": 0
+    };
+    const match = group.match(/\b(?:act\s+)?(viii|vii|vi|iv|v|iii|ii|i|[1-8])\b/);
+    if (match && Object.prototype.hasOwnProperty.call(romanMap, match[1])) {
+      return romanMap[match[1]];
+    }
+    return 1;
   }
 
   function showPrologueScreen() {
@@ -1156,21 +1310,21 @@
   }
 
   function showMapTransitionScreen(nextActLabel, onContinue) {
-    const actGroup = getActGroup(nextActLabel).toLowerCase();
-    let stageIndex = 1;
-    if (actGroup.includes("iii") || actGroup.includes("3")) {
-      stageIndex = 2;
-    } else if (actGroup.includes("ii") || actGroup.includes("2")) {
-      stageIndex = 1;
-    }
+    const stageIndex = parseActStageIndex(nextActLabel);
+    const traveler = state.name || "Wanderer";
 
     document.getElementById("map-act-eyebrow").textContent = "Realm March";
-    document.getElementById("map-title").textContent = getActGroup(nextActLabel) || "Onward Into Valen";
+    document.getElementById("map-title").textContent = nextActLabel || getActGroup(nextActLabel) || "Onward Into Valen";
 
     const stops = [
       { marker: "I", name: "Oakhaven Road" },
       { marker: "II", name: "War Camps" },
-      { marker: "III", name: "Ironhold" }
+      { marker: "III", name: "Saltport" },
+      { marker: "IV", name: "Ashwood Reach" },
+      { marker: "V", name: "Black Pass" },
+      { marker: "VI", name: "Council Hall" },
+      { marker: "VII", name: "Siege of Ironhold" },
+      { marker: "VIII", name: "Throne of Ashes" }
     ];
 
     const visual = document.getElementById("map-route-visual");
@@ -1192,8 +1346,13 @@
     });
 
     const dispatches = {
-      1: `Smoke rises along the borderlands as ${state.name || "Wanderer"} leaves the Oakhaven square behind. Ahead lie armed encampments, wary scouts, and oaths that can no longer be unspoken.`,
-      2: `The granite bastions of Ironhold loom against a bruised sky. Every coin spent, scar earned, and secret carried now converges before the fortress gates.`
+      1: `Smoke rises along the borderlands as ${traveler} leaves Oakhaven behind. Ahead lie armed war camps, wary scouts, and oaths that can no longer be unspoken.`,
+      2: `Salt-laden gales sweep off the western sea as ${traveler} nears Saltport's foggy piers—where smugglers, mercenaries, and drowned abbey secrets converge.`,
+      3: `Beyond the coastal mists, the ancient border keep of Ashwood Reach watches over scarred timberlands and uneasy truces.`,
+      4: `Frost bites through cloak and mail as ${traveler} climbs into Black Pass, where narrow stone bridges and winter squalls guard the road east.`,
+      5: `Within Ironhold's vaulted Council Hall, parchment writs and whispered alliances weigh heavier than drawn steel.`,
+      6: `Warhorns echo across the granite valley as rival hosts close upon Ironhold—the siege has begun, and every ally or betrayal now takes the field.`,
+      7: `Smoke and ember drift through the shattered arches of the Throne of Ashes. One final verdict will decide who rules Valen—or what remains of it.`
     };
     document.getElementById("map-text").textContent = dispatches[stageIndex] || dispatches[1];
 
@@ -1204,8 +1363,19 @@
     };
 
     showScreen("map-screen");
-    particleMode = "rain";
-    updateAmbientSound("road");
+    if (stageIndex === 2) {
+      particleMode = "rain";
+      updateAmbientSound("harbor");
+    } else if (stageIndex === 4) {
+      particleMode = "blizzard";
+      updateAmbientSound("blizzard");
+    } else if (stageIndex >= 6) {
+      particleMode = "siege";
+      updateAmbientSound("siege");
+    } else {
+      particleMode = "rain";
+      updateAmbientSound("road");
+    }
   }
 
   /* ---------------- GAMEPLAY ENGINE & CONDITIONAL STAT HIGHLIGHT ---------------- */
@@ -1279,10 +1449,9 @@
       statsEl.appendChild(pill);
     });
 
-    // 6-slot compact pixel inventory grid directly beneath Attributes
     const itemsEl = document.getElementById("hud-items");
     itemsEl.innerHTML = "";
-    const TOTAL_SLOTS = 6;
+    const TOTAL_SLOTS = Math.max(6, state.items.length);
 
     for (let i = 0; i < TOTAL_SLOTS; i++) {
       const itemId = state.items[i];
@@ -1447,8 +1616,9 @@
     resetCenterBoxToNarrativeMode();
 
     setFrameImage("scene-image", node.image, document.getElementById("scene-backdrop"));
-    particleMode = detectParticleMode(node.image || node.act);
-    updateAmbientSound(node.image || node.act);
+    const moodHint = node.sound || node.image || node.act;
+    particleMode = detectParticleMode(moodHint);
+    updateAmbientSound(moodHint);
 
     const actEl = document.getElementById("scene-act");
     actEl.textContent = node.act || "ACT I · THE BROKEN REALM";
@@ -1481,7 +1651,7 @@
       const mainSpan = document.createElement("span");
       mainSpan.className = "choice-main";
 
-      if (reqCheck.met && openShortcutIndex < 4) {
+      if (reqCheck.met && openShortcutIndex < 6) {
         openShortcutIndex += 1;
         btn.dataset.shortcutKey = String(openShortcutIndex);
         const keySpan = document.createElement("span");
@@ -1754,19 +1924,41 @@
   }
 
   function renderEnding(node, effectiveEndingId) {
-    const isAshes = effectiveEndingId === "end_ashes" || /ashes/i.test(node.badge || "");
+    const isAshes =
+      effectiveEndingId === "end_ashes" ||
+      effectiveEndingId === "end_martyr" ||
+      /ashes/i.test(node.badge || "");
     const endingScreen = document.getElementById("ending-screen");
     endingScreen.classList.toggle("ending-ashes", isAshes);
 
     showScreen("ending-screen");
     particleMode = isAshes ? "ash" : "ember";
-    updateAmbientSound(isAshes ? "ashes" : "castle");
+    updateAmbientSound(node.sound || (isAshes ? "ashes" : "castle"));
     playTone(isAshes ? "ending_ashes" : "ending");
 
     setFrameImage("ending-image", node.image, document.getElementById("ending-backdrop"));
     document.getElementById("ending-badge").textContent = node.badge || "Ending";
     document.getElementById("ending-title").textContent = interpolateText(node.title);
-    document.getElementById("ending-text").textContent = interpolateText(node.text);
+
+    // Render base ending text + dynamic Realm Epilogue (extraText)
+    const endingTextEl = document.getElementById("ending-text");
+    endingTextEl.innerHTML = "";
+    const basePara = document.createElement("p");
+    basePara.textContent = interpolateText(node.text);
+    endingTextEl.appendChild(basePara);
+
+    (node.extraText || []).forEach((entry) => {
+      const matched =
+        (entry.when?.flag && state.flags[entry.when.flag]) ||
+        (entry.when?.item && state.items.includes(entry.when.item));
+      if (matched) {
+        const epiloguePara = document.createElement("p");
+        epiloguePara.className = "ending-epilogue-line";
+        epiloguePara.textContent = interpolateText(entry.text);
+        endingTextEl.appendChild(epiloguePara);
+      }
+    });
+
     document.getElementById("summary-reason").textContent = interpolateText(node.summaryReason || "");
 
     const summaryStatsEl = document.getElementById("summary-stats");
@@ -1848,6 +2040,7 @@
     if (state.flags.convoy_burned) orderVsRevolt += 10;
     if (state.flags.faction_vane) orderVsRevolt -= 25;
     if (state.items.includes("family_seal")) orderVsRevolt -= 12;
+    if (state.items.includes("abbey_charter")) orderVsRevolt -= 12;
     orderVsRevolt = Math.max(8, Math.min(92, orderVsRevolt));
 
     let mercyVsSteel = 50;
@@ -2022,7 +2215,8 @@
 
       const card = document.createElement("div");
       if (isUnlocked && isSecret) {
-        card.className = "codex-card unlocked prismatic";
+        const variantClass = effectiveId === "end_usurper" ? "prismatic-usurper" : "prismatic-dawn";
+        card.className = `codex-card unlocked prismatic ${variantClass}`;
       } else {
         card.className = `codex-card ${isUnlocked ? "unlocked" : "locked"}`;
       }
@@ -2187,6 +2381,14 @@
     refreshCodexButtons();
     showScreen("start-screen");
 
+    if (migratedOldSave) {
+      showToast(
+        "Chronicle Updated",
+        "8-Act Expansion Ready",
+        "An older save format was cleared to match the expanded 8-Act realm."
+      );
+    }
+
     document.getElementById("player-name-input").addEventListener("input", updateCreationPreview);
 
     // Dialogue box interactions
@@ -2298,7 +2500,7 @@
       if (audioEnabled) {
         playTone("click");
         const curNode = STORY.nodes[state.currentNode];
-        updateAmbientSound(curNode?.image || curNode?.act);
+        updateAmbientSound(curNode?.sound || curNode?.image || curNode?.act);
       } else {
         stopAmbientSound();
       }
@@ -2509,7 +2711,7 @@
         }
       }
 
-      if (["1", "2", "3", "4"].includes(e.key) && activeScreen === "game-screen") {
+      if (["1", "2", "3", "4", "5", "6"].includes(e.key) && activeScreen === "game-screen") {
         const resultBox = document.getElementById("result-box");
         const choicesContainer = document.getElementById("choices-container");
         if (resultBox && resultBox.classList.contains("hidden") && choicesContainer) {
