@@ -244,17 +244,18 @@ function runRoute(route) {
 }
 
 // --------------------------------------------------
-// 3. 13 Uçtan Uca Rota (5 Ana + 1 Gizli + 4 Erken Son + Act IV Dalları)
+// 3. 14 Uçtan Uca Rota (5 Ana + 1 Gizli + 5 Erken Son + Act V Kara Geçit)
 // --------------------------------------------------
 const ROUTES = [
   {
-    name: "1. Shadow Ending (INT + treason_proof + abbey_charter via seeker + Kael shortcut)",
+    name: "1. Shadow Ending (INT + treason_proof + abbey_charter + Gilded Token)",
     creation: ["merchant", "abbey", "brother"],
     choices: [
       "s1_01_a", "s1_02_b", "s1_03_b", "s1_04_a",
       "s2_a1_a", "s2_a2_a", "s2_a3_b",
       "s3_a1_a", "s3_a2_d", "s3_a3_march",
       "s4_01_kael", "s4_02a_shortcut", "s4_03a_seeker", "s4_04_march",
+      "s5_01_c", "s5_02_proof", "s5_03_token", "s5_04_oath", "s5_05_a",
       "s2_merge_charter", "s3_01_c", "s3_02_d", "s3_03_proof"
     ],
     expectedEnding: "end_shadow",
@@ -262,8 +263,9 @@ const ROUTES = [
       assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
       assert(state.items.includes("secret_letter"), "secret_letter should be awarded in s2_a3_b.");
       assert(state.items.includes("abbey_charter"), "abbey_charter should be awarded in s4_03a_seeker.");
-      assert(Boolean(state.flags.abbey_shortcut), "abbey_shortcut should be set in s4_01_kael.");
-      assert(Boolean(state.flags.charter_found), "charter_found should be set in s4_03a_seeker.");
+      assert(state.items.includes("gilded_token"), "gilded_token should be awarded in s5_02_proof.");
+      assert(Boolean(state.flags.mercs_bought), "mercs_bought should be set in s5_02_proof.");
+      assert(Boolean(state.flags.pass_mastered), "pass_mastered should be set in s5_03_token.");
     }
   },
   {
@@ -274,6 +276,7 @@ const ROUTES = [
       "s2_a1_a", "s2_a2_c", "s2_a3_d",
       "s3_a1_c", "s3_a2_c", "s3_a3_march",
       "s4_01_keep", "s4_02b_seal", "s4_03b_c", "s4_04_march",
+      "s5_01_c", "s5_02_cha", "s5_03_token", "s5_04_decline", "s5_05_b",
       "s2_merge_ambitious", "s3_01_c", "s3_02_b", "s3_03_seal"
     ],
     expectedEnding: "end_lord",
@@ -284,51 +287,57 @@ const ROUTES = [
     }
   },
   {
-    name: "3. Lord Ending via People Support (Black Crow + smuggler_pass)",
+    name: "3. Lord Ending via People Support (Black Crow + refugee aid at Black Pass)",
     creation: ["merchant", "guard", "banner"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_b", "s1_04_b",
       "s2_b1_b", "s2_b2_b", "s2_b3_c",
       "s3_b1_b", "s3_b2_d", "s3_b3_inland",
       "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
+      "s5_01_a", "s5_02_cha", "s5_03_token", "s5_04_decline", "s5_05_b",
       "s2_merge_a", "s3_01_c", "s3_02_b", "s3_03_people"
     ],
     expectedEnding: "end_lord",
     verify: (state) => {
       assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
-      assert(Boolean(state.flags.people_support), "people_support should be set in s2_b2_b.");
+      assert(Boolean(state.flags.people_support), "people_support should be set.");
       assert(state.items.includes("smuggler_pass"), "smuggler_pass should be awarded in s3_b1_b.");
     }
   },
   {
-    name: "4. Blade Ending via STR (combat + master_dagger + Ashwood duel)",
+    name: "4. Blade Ending via STR (combat + master_dagger + Varro champion duel)",
     creation: ["smith", "arena", "revenge"],
     choices: [
       "s1_01_b", "s1_02_d", "s1_03_c", "s1_04_a",
       "s2_a1_b", "s2_a2_b", "s2_a3_d",
       "s3_a1_b", "s3_a2_d", "s3_a3_march",
       "s4_01_keep", "s4_02b_combat", "s4_03b_c", "s4_04_march",
+      "s5_01_c", "s5_02_duel", "s5_03_str", "s5_04_decline", "s5_05_a",
       "s2_merge_c", "s3_01_a", "s3_02_a", "s3_03_raid"
     ],
     expectedEnding: "end_blade",
     verify: (state) => {
       assert(Boolean(state.flags.border_oath), "border_oath should be set after s4_02b_combat.");
+      assert(state.items.includes("gilded_token"), "gilded_token should be awarded after s5_02_duel.");
+      assert(Boolean(state.flags.pass_mastered), "pass_mastered should be set after s5_03_str.");
     }
   },
   {
-    name: "5. Blade Ending via AGI (wanderer pass + hunter_cloak + Flooded Cloister)",
+    name: "5. Blade Ending via AGI (wanderer + goat ledge flank + harbor_intel)",
     creation: ["hunter", "docks", "freedom"],
     choices: [
       "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_b",
       "s2_b1_c", "s2_b2_c", "s2_b3_b",
       "s3_b1_a", "s3_b2_b", "s3_b3_inland",
       "s4_01_abbey", "s4_02a_agi", "s4_03a_safe", "s4_04_march",
+      "s5_01_b", "s5_02_intel", "s5_03_flank", "s5_04_decline", "s5_05_a",
       "s2_merge_c", "s3_01_b", "s3_02_c", "s3_03_raid"
     ],
     expectedEnding: "end_blade",
     verify: (state) => {
       assert(state.items.includes("smuggler_pass"), "wanderer should obtain smuggler_pass in s3_b1_a.");
-      assert(Boolean(state.flags.harbor_intel), "harbor_intel should be set in s3_b2_b.");
+      assert(Boolean(state.flags.pass_flanked), "pass_flanked should be set in s5_01_b.");
+      assert(Boolean(state.flags.pass_mastered), "pass_mastered should be set in s5_03_flank.");
     }
   },
   {
@@ -339,6 +348,7 @@ const ROUTES = [
       "s2_a1_b", "s2_a2_c", "s2_a3_d",
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
       "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
+      "s5_01_c", "s5_02_cold", "s5_03_run", "s5_04_decline", "s5_05_b",
       "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_balance"
@@ -351,6 +361,7 @@ const ROUTES = [
       "s2_a1_c", "s2_a2_a", "s2_a3_d",
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
       "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
+      "s5_01_c", "s5_02_cold", "s5_03_run", "s5_04_decline", "s5_05_b",
       "s2_merge_c", "s3_01_c", "s3_02_b", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
@@ -368,6 +379,7 @@ const ROUTES = [
       "s2_b1_b", "s2_b2_b", "s2_b3_c",
       "s3_b1_d", "s3_b2_d", "s3_b3_inland",
       "s4_01_keep", "s4_02b_safe", "s4_03b_c", "s4_04_march",
+      "s5_01_c", "s5_02_cold", "s5_03_run", "s5_04_decline", "s5_05_b",
       "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
@@ -376,13 +388,14 @@ const ROUTES = [
     }
   },
   {
-    name: "9. Secret Ending (Bloodless Dawn: Kael + Treason + Charter + Council + Truce)",
+    name: "9. Secret Ending (Bloodless Dawn: Kael + Treason + Charter + Gilded + Council + Truce)",
     creation: ["lord", "abbey", "brother"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_a", "s1_04_a",
       "s2_a1_a", "s2_a2_a", "s2_a3_b",
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
       "s4_01_kael", "s4_02a_shortcut", "s4_03a_shortcut", "s4_04_march",
+      "s5_01_c", "s5_02_proof", "s5_03_token", "s5_04_oath", "s5_05_b",
       "s2_merge_d", "s3_01_c", "s3_02_b", "s3_03_charter"
     ],
     expectedEnding: "end_dawn",
@@ -394,6 +407,7 @@ const ROUTES = [
       assert(state.items.includes("family_seal"), "family_seal must be preserved.");
       assert(state.items.includes("secret_letter"), "secret_letter must be carried.");
       assert(state.items.includes("abbey_charter"), "abbey_charter must be preserved.");
+      assert(state.items.includes("gilded_token"), "gilded_token should be carried.");
     }
   },
   {
@@ -453,6 +467,25 @@ const ROUTES = [
     expectedEnding: "end_warden",
     verify: (state) => {
       assert(Boolean(state.flags.border_oath), "border_oath must be set to claim Ashwood Keep.");
+    }
+  },
+  {
+    name: "14. Early Ending 5: Captain of the Gilded Banner (3rd gold_pouch + Varro's Offer)",
+    creation: ["merchant", "guard", "freedom"],
+    choices: [
+      "s1_01_c", "s1_02_c", "s1_03_c", "s1_04_a",
+      "s2_a1_c", "s2_a2_c", "s2_a3_d",
+      "s3_a1_c", "s3_a2_b", "s3_a3_march",
+      "s4_01_keep", "s4_02b_safe", "s4_03b_c", "s4_04_march",
+      "s5_01_c", "s5_02_gold", "s5_03_token", "s5_04_merc"
+    ],
+    expectedEnding: "end_mercenary",
+    verify: (state) => {
+      assert(!state.items.includes("gold_pouch"), "gold_pouch must be consumed at Black Pass (s5_02_gold).");
+      assert(state.items.includes("smuggler_pass"), "wanderer should obtain smuggler_pass in s3_a2_b.");
+      assert(state.items.includes("gilded_token"), "gilded_token must be awarded in s5_02_gold.");
+      assert(Boolean(state.flags.mercs_bought), "mercs_bought must be set in s5_02_gold.");
+      assert(Boolean(state.flags.pass_mastered), "pass_mastered must be set in s5_03_token.");
     }
   }
 ];

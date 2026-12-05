@@ -14,7 +14,8 @@ const LABELS = {
     hunter_cloak: "Scout's Cloak",
     secret_letter: "Treason Letter",
     smuggler_pass: "Saltport Wax Pass",
-    abbey_charter: "Aldric's Last Charter"
+    abbey_charter: "Aldric's Last Charter",
+    gilded_token: "Gilded Company Token"
   },
   flags: {
     avenger: "Swore Vengeance for a Fallen House",
@@ -38,6 +39,9 @@ const LABELS = {
     abbey_shortcut: "Followed Kael's Dry Passage into the Sunken Abbey",
     charter_found: "Recovered King Aldric's Lost Succession Charter",
     border_oath: "Won the Loyalty of Ashwood Border Keep",
+    pass_flanked: "Charted the High Goat Track Above Black Pass",
+    mercs_bought: "Won Over the Gilded Company at Black Pass",
+    pass_mastered: "Broke the Midnight Ambush on Black Pass Bridge",
     council_swayed: "Swayed the Elders of the Ironhold Council",
     wall_scouted: "Scouted Ironhold's Eastern Gatehouse Defenses",
     raid_succeeded: "Shattered the Gatehouse Line During the Siege",
@@ -1569,11 +1573,11 @@ const STORY = {
       title: "The Abbot's Crucible",
       image: "assets/images/loc_ruins.webp",
       sound: "ambient",
-      text: "Beneath the last unbroken roof of the Sunken Abbey's upper chapel, a blind, silver-haired Abbot tends a small peat fire. He pours two clay cups of bitter thyme tea and slides one across the flagstones toward you. 'Ironhold's bells are already ringing for war, {name},' he murmurs softly. 'Whoever sits on that iron chair will bury half a generation to reach it. Ask yourself before you cross the ridge: must that crown truly be yours?'",
+      text: "Beneath the last unbroken roof of the Sunken Abbey's upper chapel, a blind, silver-haired Abbot tends a small peat fire. He pours two clay cups of bitter thyme tea and slides one across the flagstones toward you. 'Ironhold's bells are already ringing for war, {name},' he murmurs softly. 'Whoever sits on that iron chair will bury half a generation to reach it. Ask yourself before you cross Black Pass: must that crown truly be yours?'",
       extraText: [
         {
           when: { flag: "charter_found" },
-          text: "King Aldric's Last Charter rests heavy inside your coat—a parchment capable of unseating warlords if you carry it to Ironhold."
+          text: "King Aldric's Last Charter rests heavy inside your coat—a parchment capable of unseating warlords if you carry it through Black Pass."
         },
         {
           when: { flag: "border_oath" },
@@ -1581,17 +1585,17 @@ const STORY = {
         },
         {
           when: { flag: "kael_alive" },
-          text: "Kael waits quietly by the chapel arch, ready to ride ahead to Ironhold's Council the moment you give the word."
+          text: "Kael waits quietly by the chapel arch, ready to ride ahead toward Ironhold the moment you give the word."
         }
       ],
       choices: [
         {
           id: "s4_04_march",
-          label: "Set down the clay cup, tighten your cloak, and march onward toward Ironhold.",
-          resultText: "You bow respectfully to the blind Abbot and step back into the cold mist. Peace bought by hiding while tyrants burn Valen is no peace at all—the road to Ironhold still calls {name}.",
+          label: "Set down the clay cup, tighten your cloak, and march up toward Black Pass.",
+          resultText: "You bow respectfully to the blind Abbot and step back into the cold mist. Peace bought by hiding while tyrants burn Valen is no peace at all—the frozen ridge of Black Pass still awaits {name}.",
           reward: {},
           setFlag: {},
-          nextNode: "s2_merge"
+          nextNode: "s5_01"
         },
         {
           id: "s4_04_vow",
@@ -1614,10 +1618,364 @@ const STORY = {
     },
 
     // ==========================================
-    // ACT 5: THE IRONHOLD COUNCIL (BRIDGE)
+    // ACT 5: BLACK PASS & THE GILDED COMPANY
+    // ==========================================
+    s5_01: {
+      act: "Act V · Black Pass (1 / 5)",
+      title: "The Frozen Causeway",
+      image: "assets/images/loc_pass.webp",
+      sound: "ambient",
+      text: "High above the timberline, biting snow buries Black Pass—the lone stone bridge linking the borderlands to Ironhold's valley. Ahead, yellow-and-black banners snap over a spiked barricade manned by the Gilded Company, foreign sellswords collecting blood-tolls from every traveler. Halfway up the slick causeway, a refugee family's handcart has overturned in a snowdrift while their children shiver behind an abandoned mule.",
+      extraText: [
+        {
+          when: { flag: "border_oath" },
+          text: "Your riders from Ashwood Keep trail half a day behind along the lower slope, watching for your torch signal once the bridge opens."
+        },
+        {
+          when: { flag: "charter_found" },
+          text: "With King Aldric's Last Charter tucked against your chest, every foreign pikeman on this bridge represents living proof of Lord Vane's illegal bargain."
+        },
+        {
+          when: { flag: "kael_alive" },
+          text: "Scout Kael points silently toward a frost-white goat ledge curving high above the tollhouse roof before slipping ahead to watch the far bank."
+        }
+      ],
+      choices: [
+        {
+          id: "s5_01_a",
+          label: "Give the freezing refugees half your rations and haul their broken cart back onto the road.",
+          resultText: "You strain against the frozen axle until your shoulders ache and press dried meat and wool wraps into trembling hands. Exhausted by the cold, you climb toward the toll barricade while the families call blessings upon {name}.",
+          reward: { stats: { str: -1 } },
+          setFlag: { people_support: true },
+          nextNode: "s5_02"
+        },
+        {
+          id: "s5_01_b",
+          label: "Climb the wind-scoured goat ledge above the bridge to scout the sellswords' blind spots.",
+          check: {
+            stat: "agi",
+            threshold: 6,
+            bonusItem: "hunter_cloak",
+            success: {
+              text: "Flat against wind-blasted granite, you trace an unguarded stone overhang dropping straight behind the bridge's northern arch. Descending unnoticed before the picket rotates, you hold the high ground over Black Pass.",
+              reward: {},
+              setFlag: { pass_flanked: true },
+              nextNode: "s5_02"
+            },
+            fail: {
+              text: "Black ice shears loose beneath your heel, scraping your knees raw against the shale before you catch a pine root. Shivering and stiff, you drop back onto the main causeway empty-handed.",
+              reward: { stats: { agi: -1 } },
+              setFlag: {},
+              nextNode: "s5_02"
+            }
+          }
+        },
+        {
+          id: "s5_01_c",
+          label: "Keep your cloak wrapped tight and march directly toward the sellswords' toll brazier.",
+          resultText: "You waste neither warmth nor breath on the blizzard, striding up the icy flagstones straight toward the armored pikes guarding the bridgehead.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s5_02"
+        }
+      ]
+    },
+
+    s5_02: {
+      act: "Act V · Black Pass (2 / 5)",
+      title: "Parley with the Gilded Captain",
+      image: "assets/images/loc_camp.webp",
+      sound: "ambient",
+      text: "Inside the lee of the stone tollhouse, Captain Varro of the Gilded Company warms ringed fingers over a charcoal brazier. Three hundred veteran foreign lancers camp behind his barricade—men hired by northern coin, yet loyal only to gold. Varro looks you up and down with amused dark eyes: 'Lord Vane's silver wagons are three weeks overdue, traveler. Give me a reason to lift the chains for {name} instead of stripping your boots.'",
+      extraText: [
+        {
+          when: { flag: "harbor_intel" },
+          text: "Thanks to the shipping ledgers you uncovered in Saltport, you know down to the last silver bar that Lord Vane's northern treasury is broke."
+        },
+        {
+          when: { flag: "treason_proof" },
+          text: "Vane's sealed treason contract sits inside your coat—proof that the lord who hired Varro will be hanging from Ironhold's battlements before thaw."
+        },
+        {
+          when: { flag: "pass_flanked" },
+          text: "Having already mapped the unguarded stone ledge above his pickets, you meet Varro's gaze knowing his barricade is far less sealed than he boasts."
+        }
+      ],
+      choices: [
+        {
+          id: "s5_02_gold",
+          label: "Drop your heavy gold pouch into Varro's palm to buy safe passage and the Gilded Company's favor.",
+          requires: { item: "gold_pouch" },
+          consumeItem: "gold_pouch",
+          resultText: "Varro catches the weighty purse in midair and grins like a wolf. He tosses you an embossed brass Gilded Company Token and orders his lancers to stand down for {name}: 'Hard coin speaks louder than northern vows.'",
+          reward: { items: ["gilded_token"] },
+          setFlag: { mercs_bought: true },
+          nextNode: "s5_03"
+        },
+        {
+          id: "s5_02_intel",
+          label: "Recite Saltport's unpaid debt tallies and prove Vane has no silver left to pay his blades.",
+          requires: { flag: "harbor_intel" },
+          resultText: "Varro's smile vanishes the instant you name his own galley masters and the exact chest counts left empty at Saltport. Impressed by a mind sharper than Vane's stewards, he presses a Gilded Company Token into your hand and vows his blades will wait for your signal.",
+          reward: { items: ["gilded_token"] },
+          setFlag: { mercs_bought: true },
+          nextNode: "s5_03"
+        },
+        {
+          id: "s5_02_proof",
+          label: "Flash Vane's black-wax treason contract and warn Varro not to bleed for a doomed lord.",
+          requires: { flag: "treason_proof" },
+          resultText: "One glance at the black wax seal tells Varro his employer is a dead man walking. Preferring living gold to a traitor's gallows, the mercenary captain hands {name} his brass Gilded Company Token and unbars the toll chain.",
+          reward: { items: ["gilded_token"] },
+          setFlag: { mercs_bought: true },
+          nextNode: "s5_03"
+        },
+        {
+          id: "s5_02_cha",
+          label: "Offer Varro a clean post-siege charter and double salvage rights if his lancers hold fire.",
+          check: {
+            stat: "cha",
+            threshold: 6,
+            success: {
+              text: "You speak the blunt tongue of soldiers and ledgers rather than noble flatteries. Varro laughs, claps your shoulder, and presses a Gilded Company Token into your palm as an earnest of truce.",
+              reward: { items: ["gilded_token"] },
+              setFlag: { mercs_bought: true },
+              nextNode: "s5_03"
+            },
+            fail: {
+              text: "Varro waves your promises away with a gloved hand: 'I already have a saddlebag full of parchment vows from Lord Vane.' He lets you cross the bridge on sufferance, but offers neither token nor aid.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s5_03"
+            }
+          }
+        },
+        {
+          id: "s5_02_duel",
+          label: "Step into the snow ring and best Varro's scarred southern champion to earn the company's mark.",
+          combat: {
+            stat: "str",
+            threshold: 6,
+            bonusItem: "master_dagger",
+            success: {
+              text: "You parry the champion's curved saber on the third lunge and hook his ankle cleanly into the slush. Roaring with delight, Varro tosses {name} a brass Gilded Company Token and waves his pikemen aside.",
+              reward: { items: ["gilded_token"] },
+              setFlag: { mercs_bought: true },
+              nextNode: "s5_03"
+            },
+            fail: {
+              text: "The southern duelist's heavy pommel cracks against your collarbone, dropping you to one knee in the snow. Varro lets you pass for the entertainment, though your bruised shoulder throbs in the wind.",
+              reward: { stats: { str: -1 } },
+              setFlag: {},
+              nextNode: "s5_03"
+            }
+          }
+        },
+        {
+          id: "s5_02_cold",
+          label: "Refuse to bargain with foreign blades and push past the tollhouse under cold stares.",
+          resultText: "You keep your purse shut and your hand on your pommel while Varro's mercenaries scoff behind the barricade. They let you onto the wind-whipped span, though no sellsword raises a finger to guard your back.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s5_03"
+        }
+      ]
+    },
+
+    s5_03: {
+      act: "Act V · Black Pass (3 / 5)",
+      title: "Blood on the Bridge",
+      image: "assets/images/loc_pass.webp",
+      sound: "ambient",
+      text: "Halfway across Black Pass Bridge, the gale dies just long enough for steel to whisper out of scabbards. Out of the blowing snow behind the far stone arch step masked outriders—sent to make sure {name} never reaches Ironhold's Council alive. Torchlight flares off slick parapets as they lock shields across the narrow span.",
+      extraText: [
+        {
+          when: { flag: "double_agent" },
+          text: "Worse still, you spot both northern gray cloaks and Thornwood black hoods among the ambushers—crossing both lines has earned enemies on every ridge."
+        },
+        {
+          when: { flag: "mercs_bought" },
+          text: "Behind you on the tollhouse battlements, Captain Varro's crossbowmen raise their windlasses, watching for a flash of brass."
+        },
+        {
+          when: { flag: "pass_flanked" },
+          text: "Right beside the northern arch, the narrow stone overhang you mapped earlier juts cleanly behind the ambushers' shield line."
+        }
+      ],
+      choices: [
+        {
+          id: "s5_03_token",
+          label: "Raise the Gilded Company Token into the torchlight and summon Varro's crossbow volley.",
+          requires: { item: "gilded_token" },
+          resultText: "Brass glints sharply against the snow. A heartbeat later, twenty heavy mercenary quarrels whistle from the tollhouse wall, shattering the ambushers' shield line in seconds and leaving the bridge entirely yours.",
+          reward: {},
+          setFlag: { pass_mastered: true },
+          nextNode: "s5_04"
+        },
+        {
+          id: "s5_03_flank",
+          label: "Vault onto the stone overhang you scouted and drop straight behind the ambushers' line.",
+          requires: { flag: "pass_flanked" },
+          resultText: "Before the masked fighters can pivot on the ice, you drop cleanly behind their rear rank and drive two men stumbling into the snowdrift. Caught between ledge and drop, the ambushers break and flee.",
+          reward: {},
+          setFlag: { pass_mastered: true },
+          nextNode: "s5_04"
+        },
+        {
+          id: "s5_03_str",
+          label: "Charge straight into the narrow shield wedge and smash your way across the icy span.",
+          combat: {
+            stat: "str",
+            threshold: 6,
+            bonusItem: "master_dagger",
+            success: {
+              text: "You slam shoulder-first into the center shield, sending steel ringing across the frost-slick stone until the ambushers lose their footing and scatter into the blizzard.",
+              reward: {},
+              setFlag: { pass_mastered: true },
+              nextNode: "s5_04"
+            },
+            fail: {
+              text: "A jagged pike point rakes across your forearm before you hack free of the crush and reach the far bank, bleeding into the snow.",
+              reward: { stats: { str: -1 } },
+              setFlag: { gate_scarred: true },
+              nextNode: "s5_04"
+            }
+          }
+        },
+        {
+          id: "s5_03_int",
+          label: "Overturn the bridge's pitch braziers to wall off the arch with roaring flame.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Burning oil races down the melted snow ruts, splitting the ambushers in half and blinding their archers long enough for you to clear the span untouched.",
+              reward: {},
+              setFlag: { pass_mastered: true },
+              nextNode: "s5_04"
+            },
+            fail: {
+              text: "Wind-whipped sleet smothers half the spilled oil before it can catch, forcing a chaotic scramble across the dark arch while arrows splinter the stone behind you.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s5_04"
+            }
+          }
+        },
+        {
+          id: "s5_03_run",
+          label: "Keep low along the frozen parapet and fight a grim retreat to the far end of the span.",
+          resultText: "You trade sparks for footsteps and refuse to be cornered, slipping off the far end of Black Pass Bridge into the pine shadows while the ambushers curse in the snow.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s5_04"
+        }
+      ]
+    },
+
+    s5_04: {
+      act: "Act V · Black Pass (4 / 5)",
+      title: "The Sellsword's Offer",
+      image: "assets/images/loc_camp.webp",
+      sound: "ambient",
+      text: "Beyond the far arch of Black Pass, the wind drops and dawn paints the mountain snow pale gold. Captain Varro rides up leading a spare warhorse draped in gilded cloth, eyeing the valley smoke curling from Ironhold far below. 'Look down there, {name},' he says quietly. 'A dead king's rock surrounded by starving wolves. Ride south with the Gilded Company instead—my second banner needs a captain who actually survives.'",
+      extraText: [
+        {
+          when: { flag: "pass_mastered" },
+          text: "After watching how cleanly you broke the bridge ambush, Varro's veterans salute you as an equal rather than a client."
+        },
+        {
+          when: { flag: "mercs_bought" },
+          text: "With Varro's brass token resting in your palm, his offer is no idle jest—half the company would ride south behind you before noon."
+        },
+        {
+          when: { flag: "wanderer" },
+          text: "The open southern road pulls hard at a free blade's heart: no crooked lords, no dying oaths, only warm ports and honest steel."
+        }
+      ],
+      choices: [
+        {
+          id: "s5_04_merc",
+          label: "[Ride South] Take the spare warhorse, raise Varro's gilded banner, and leave Valen behind.",
+          requires: { item: "gilded_token" },
+          resultText: "You swing cleanly into the gilded saddle and turn your back on Ironhold's smoking valley. Varro grins, raises his fist, and three hundred southern lances wheel south behind {name} toward warmer skies and richer wars.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_mercenary"
+        },
+        {
+          id: "s5_04_oath",
+          label: "Decline the southern road, and bind Varro's lances to stay neutral until Ironhold's Council speaks.",
+          requires: { flag: "mercs_bought" },
+          resultText: "Varro sighs with mock regret, then clasps your wrist in a soldier's grip. 'Very well—my crossbows stay slung until you send word from Ironhold's valley. Try not to die before I collect my drink, {name}.'",
+          reward: {},
+          setFlag: {},
+          nextNode: "s5_05"
+        },
+        {
+          id: "s5_04_decline",
+          label: "Shake your head, leave the sellswords at the mountain pass, and descend toward Ironhold.",
+          resultText: "You step past the gilded warhorse and start down the winding granite road toward the valley smoke. Gold buys comfort, yet too many debts still wait for {name} beneath Ironhold's towers.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s5_05"
+        }
+      ]
+    },
+
+    s5_05: {
+      act: "Act V · Black Pass (5 / 5)",
+      title: "Descent into the Valley",
+      image: "assets/images/loc_pass.webp",
+      sound: "ambient",
+      text: "The mountain clouds tear open to reveal the vast stone bowl of Ironhold Valley. Below you, gray northern tents carpet the northern ridge while Black Crow's cooking fires smudge the southern woods. Between them looms Ironhold itself—its massive granite curtain wall flying a single pale truce pennant for forty-eight hours of Council parley. Every road you walked since the rainy crossroads converges right here, {name}.",
+      extraText: [
+        {
+          when: { flag: "mercs_bought" },
+          text: "High behind you on the ridge, the Gilded Company's banners hold still—Lord Vane has lost three hundred lances before the first horn even blows."
+        },
+        {
+          when: { flag: "pass_mastered" },
+          text: "Word of the broken bridge ambush travels down the valley faster than snowmelt; both camps already whisper your name along the picket lines."
+        },
+        {
+          when: { flag: "kael_alive" },
+          text: "Down by the valley milepost, Scout Kael raises a lantern twice—the Council's stewards are expecting you inside the truce hall."
+        },
+        {
+          when: { flag: "charter_found" },
+          text: "King Aldric's Last Charter lies sealed beneath your wool cloak, ready to turn a tense parley into a reckoning."
+        },
+        {
+          when: { flag: "border_oath" },
+          text: "Along the western treeline, Ashwood Keep's horn sounds once—quiet confirmation that your border riders have reached the valley."
+        }
+      ],
+      choices: [
+        {
+          id: "s5_05_a",
+          label: "Pause on the overlook to memorize both armies' siege trenches before entering Ironhold.",
+          resultText: "You trace every ditch, watchfire, and weak culvert along the valley floor until the entire battlefield sits clear in your memory, then walk down toward the Council gate.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_merge"
+        },
+        {
+          id: "s5_05_b",
+          label: "Wipe the mountain frost from your blade and stride straight down to the truce banners.",
+          resultText: "Steel gleams pale in the winter sun as you slide your weapon home and descend into the valley. Let Vane and Black Crow bring their armies—{name} walks through Ironhold's gate unbowed.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s2_merge"
+        }
+      ]
+    },
+
+    // ==========================================
+    // ACT 6: THE IRONHOLD COUNCIL (BRIDGE)
     // ==========================================
     s2_merge: {
-      act: "Act V · The Council Gate",
+      act: "Act VI · The Council Gate",
       title: "The Council of Ironhold",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1740,10 +2098,10 @@ const STORY = {
     },
 
     // ==========================================
-    // ACT 6: THE SIEGE OF IRONHOLD
+    // ACT 7: THE SIEGE OF IRONHOLD (BRIDGE)
     // ==========================================
     s3_01: {
-      act: "Act VI · Ironhold (1 / 3)",
+      act: "Act VII · Ironhold (1 / 3)",
       title: "Eve of the Siege",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1760,6 +2118,14 @@ const STORY = {
         {
           when: { flag: "harbor_intel" },
           text: "Down by the southern tents, Vane's hired mercenaries grumble over the unpaid Saltport silver—exactly as the coastal ledgers warned."
+        },
+        {
+          when: { flag: "mercs_bought" },
+          text: "Because you won Captain Varro over at Black Pass, the Gilded Company's tents remain dark and silent—stripping Lord Vane of his fiercest reserve."
+        },
+        {
+          when: { flag: "pass_mastered" },
+          text: "Veterans mutter in hushed respect about the bridge ambush you broke at Black Pass; nobody doubts {name}'s nerve tonight."
         },
         {
           when: { flag: "border_oath" },
@@ -1828,7 +2194,7 @@ const STORY = {
     },
 
     s3_02: {
-      act: "Act VI · Ironhold (2 / 3)",
+      act: "Act VII · Ironhold (2 / 3)",
       title: "Fire at the Gate",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1918,7 +2284,7 @@ const STORY = {
     },
 
     s3_03: {
-      act: "Act VI · Ironhold (3 / 3)",
+      act: "Act VII · Ironhold (3 / 3)",
       title: "The Throne Courtyard",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
@@ -1999,7 +2365,7 @@ const STORY = {
     },
 
     // ==========================================
-    // EARLY ALTERNATIVE ENDINGS (ACT III & IV)
+    // EARLY ALTERNATIVE ENDINGS (ACT III, IV & V)
     // ==========================================
     end_exile: {
       ending: true,
@@ -2043,6 +2409,17 @@ const STORY = {
       image: "assets/images/loc_camp.webp",
       summaryReason: "Leaving the capital's bloodshed to rival lords, you took command of Ashwood Border Keep and forged a lasting sanctuary on the frontier.",
       text: "Whoever sits in Ironhold learns quickly not to send tax collectors past the Ashwood ridge without leave. Under the watchful lantern of {name}, the shattered watchtower grows into a sturdy frontier hold where harvest granaries stay full and bandits vanish at the sight of your patrols. You never wore Valen's crown—yet ten thousand border folk sleep safe because you chose their wall over a burning throne."
+    },
+
+    end_mercenary: {
+      ending: true,
+      endingId: "end_mercenary",
+      badge: "Gold Over Crown",
+      title: "Captain of the Gilded Banner",
+      hint: "Earn the Gilded Company's token at Black Pass and ride south with Captain Varro.",
+      image: "assets/images/loc_pass.webp",
+      summaryReason: "Trading a dying kingdom's iron throne for honest steel and southern gold, you rode out of Black Pass as captain of the Gilded Company.",
+      text: "Before winter melts off Ironhold's valley, the yellow-and-black banners of the Gilded Company already fly across sun-baked southern trade roads. Riding at Captain Varro's flank—and soon leading your own hundred lances—{name} never bends the knee to a council or king again. In Valen they remember a ghost who slipped through Black Pass; in the south, merchant princes pay chests of silver merely to keep your banner on their side."
     },
 
     // ==========================================
