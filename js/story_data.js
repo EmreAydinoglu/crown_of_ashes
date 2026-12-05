@@ -42,6 +42,10 @@ const LABELS = {
     pass_flanked: "Charted the High Goat Track Above Black Pass",
     mercs_bought: "Won Over the Gilded Company at Black Pass",
     pass_mastered: "Broke the Midnight Ambush on Black Pass Bridge",
+    steward_saved: "Saved the Eldest Steward from the Poisoned Goblet",
+    council_fractured: "Watched Poison Fracture Ironhold's Council Before Dawn",
+    web_spun: "Turned Both Factions' Envoys Against Each Other in Secret",
+    inner_advantage: "Secured a Tactical Edge Inside Ironhold's Inner Defenses",
     council_swayed: "Swayed the Elders of the Ironhold Council",
     wall_scouted: "Scouted Ironhold's Eastern Gatehouse Defenses",
     raid_succeeded: "Shattered the Gatehouse Line During the Siege",
@@ -1955,10 +1959,10 @@ const STORY = {
         {
           id: "s5_05_a",
           label: "Pause on the overlook to memorize both armies' siege trenches before entering Ironhold.",
-          resultText: "You trace every ditch, watchfire, and weak culvert along the valley floor until the entire battlefield sits clear in your memory, then walk down toward the Council gate.",
+          resultText: "You trace every ditch, watchfire, and weak culvert along the valley floor until the entire battlefield sits clear in your memory, then walk down toward Ironhold's truce pavilion.",
           reward: {},
           setFlag: {},
-          nextNode: "s2_merge"
+          nextNode: "s6_01"
         },
         {
           id: "s5_05_b",
@@ -1966,21 +1970,272 @@ const STORY = {
           resultText: "Steel gleams pale in the winter sun as you slide your weapon home and descend into the valley. Let Vane and Black Crow bring their armies—{name} walks through Ironhold's gate unbowed.",
           reward: {},
           setFlag: {},
-          nextNode: "s2_merge"
+          nextNode: "s6_01"
         }
       ]
     },
 
     // ==========================================
-    // ACT 6: THE IRONHOLD COUNCIL (BRIDGE)
+    // ACT 6: THE COUNCIL OF KNIVES (PARLEY & INTRIGUE)
     // ==========================================
-    s2_merge: {
-      act: "Act VI · The Council Gate",
+    s6_01: {
+      act: "Act VI · Ironhold Parley (1 / 5)",
+      title: "The Truce Pavilion",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "Inside Ironhold's outer bailey, a canvas pavilion draped in white linen hosts the opening parley. Swords are stacked in iron racks at the doorway, yet hatred hangs thicker than chimney smoke between Lord Vane's northern officers, Black Crow's scarred lieutenants, and the seven velvet-robed Council elders. Wine stewards weave silently through the tense crowd before the evening banquet begins.",
+      extraText: [
+        {
+          when: { flag: "faction_vane" },
+          text: "Vane's captains nod stiffly as you pass, expecting you to hold their line once the Council doors close."
+        },
+        {
+          when: { flag: "faction_crow" },
+          text: "Black Crow's hooded scouts flank the hearth, watching every noble sleeve for concealed daggers."
+        },
+        {
+          when: { flag: "double_agent" },
+          text: "Having walked inside both camps between the ridge and Saltport, you catch half a dozen whispered glances nobody else in the pavilion understands."
+        },
+        {
+          when: { flag: "harbor_intel" },
+          text: "Knowing how dry Vane's northern coffers really are makes his iron-clad boasts ring hollow across the linen tables."
+        },
+        {
+          when: { flag: "charter_found" },
+          text: "Sealed beneath your tunic, King Aldric's Last Charter waits for the right hour before the seven stewards."
+        },
+        {
+          when: { flag: "kael_alive" },
+          text: "Near the kitchen archway, Scout Kael stands in clean gray wool, quietly scanning the faces of the serving staff."
+        }
+      ],
+      choices: [
+        {
+          id: "s6_01_a",
+          label: "Watch Vane's supply quartermasters and trace which envoys are passing folded notes.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Before the first bell rings, you spot a northern clerk slipping a silver coin to a nervous cellar servant—and confirm that Vane's officers are short on siege rations.",
+              reward: {},
+              setFlag: { harbor_intel: true },
+              nextNode: "s6_02"
+            },
+            fail: {
+              text: "Too many cloaks crowd the linen aisles, and the whispered clusters scatter the moment you drift within earshot.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s6_02"
+            }
+          }
+        },
+        {
+          id: "s6_01_b",
+          label: "Speak quietly with the exhausted truce honor guards and win their respect before dusk.",
+          check: {
+            stat: "cha",
+            threshold: 6,
+            success: {
+              text: "You speak as a soldier who knows cold mud rather than courtly vanity. Before the banquet torches are lit, the veteran halberdiers guarding the inner hall quietly pledge to heed {name}'s word.",
+              reward: {},
+              setFlag: { soldiers_loyal: true },
+              nextNode: "s6_02"
+            },
+            fail: {
+              text: "The tight-lipped halberdiers keep their eyes fixed ahead and answer every remark with stiff military silence.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s6_02"
+            }
+          }
+        },
+        {
+          id: "s6_01_c",
+          label: "Keep your back to the granite pillar and study every face entering the banquet hall.",
+          resultText: "You say nothing and touch none of the spiced wine, letting the arrogant lords talk themselves hoarse as twilight settles over Ironhold.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s6_02"
+        }
+      ]
+    },
+
+    s6_02: {
+      act: "Act VI · Ironhold Parley (2 / 5)",
+      title: "The Poisoned Goblet",
+      image: "assets/images/loc_tavern.webp",
+      sound: "ambient",
+      text: "As night falls, the parley moves into the timber-beamed guest hall. At the head table, the Eldest Steward rises with trembling hands to raise a silver goblet of spiced red wine: 'To forty-eight hours without blood, and to the peace of Valen.' Just behind his shoulder, a pale cupbearer with ink-stained knuckles retreats toward the kitchen door a step too fast—leaving a faint curl of pale foam along the silver rim.",
+      extraText: [
+        {
+          when: { flag: "kael_alive" },
+          text: "From the kitchen archway, Kael catches your eye and slashes two fingers across his throat—he has recognized the cupbearer as an impostor."
+        },
+        {
+          when: { flag: "double_agent" },
+          text: "You have seen enough covert handoffs to recognize the stiff, hurried gait of a paid poisoner trying to clear the room before the toast lands."
+        }
+      ],
+      choices: [
+        {
+          id: "s6_02_kael",
+          label: "Act on Kael's warning—leap forward, strike the goblet away, and seize the false cupbearer.",
+          requires: { flag: "kael_alive" },
+          resultText: "Silver rings across the flagstones, spilling dark poisoned wine that hisses faintly where it touches the hearth coals. Kael bars the kitchen arch as you haul the pale assassin down—saving the Eldest Steward's life before the stunned room.",
+          reward: {},
+          setFlag: { steward_saved: true },
+          nextNode: "s6_03"
+        },
+        {
+          id: "s6_02_int",
+          label: "Recognize the bitter-almond foam of winter nightshade and shout for the Steward to drop the cup.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Your sharp command freezes the Eldest Steward half an inch from the rim. When a stray hound recoils from the spilled wine and the cupbearer bolts for the shadows, the entire Council realizes {name} just foiled an assassination.",
+              reward: {},
+              setFlag: { steward_saved: true },
+              nextNode: "s6_03"
+            },
+            fail: {
+              text: "Your shout comes half a breath too late. The Eldest Steward swallows, clutches his throat, and collapses across the oak table while horrified lords overturn benches and scream treason.",
+              reward: {},
+              setFlag: { council_fractured: true },
+              nextNode: "s6_03"
+            }
+          }
+        },
+        {
+          id: "s6_02_agi",
+          label: "Vault the banquet bench and kick the poisoned goblet clean out of the Steward's hand.",
+          check: {
+            stat: "agi",
+            threshold: 6,
+            bonusItem: "hunter_cloak",
+            success: {
+              text: "You clear the trestle table in one fluid bound and knock the silver chalice spinning into the fireplace, where the tainted wine flares sickly green. The Eldest Steward stares at {name} in shaken gratitude.",
+              reward: {},
+              setFlag: { steward_saved: true },
+              nextNode: "s6_03"
+            },
+            fail: {
+              text: "A startled lord's heavy chair clips your shin mid-stride, sending you sprawling across the rushes just as the Steward drinks and crashes choking to the floor.",
+              reward: { stats: { agi: -1 } },
+              setFlag: { council_fractured: true },
+              nextNode: "s6_03"
+            }
+          }
+        },
+        {
+          id: "s6_02_watch",
+          label: "Hold your seat in silence and watch who moves first when the Steward drinks.",
+          resultText: "The silver rim touches the old man's lips. Seconds later, the Eldest Steward drops the cup and collapses across the linen cloth in a violent spasm—shattering the Council into furious accusations before dawn.",
+          reward: {},
+          setFlag: { council_fractured: true },
+          nextNode: "s6_03"
+        }
+      ]
+    },
+
+    s6_03: {
+      act: "Act VI · Ironhold Parley (3 / 5)",
+      title: "Midnight Audiences",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "Long after midnight, heavy boots echo down the locked stone corridors of Ironhold's guest wing. One hour apart, two hooded envoys tap softly at your oak door—first a silver-ringed knight speaking for Lord Vane, then a soot-stained courier carrying Black Crow's scorched feather. Neither trusts the morning Council; both offer {name} power in exchange for betraying the other when the truce expires.",
+      extraText: [
+        {
+          when: { flag: "double_agent" },
+          text: "Having already danced between both factions' secrets, you know every false code word needed to turn their paranoia into a cage."
+        },
+        {
+          when: { flag: "steward_saved" },
+          text: "With the Eldest Steward alive and indebted to you, both factions are desperate—terrified the morning Council will shut them out completely."
+        },
+        {
+          when: { flag: "council_fractured" },
+          text: "With the Eldest Steward dead by poison, both camps smell blood and expect the truce to break in steel before noon."
+        }
+      ],
+      choices: [
+        {
+          id: "s6_03_agent",
+          label: "Feed both envoys counterfeit breach hours and forged watchwords to lock both camps in a trap.",
+          requires: { flag: "double_agent" },
+          resultText: "With ice-cold precision, you sell Lord Vane's knight a false postern signal and hand Black Crow's courier a bogus northern march schedule. Both leave convinced {name} belongs to them—never guessing you have wired their armies to collide in the dark.",
+          reward: {},
+          setFlag: { web_spun: true },
+          nextNode: "s6_04"
+        },
+        {
+          id: "s6_03_cha",
+          label: "Play both envoys with honeyed half-truths, turning Vane and Black Crow's distrust into your weapon.",
+          check: {
+            stat: "cha",
+            threshold: 7,
+            success: {
+              text: "By dawn, both warlords hold contradicting promises written in quiet hints—each convinced the other will break truce first, leaving {name} holding every invisible string in the castle.",
+              reward: {},
+              setFlag: { double_agent: true, web_spun: true },
+              nextNode: "s6_04"
+            },
+            fail: {
+              text: "Black Crow's sharp-eared courier catches a slip in your northern phrasing and spits at your threshold before vanishing, leaving dark murmurs echoing down the hall.",
+              reward: { stats: { cha: -1 } },
+              setFlag: {},
+              nextNode: "s6_04"
+            }
+          }
+        },
+        {
+          id: "s6_03_int",
+          label: "Compare both envoys' guard timetables to deduce Ironhold's unguarded inner gate cipher.",
+          check: {
+            stat: "int",
+            threshold: 6,
+            success: {
+              text: "Overlaying their two whispered patrol routes reveals a twenty-minute blind window at the inner barbican winch—an iron advantage should parley dissolve into siege.",
+              reward: {},
+              setFlag: { inner_advantage: true },
+              nextNode: "s6_04"
+            },
+            fail: {
+              text: "Both envoys speak only in riddles and refuse to name exact gate rosters, leaving you with nothing solid when the candle burns down.",
+              reward: {},
+              setFlag: {},
+              nextNode: "s6_04"
+            }
+          }
+        },
+        {
+          id: "s6_03_reject",
+          label: "Turn both midnight envoys away at the threshold and face the dawn Council with clean hands.",
+          resultText: "You slide the iron bolt home against both whispers and sit beside the cold hearth until pale morning light breaks across the Council hall.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s6_04"
+        }
+      ]
+    },
+
+    s6_04: {
+      act: "Act VI · Ironhold Parley (4 / 5)",
       title: "The Council of Ironhold",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
-      text: "Both armies converge beneath the granite walls of Ironhold, turning the valley into a sea of gray steel and black banners. Under a flag of parley, you are ushered into the vaulted hall where seven weary Council elders guard the empty throne of Valen. Lord Vane demands the keys in the name of order; Black Crow demands the nobles' heads in the name of the starved. The hall falls silent as the eldest steward looks straight at you and asks, 'And what does {name} counsel?'",
+      text: "Dawn fills the vaulted Council chamber beneath the empty iron dais of Valen. Lord Vane demands the fortress keys in the name of iron law; Black Crow demands the nobles' heads in the name of the starved. Amid shouting delegations and drawn glares, the chamber finally stills as the surviving elders turn toward you and ask, 'Before the truce bell tolls, what does {name} counsel?'",
       extraText: [
+        {
+          when: { flag: "steward_saved" },
+          text: "At the center of the bench sits the Eldest Steward—pale from last night's poison plot, gripping his bronze staff and watching {name} with unshakable trust."
+        },
+        {
+          when: { flag: "council_fractured" },
+          text: "An empty black-draped chair marks where the Eldest Steward sat last night; the six remaining elders whisper in panicked disarray."
+        },
         {
           when: { flag: "faction_vane" },
           text: "You stand beside Lord Vane's iron-clad delegation, feeling the cold dread his steel casts over the stone chamber."
@@ -1990,8 +2245,8 @@ const STORY = {
           text: "You enter at Black Crow's flank in mud-stained boots, drawing bitter glares from every velvet-robed lord on the bench."
         },
         {
-          when: { flag: "double_agent" },
-          text: "Having walked behind both enemy lines between the ridge and Saltport, you read the quiet panic hidden behind every captain's bravado."
+          when: { flag: "web_spun" },
+          text: "Across the stone floor, Vane's knight and Black Crow's courier both cast furtive, poisoned glances at one another—the midnight snare you spun is already tightening."
         },
         {
           when: { flag: "harbor_intel" },
@@ -2003,7 +2258,7 @@ const STORY = {
         },
         {
           when: { flag: "kael_alive" },
-          text: "From the chamber doorway, Scout Kael—pale but upright in a clean gray tunic—steps forward to swear before the Council that you saved his life on the trade road."
+          text: "From the chamber doorway, Scout Kael steps forward to swear before the bench that you saved his life on the trade road."
         },
         {
           when: { flag: "ambitious" },
@@ -2020,7 +2275,7 @@ const STORY = {
       ],
       choices: [
         {
-          id: "s2_merge_a",
+          id: "s6_04_a",
           label: "Address the Council directly and appeal for a ruler who answers to Valen, not faction.",
           check: {
             stat: "cha",
@@ -2029,70 +2284,127 @@ const STORY = {
               text: "Your voice rings clear off the vaulted stone, cutting through Vane's threats and Crow's fury alike. Two senior elders lean forward in quiet agreement, whispering that the fortress gates might yet open to a steady hand.",
               reward: { stats: { cha: 1 } },
               setFlag: { council_swayed: true },
-              nextNode: "s3_01"
+              nextNode: "s6_05"
             },
             fail: {
               text: "Both factions shout down your plea before the elders can respond, reducing the chamber to clashing insults. The parley fractures with neither side willing to yield an inch.",
               reward: {},
               setFlag: {},
-              nextNode: "s3_01"
+              nextNode: "s6_05"
             }
           }
         },
         {
-          id: "s2_merge_b",
+          id: "s6_04_b",
           label: "Lay bare the siege flaws and prove neither army can take Ironhold without ruin.",
           check: {
             stat: "int",
             threshold: 6,
             success: {
-              text: "With crisp numbers on winter stores, wall angles, and supply lines, you expose how a prolonged siege will leave only corpses to rule. Impressed by your cold clarity, the Council's steward quietly signals his backing.",
+              text: "With crisp numbers on winter stores, wall angles, and supply lines, you expose how a prolonged siege will leave only corpses to rule. Impressed by your cold clarity, the Council's bench quietly signals its backing.",
               reward: { stats: { int: 1 } },
               setFlag: { council_swayed: true },
-              nextNode: "s3_01"
+              nextNode: "s6_05"
             },
             fail: {
-              text: "The elders dismiss your grim ledger as fearmongering, insisting Ironhold's granite has weathered worse winters. The gavel falls, and the trumpet sounds the end of parley.",
+              text: "The elders dismiss your grim ledger as fearmongering, insisting Ironhold's granite has weathered worse winters. The gavel falls as tempers ignite.",
               reward: {},
               setFlag: {},
-              nextNode: "s3_01"
+              nextNode: "s6_05"
             }
           }
         },
         {
-          id: "s2_merge_d",
+          id: "s6_04_steward",
+          label: "Call upon the grateful Eldest Steward to silence both warlords and place the charter in your hands.",
+          requires: { flag: "steward_saved" },
+          resultText: "The Eldest Steward strikes his bronze staff thrice against the flagstones, silencing both armies at once. 'Last night {name} saved this Council from poison; today this Council names {name} its sworn arbiter.'",
+          reward: {},
+          setFlag: { council_swayed: true },
+          nextNode: "s6_05"
+        },
+        {
+          id: "s6_04_d",
           label: "Present your Family Seal to the bench and claim the ancient right of counsel.",
           requires: { item: "family_seal" },
-          resultText: "You lay the heavy silver crest onto the Council oak, silencing both delegations at once. Recognizing an unbroken house of the realm, the eldest steward rises and formally records {name}'s voice in the citadel charter.",
+          resultText: "You lay the heavy silver crest onto the Council oak, silencing both delegations at once. Recognizing an unbroken house of the realm, the bench formally records {name}'s voice in the citadel charter.",
           reward: { stats: { cha: 1 } },
           setFlag: { council_swayed: true },
-          nextNode: "s3_01"
+          nextNode: "s6_05"
         },
         {
-          id: "s2_merge_charter",
+          id: "s6_04_charter",
           label: "Unroll King Aldric's Last Charter before the bench and invoke royal succession law.",
           requires: { item: "abbey_charter" },
-          resultText: "Golden wax gleams under the chamber sconces as you read King Aldric's own decree barring any warlord backed by foreign sellswords from the iron seat. Lord Vane pales while the eldest steward stamps {name}'s claim into the Council record.",
+          resultText: "Golden wax gleams under the chamber sconces as you read King Aldric's own decree barring any warlord backed by foreign sellswords from the iron seat. Lord Vane pales while the elders stamp {name}'s claim into the Council record.",
           reward: { stats: { int: 1 } },
           setFlag: { council_swayed: true },
-          nextNode: "s3_01"
+          nextNode: "s6_05"
         },
         {
-          id: "s2_merge_ambitious",
-          label: "Reject both rival banners and declare your own third standard before the seven elders.",
+          id: "s6_04_ambitious",
+          label: "Reject both rival banners and declare your own third standard before the Council bench.",
           requires: { flag: "ambitious" },
           resultText: "You step cleanly away from both factions into the center of the stone floor, declaring that Valen belongs neither to iron tyrants nor burning rebels—but to whoever has the nerve to rebuild it. Startled by {name}'s fierce composure, the elders lean forward as one.",
           reward: { stats: { cha: 1 } },
           setFlag: { council_swayed: true },
-          nextNode: "s3_01"
+          nextNode: "s6_05"
         },
         {
-          id: "s2_merge_c",
+          id: "s6_04_c",
           label: "Hold your tongue and watch which captain reaches for his hilt first.",
-          resultText: "You stay silent beneath the vaulted arches while threats trade across the table until the steward strikes the gavel. Parley collapses into cold stares, and everyone leaves the hall knowing steel will decide the night.",
+          resultText: "You stay silent beneath the vaulted arches while threats trade across the table until the gavel snaps. Parley collapses into cold stares, and everyone knows steel will decide the night.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s6_05"
+        }
+      ]
+    },
+
+    s6_05: {
+      act: "Act VI · Ironhold Parley (5 / 5)",
+      title: "The Night of Falling Banners",
+      image: "assets/images/loc_castle.webp",
+      sound: "ambient",
+      text: "Before the truce bell finishes tolling, treachery erupts in the lower cloister. Black smoke billows beneath the carved archway as rogue spearmen torch the tapestries and rush the narrow gallery—intent on slaughtering the unarmed elders and kitchen servants before the armies outside can even form ranks. An iron-bound gallery door stands half-open between the fleeing civilians and twenty leveling spears.",
+      extraText: [
+        {
+          when: { flag: "steward_saved" },
+          text: "Beside the hearth, the Eldest Steward tries to shepherd three frightened scribes toward the servants' stairwell while sparks rain down from the rafters."
+        },
+        {
+          when: { flag: "council_fractured" },
+          text: "Without the Eldest Steward to command the household guard, panic sweeps the hall and unarmed clerks stumble blind into the smoke."
+        },
+        {
+          when: { flag: "kael_alive" },
+          text: "Scout Kael kicks open the narrow rear postern stair and shouts over the flames that the outer siege camp is only fifty paces away."
+        }
+      ],
+      choices: [
+        {
+          id: "s6_05_rally",
+          label: "Grab a fallen shield, shepherd the surviving elders down the servants' stair, and break outside.",
+          resultText: "You catch two spear thrusts on borrowed oak and drive the fleeing stewards down the smoke-choked spiral steps until freezing night air hits your face. Behind you, Ironhold's great portcullis crashes shut—the siege has begun.",
           reward: {},
           setFlag: {},
           nextNode: "s3_01"
+        },
+        {
+          id: "s6_05_slip",
+          label: "Vault through the shattered gallery lancet into the dry moat and sprint for the siege lines.",
+          resultText: "Glass and embers shower your cloak as you drop cleanly into the frozen grass below the curtain wall. Looking back up at the burning windows, you grip your hilt and vanish into the valley watchfires.",
+          reward: {},
+          setFlag: {},
+          nextNode: "s3_01"
+        },
+        {
+          id: "s6_05_martyr",
+          label: "[Last Stand: Ends Journey] Bar the iron gallery door from within and hold the spear wall alone so every hostage escapes.",
+          resultText: "You shove the last weeping scribe through the postern stair, slam the heavy iron door behind them, and drop the oak crossbar on your own side. Alone in the burning gallery with drawn steel, {name} faces twenty advancing spears without taking a single step back.",
+          reward: {},
+          setFlag: {},
+          nextNode: "end_martyr"
         }
       ]
     },
@@ -2105,7 +2417,7 @@ const STORY = {
       title: "Eve of the Siege",
       image: "assets/images/loc_castle.webp",
       sound: "ambient",
-      text: "Parley ends without peace. By midnight, hundreds of watchfires ring the muddy slopes around Ironhold as freezing rain turns to sleet. Siege ladders lean against wet timber frames, and nervous men mutter prayers behind their shields. Whatever truth or steel you carry will be tested before sunrise.",
+      text: "Parley ends in smoke and betrayal. By midnight, hundreds of watchfires ring the muddy slopes around Ironhold as freezing rain turns to sleet. Siege ladders lean against wet timber frames, and nervous men mutter prayers behind their shields. Whatever truth or steel you carry will be tested before sunrise.",
       extraText: [
         {
           when: { flag: "soldiers_loyal" },
@@ -2130,6 +2442,18 @@ const STORY = {
         {
           when: { flag: "border_oath" },
           text: "Far out on the western ridge, signal lanterns flicker—riders from Ashwood Border Keep have marched through the sleet to stand at {name}'s call."
+        },
+        {
+          when: { flag: "web_spun" },
+          text: "Thanks to the conflicting midnight watchwords you fed both envoys, Vane's vanguard and Black Crow's raiders are already marching blind toward each other in the sleet."
+        },
+        {
+          when: { flag: "inner_advantage" },
+          text: "From the envoys' overlapping schedules, you know the exact twenty-minute blind window when the inner barbican winch stands unguarded."
+        },
+        {
+          when: { flag: "council_fractured" },
+          text: "Inside the fortress walls, the Eldest Steward's death has left the garrison command bitter and leaderless."
         },
         {
           when: { item: "smuggler_pass" },
@@ -2207,9 +2531,22 @@ const STORY = {
         {
           when: { flag: "wall_scouted" },
           text: "From your midnight climb, you remember the exact timber beam and winch rope pinning the eastern portcullis."
+        },
+        {
+          when: { flag: "inner_advantage" },
+          text: "The twenty-minute barbican blind window you deduced during parley opens right now—leaving the gatehouse command gallery wide open."
         }
       ],
       choices: [
+        {
+          id: "s3_02_adv",
+          label: "Exploit your inner gatehouse intelligence and seize the barbican winch room without a siege brawl.",
+          requires: { flag: "inner_advantage" },
+          resultText: "Timing the guard change to the heartbeat, you slip straight into the unguarded winch chamber, drop the iron pawl, and throw the inner archway wide open—breaking the entire siege line in a single bloodless stroke.",
+          reward: {},
+          setFlag: { raid_succeeded: true },
+          nextNode: "s3_03"
+        },
         {
           id: "s3_02_a",
           label: "Lead a relentless storm right through the burning gatehouse.",
@@ -2291,6 +2628,14 @@ const STORY = {
       text: "Ash drifts like snow across the broken flagstones of Ironhold's inner courtyard. Lord Vane stands grim-faced beside a dozen bleeding knights, while Black Crow's ragged survivors ring the opposite steps, blades still wet. Behind the shattered oak doors rests the empty iron throne of Valen—and every weary eye in the courtyard turns to you, {name}, waiting to see what you bring to this final hour.",
       extraText: [
         {
+          when: { flag: "steward_saved" },
+          text: "Beside the shattered oak doors stands the Eldest Steward you saved from poison, ready to witness whatever verdict you pronounce."
+        },
+        {
+          when: { flag: "web_spun" },
+          text: "Both armies stand half-broken from crashing straight into the midnight trap you spun—leaving neither warlord strong enough to challenge {name} alone."
+        },
+        {
           when: { flag: "treason_proof" },
           text: "With Lord Vane's sealed treason contract gripped in your hand, you hold the weapon that can shatter his entire northern command without spilling another drop of blood."
         },
@@ -2365,7 +2710,7 @@ const STORY = {
     },
 
     // ==========================================
-    // EARLY ALTERNATIVE ENDINGS (ACT III, IV & V)
+    // EARLY ALTERNATIVE ENDINGS (ACT III, IV, V & VI)
     // ==========================================
     end_exile: {
       ending: true,
@@ -2420,6 +2765,17 @@ const STORY = {
       image: "assets/images/loc_pass.webp",
       summaryReason: "Trading a dying kingdom's iron throne for honest steel and southern gold, you rode out of Black Pass as captain of the Gilded Company.",
       text: "Before winter melts off Ironhold's valley, the yellow-and-black banners of the Gilded Company already fly across sun-baked southern trade roads. Riding at Captain Varro's flank—and soon leading your own hundred lances—{name} never bends the knee to a council or king again. In Valen they remember a ghost who slipped through Black Pass; in the south, merchant princes pay chests of silver merely to keep your banner on their side."
+    },
+
+    end_martyr: {
+      ending: true,
+      endingId: "end_martyr",
+      badge: "The Last Stand",
+      title: "The Pyre of Parley",
+      hint: "Bar the burning gallery door during the betrayal at Ironhold's Council to buy the hostages' escape with your life.",
+      image: "assets/images/loc_castle.webp",
+      summaryReason: "When truce dissolved into slaughter, you barred the iron gallery door from within and stood alone so the unarmed could live.",
+      text: "They find your notched steel beside the melted iron crossbar long after the flames die down—and seven broken spear shafts scattered across the flagstones before you. Every elder, scribe, and kitchen child you pushed down the postern stair reaches the valley alive. When Ironhold's bells are finally cast anew, one name is carved into the bronze above every lord and king: {name}, who held the gallery door when every oath in Valen broke."
     },
 
     // ==========================================

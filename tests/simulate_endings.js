@@ -244,11 +244,11 @@ function runRoute(route) {
 }
 
 // --------------------------------------------------
-// 3. 14 Uçtan Uca Rota (5 Ana + 1 Gizli + 5 Erken Son + Act V Kara Geçit)
+// 3. 15 Uçtan Uca Rota (5 Ana + 1 Gizli + 6 Erken Son + Act VI Bıçaklar Konseyi)
 // --------------------------------------------------
 const ROUTES = [
   {
-    name: "1. Shadow Ending (INT + treason_proof + abbey_charter + Gilded Token)",
+    name: "1. Shadow Ending (INT + treason_proof + inner_advantage + steward_saved)",
     creation: ["merchant", "abbey", "brother"],
     choices: [
       "s1_01_a", "s1_02_b", "s1_03_b", "s1_04_a",
@@ -256,20 +256,21 @@ const ROUTES = [
       "s3_a1_a", "s3_a2_d", "s3_a3_march",
       "s4_01_kael", "s4_02a_shortcut", "s4_03a_seeker", "s4_04_march",
       "s5_01_c", "s5_02_proof", "s5_03_token", "s5_04_oath", "s5_05_a",
-      "s2_merge_charter", "s3_01_c", "s3_02_d", "s3_03_proof"
+      "s6_01_c", "s6_02_kael", "s6_03_int", "s6_04_charter", "s6_05_rally",
+      "s3_01_c", "s3_02_adv", "s3_03_proof"
     ],
     expectedEnding: "end_shadow",
     verify: (state) => {
       assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
       assert(state.items.includes("secret_letter"), "secret_letter should be awarded in s2_a3_b.");
       assert(state.items.includes("abbey_charter"), "abbey_charter should be awarded in s4_03a_seeker.");
-      assert(state.items.includes("gilded_token"), "gilded_token should be awarded in s5_02_proof.");
-      assert(Boolean(state.flags.mercs_bought), "mercs_bought should be set in s5_02_proof.");
-      assert(Boolean(state.flags.pass_mastered), "pass_mastered should be set in s5_03_token.");
+      assert(Boolean(state.flags.steward_saved), "steward_saved should be set in s6_02_kael.");
+      assert(Boolean(state.flags.inner_advantage), "inner_advantage should be set in s6_03_int.");
+      assert(Boolean(state.flags.raid_succeeded), "raid_succeeded should be set via s3_02_adv.");
     }
   },
   {
-    name: "2. Lord Ending via Family Seal (border_oath + ambitious third banner)",
+    name: "2. Lord Ending via Family Seal (council_fractured + ambitious third banner)",
     creation: ["lord", "guard", "banner"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_c", "s1_04_a",
@@ -277,17 +278,19 @@ const ROUTES = [
       "s3_a1_c", "s3_a2_c", "s3_a3_march",
       "s4_01_keep", "s4_02b_seal", "s4_03b_c", "s4_04_march",
       "s5_01_c", "s5_02_cha", "s5_03_token", "s5_04_decline", "s5_05_b",
-      "s2_merge_ambitious", "s3_01_c", "s3_02_b", "s3_03_seal"
+      "s6_01_b", "s6_02_watch", "s6_03_reject", "s6_04_ambitious", "s6_05_rally",
+      "s3_01_c", "s3_02_b", "s3_03_seal"
     ],
     expectedEnding: "end_lord",
     verify: (state) => {
       assert(state.items.includes("family_seal"), "family_seal must never be consumed.");
       assert(Boolean(state.flags.border_oath), "border_oath should be set in s4_02b_seal.");
-      assert(Boolean(state.flags.council_swayed), "council_swayed should be set in s2_merge_ambitious.");
+      assert(Boolean(state.flags.council_fractured), "council_fractured should be set in s6_02_watch.");
+      assert(Boolean(state.flags.council_swayed), "council_swayed should be set in s6_04_ambitious.");
     }
   },
   {
-    name: "3. Lord Ending via People Support (Black Crow + refugee aid at Black Pass)",
+    name: "3. Lord Ending via People Support (Black Crow + refugee aid + Steward Saved)",
     creation: ["merchant", "guard", "banner"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_b", "s1_04_b",
@@ -295,13 +298,14 @@ const ROUTES = [
       "s3_b1_b", "s3_b2_d", "s3_b3_inland",
       "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
       "s5_01_a", "s5_02_cha", "s5_03_token", "s5_04_decline", "s5_05_b",
-      "s2_merge_a", "s3_01_c", "s3_02_b", "s3_03_people"
+      "s6_01_c", "s6_02_kael", "s6_03_reject", "s6_04_a", "s6_05_rally",
+      "s3_01_c", "s3_02_b", "s3_03_people"
     ],
     expectedEnding: "end_lord",
     verify: (state) => {
       assert(!state.items.includes("gold_pouch"), "gold_pouch should be consumed after s1_03_b.");
       assert(Boolean(state.flags.people_support), "people_support should be set.");
-      assert(state.items.includes("smuggler_pass"), "smuggler_pass should be awarded in s3_b1_b.");
+      assert(Boolean(state.flags.steward_saved), "steward_saved should be set in s6_02_kael.");
     }
   },
   {
@@ -313,7 +317,8 @@ const ROUTES = [
       "s3_a1_b", "s3_a2_d", "s3_a3_march",
       "s4_01_keep", "s4_02b_combat", "s4_03b_c", "s4_04_march",
       "s5_01_c", "s5_02_duel", "s5_03_str", "s5_04_decline", "s5_05_a",
-      "s2_merge_c", "s3_01_a", "s3_02_a", "s3_03_raid"
+      "s6_01_c", "s6_02_watch", "s6_03_reject", "s6_04_c", "s6_05_slip",
+      "s3_01_a", "s3_02_a", "s3_03_raid"
     ],
     expectedEnding: "end_blade",
     verify: (state) => {
@@ -323,7 +328,7 @@ const ROUTES = [
     }
   },
   {
-    name: "5. Blade Ending via AGI (wanderer + goat ledge flank + harbor_intel)",
+    name: "5. Blade Ending via AGI (wanderer + goat ledge flank + AGI goblet save)",
     creation: ["hunter", "docks", "freedom"],
     choices: [
       "s1_01_b", "s1_02_a", "s1_03_c", "s1_04_b",
@@ -331,12 +336,13 @@ const ROUTES = [
       "s3_b1_a", "s3_b2_b", "s3_b3_inland",
       "s4_01_abbey", "s4_02a_agi", "s4_03a_safe", "s4_04_march",
       "s5_01_b", "s5_02_intel", "s5_03_flank", "s5_04_decline", "s5_05_a",
-      "s2_merge_c", "s3_01_b", "s3_02_c", "s3_03_raid"
+      "s6_01_c", "s6_02_agi", "s6_03_reject", "s6_04_c", "s6_05_slip",
+      "s3_01_b", "s3_02_c", "s3_03_raid"
     ],
     expectedEnding: "end_blade",
     verify: (state) => {
       assert(state.items.includes("smuggler_pass"), "wanderer should obtain smuggler_pass in s3_b1_a.");
-      assert(Boolean(state.flags.pass_flanked), "pass_flanked should be set in s5_01_b.");
+      assert(Boolean(state.flags.steward_saved), "steward_saved should be set via s6_02_agi.");
       assert(Boolean(state.flags.pass_mastered), "pass_mastered should be set in s5_03_flank.");
     }
   },
@@ -349,7 +355,8 @@ const ROUTES = [
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
       "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
       "s5_01_c", "s5_02_cold", "s5_03_run", "s5_04_decline", "s5_05_b",
-      "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
+      "s6_01_c", "s6_02_watch", "s6_03_reject", "s6_04_c", "s6_05_slip",
+      "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_balance"
   },
@@ -362,7 +369,8 @@ const ROUTES = [
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
       "s4_01_abbey", "s4_02a_wade", "s4_03a_safe", "s4_04_march",
       "s5_01_c", "s5_02_cold", "s5_03_run", "s5_04_decline", "s5_05_b",
-      "s2_merge_c", "s3_01_c", "s3_02_b", "s3_03_a"
+      "s6_01_c", "s6_02_watch", "s6_03_reject", "s6_04_c", "s6_05_slip",
+      "s3_01_c", "s3_02_b", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
     verify: (state) => {
@@ -380,7 +388,8 @@ const ROUTES = [
       "s3_b1_d", "s3_b2_d", "s3_b3_inland",
       "s4_01_keep", "s4_02b_safe", "s4_03b_c", "s4_04_march",
       "s5_01_c", "s5_02_cold", "s5_03_run", "s5_04_decline", "s5_05_b",
-      "s2_merge_c", "s3_01_c", "s3_02_d", "s3_03_a"
+      "s6_01_c", "s6_02_watch", "s6_03_reject", "s6_04_c", "s6_05_slip",
+      "s3_01_c", "s3_02_d", "s3_03_a"
     ],
     expectedEnding: "end_ashes",
     verify: (state) => {
@@ -388,7 +397,7 @@ const ROUTES = [
     }
   },
   {
-    name: "9. Secret Ending (Bloodless Dawn: Kael + Treason + Charter + Gilded + Council + Truce)",
+    name: "9. Secret Ending (Bloodless Dawn: Kael + Treason + Steward Saved + Council + Truce)",
     creation: ["lord", "abbey", "brother"],
     choices: [
       "s1_01_c", "s1_02_b", "s1_03_a", "s1_04_a",
@@ -396,18 +405,19 @@ const ROUTES = [
       "s3_a1_c", "s3_a2_d", "s3_a3_march",
       "s4_01_kael", "s4_02a_shortcut", "s4_03a_shortcut", "s4_04_march",
       "s5_01_c", "s5_02_proof", "s5_03_token", "s5_04_oath", "s5_05_b",
-      "s2_merge_d", "s3_01_c", "s3_02_b", "s3_03_charter"
+      "s6_01_a", "s6_02_kael", "s6_03_reject", "s6_04_steward", "s6_05_rally",
+      "s3_01_c", "s3_02_b", "s3_03_charter"
     ],
     expectedEnding: "end_dawn",
     verify: (state) => {
       assert(Boolean(state.flags.kael_alive), "kael_alive must be set.");
       assert(Boolean(state.flags.treason_proof), "treason_proof must be set.");
-      assert(Boolean(state.flags.council_swayed), "council_swayed must be set.");
+      assert(Boolean(state.flags.steward_saved), "steward_saved must be set.");
+      assert(Boolean(state.flags.council_swayed), "council_swayed must be set via s6_04_steward.");
       assert(Boolean(state.flags.truce_brokered), "truce_brokered must be set.");
       assert(state.items.includes("family_seal"), "family_seal must be preserved.");
       assert(state.items.includes("secret_letter"), "secret_letter must be carried.");
       assert(state.items.includes("abbey_charter"), "abbey_charter must be preserved.");
-      assert(state.items.includes("gilded_token"), "gilded_token should be carried.");
     }
   },
   {
@@ -486,6 +496,25 @@ const ROUTES = [
       assert(state.items.includes("gilded_token"), "gilded_token must be awarded in s5_02_gold.");
       assert(Boolean(state.flags.mercs_bought), "mercs_bought must be set in s5_02_gold.");
       assert(Boolean(state.flags.pass_mastered), "pass_mastered must be set in s5_03_token.");
+    }
+  },
+  {
+    name: "15. Early Ending 6: The Pyre of Parley (Double Agent + web_spun + Last Stand)",
+    creation: ["merchant", "docks", "freedom"],
+    choices: [
+      "s1_01_a", "s1_02_c", "s1_03_c", "s1_04_a",
+      "s2_a1_c", "s2_a2_c", "s2_a3_e",
+      "s3_b1_a", "s3_b2_d", "s3_b3_inland",
+      "s4_01_abbey", "s4_02a_wade", "s4_03a_int", "s4_04_march",
+      "s5_01_c", "s5_02_proof", "s5_03_token", "s5_04_oath", "s5_05_a",
+      "s6_01_c", "s6_02_int", "s6_03_agent", "s6_04_steward", "s6_05_martyr"
+    ],
+    expectedEnding: "end_martyr",
+    verify: (state) => {
+      assert(Boolean(state.flags.double_agent), "double_agent must be set.");
+      assert(Boolean(state.flags.web_spun), "web_spun must be set in s6_03_agent.");
+      assert(Boolean(state.flags.steward_saved), "steward_saved must be set in s6_02_int.");
+      assert(Boolean(state.flags.council_swayed), "council_swayed must be set in s6_04_steward.");
     }
   }
 ];
