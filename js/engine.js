@@ -1,8 +1,11 @@
 (function () {
-  const SCREENS = ["start-screen", "creation-screen", "prologue-screen", "map-screen", "game-screen", "ending-screen"];
+  const FULLSCREEN_SCREENS = ["start-screen", "game-screen", "ending-screen"];
+  const CENTERED_SCREENS = ["creation-screen", "prologue-screen", "map-screen"];
+
   const STORAGE_KEY = "crown_of_ashes_save_v1";
   const ENDINGS_CODEX_KEY = "crown_of_ashes_endings_v1";
   const ACHIEVEMENTS_KEY = "crown_of_ashes_achievements_v1";
+  const PREFS_KEY = "crown_of_ashes_prefs_v1";
 
   let audioCtx = null;
   let audioEnabled = false;
@@ -11,57 +14,61 @@
   let typewriterTimer = null;
   let typewriterFinishFn = null;
   let particleMode = "ember";
+  let textDisplayMode = "paged"; // "paged" | "full"
 
   // Paragraph-by-paragraph dialogue state
   let dialogueChunks = [];
   let currentChunkIndex = 0;
   let isCurrentChunkTyping = false;
 
+  // Abandon & Restart two-click confirmation state
+  let restartConfirmTimer = null;
+
   const ITEM_ICONS = {
-    master_dagger: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#d8e2ec" d="M11 2h3v3l-5 5-2-2z"/><path fill="#9fb3c8" d="M12 3h1v2l-4 4-1-1z"/><path fill="#f2b63d" d="M5 7l4 4-1 1-4-4z"/><path fill="#6e4226" d="M3 11l2 2-2 2-2-2z"/></svg>`,
-    hunter_cloak: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#3a5a40" d="M6 2h4l2 3 2 8H2l2-8z"/><path fill="#588157" d="M6 3h4l1 3 1 6H4l1-6z"/><rect x="7" y="5" width="2" height="2" fill="#f2b63d"/></svg>`,
-    gold_pouch: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#9c6238" d="M6 2h4v2H6zm-1 3h6l2 3v5l-2 2H5l-2-2V8z"/><rect x="7" y="8" width="2" height="3" fill="#f2b63d"/></svg>`,
-    family_seal: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#f2b63d" d="M5 3h6v3h2v6h-2v2H5v-2H3V6h2z"/><rect x="6" y="6" width="4" height="5" fill="#2c190e"/><rect x="7" y="7" width="2" height="3" fill="#ffd166"/></svg>`,
-    treason_proof: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#e6d5b8" d="M3 2h8l2 2v10H3z"/><path fill="#6e4226" d="M5 5h6v1H5zm0 3h5v1H5z"/><path fill="#b84a4a" d="M8 10h3v3H8z"/></svg>`,
-    secret_letter: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#f4e8d1" d="M2 4h12v8H2z"/><path fill="#c2b092" d="M3 5l5 4 5-4v1l-5 4-5-4z"/><rect x="7" y="7" width="2" height="2" fill="#b84a4a"/></svg>`,
-    default: `<svg viewBox="0 0 16 16" width="22" height="22" shape-rendering="crispEdges"><path fill="#f2b63d" d="M7 2h2v3h3v2H9v7H7V7H4V5h3z"/></svg>`
+    master_dagger: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#d8e2ec" d="M11 2h3v3l-5 5-2-2z"/><path fill="#9fb3c8" d="M12 3h1v2l-4 4-1-1z"/><path fill="#f2b63d" d="M5 7l4 4-1 1-4-4z"/><path fill="#6e4226" d="M3 11l2 2-2 2-2-2z"/></svg>`,
+    hunter_cloak: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#3a5a40" d="M6 2h4l2 3 2 8H2l2-8z"/><path fill="#588157" d="M6 3h4l1 3 1 6H4l1-6z"/><rect x="7" y="5" width="2" height="2" fill="#f2b63d"/></svg>`,
+    gold_pouch: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#9c6238" d="M6 2h4v2H6zm-1 3h6l2 3v5l-2 2H5l-2-2V8z"/><rect x="7" y="8" width="2" height="3" fill="#f2b63d"/></svg>`,
+    family_seal: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#f2b63d" d="M5 3h6v3h2v6h-2v2H5v-2H3V6h2z"/><rect x="6" y="6" width="4" height="5" fill="#2c190e"/><rect x="7" y="7" width="2" height="3" fill="#ffd166"/></svg>`,
+    treason_proof: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#e6d5b8" d="M3 2h8l2 2v10H3z"/><path fill="#6e4226" d="M5 5h6v1H5zm0 3h5v1H5z"/><path fill="#b84a4a" d="M8 10h3v3H8z"/></svg>`,
+    secret_letter: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#f4e8d1" d="M2 4h12v8H2z"/><path fill="#c2b092" d="M3 5l5 4 5-4v1l-5 4-5-4z"/><rect x="7" y="7" width="2" height="2" fill="#b84a4a"/></svg>`,
+    default: `<svg viewBox="0 0 16 16" width="20" height="20" shape-rendering="crispEdges"><path fill="#f2b63d" d="M7 2h2v3h3v2H9v7H7V7H4V5h3z"/></svg>`
   };
 
   const ITEM_LORE = {
     master_dagger: {
-      title: "Oathbreaker's Edge (Master Dagger)",
+      title: "Oathbreaker's Edge (Masterwork Dagger)",
       category: "PASSIVE +1 GEAR",
-      lore: "Forged in the lower wards from twice-folded river steel, balanced for silent draws in narrow alleys. Its pommel bears the filed-off crest of a disgraced royal bodyguard.",
+      lore: "Forged at the border from twice-folded river steel, balanced for silent draws in narrow alleys. Iron never lies, even when lords do.",
       effect: "Permanently adds +1 to close-quarters Combat checks without being consumed."
     },
     hunter_cloak: {
-      title: "Whisperweave Mantle (Hunter Cloak)",
+      title: "Whisperweave Mantle (Scout's Cloak)",
       category: "PASSIVE +1 GEAR",
-      lore: "Stitched from oil-treated wolf pelts and moss-dyed wool by borderland scouts. Rain beads off its shoulders while its hem swallows footsteps in brush and stone.",
+      lore: "Stitched from oil-treated wolf pelts and moss-dyed wool by royal foresters. Rain beads off its shoulders while its hem swallows footsteps in brush and stone.",
       effect: "Permanently adds +1 to stealth, pursuit, and Agility checks."
     },
     gold_pouch: {
-      title: "Sovereign's Purse (Gold Pouch)",
+      title: "Sovereign's Purse (Heavy Gold Pouch)",
       category: "CONSUMABLE",
-      lore: "Heavy minted crowns stamped before the succession war fractured the treasury. Coin still buys loose tongues and unbarred gates faster than steel.",
+      lore: "Heavy minted crowns stamped before King Aldric's death fractured the treasury. Coin still buys loose tongues and dry wagons faster than steel.",
       effect: "Spent once on Bribe or Aid choices to bypass resistance or win allies."
     },
     family_seal: {
-      title: "Signet of House Vane (Family Seal)",
+      title: "Exiled House Signet (Family Seal)",
       category: "STORY RELIC",
-      lore: "A tarnished silver ring engraved with the twin-tower sigil of an old border lineage. Magistrates and bannermen still recognize its wax impression.",
-      effect: "Preserved noble relic required to claim the rightful Lord ending."
+      lore: "A tarnished silver ring engraved with the ancient crest of your fallen house. Even in Ironhold's vaulted hall, elders still recognize its wax impression.",
+      effect: "Preserved noble relic required to claim ancient council rights and the Lord ending."
     },
     treason_proof: {
       title: "Blood-Stained Ledger (Treason Proof)",
       category: "STORY RELIC",
-      lore: "Coded supply manifests and signed writs tying high councilors to the border ambush. In the right hands, ink cuts deeper than a broadsword.",
-      effect: "Critical evidence required to seize the throne in the Shadow ending."
+      lore: "Coded supply manifests and signed writs tying Lord Vane to foreign mercenaries. In the right hands, ink cuts deeper than a broadsword.",
+      effect: "Critical evidence required to expose Lord Vane and claim the Shadow ending."
     },
     secret_letter: {
-      title: "Ciphered Missive (Secret Letter)",
+      title: "Ciphered Dispatch (Treason Letter)",
       category: "STORY RELIC",
-      lore: "A wax-sealed dispatch intercepted from royal couriers, written in the court's shadow cipher. Every line hints at a conspiracy reaching the inner keep.",
+      lore: "A black-wax dispatch intercepted from northern couriers, written in military shorthand. Every line proves a conspiracy reaching the siege of Ironhold.",
       effect: "Unlocks hidden intelligence dialogue and secret paths."
     }
   };
@@ -69,47 +76,47 @@
   const LORE_ARCHIVE = [
     {
       id: "lore_road",
-      title: "The Ash-Strewn King's Road",
+      title: "The Ironhold Trade Road",
       unlockWhen: () => true,
-      text: "Since the old King died without naming an undisputed heir, tax collectors vanished and mercenaries claimed the crossroads. Every mile toward the capital is weighed in steel or silver."
+      text: "Since King Aldric died without naming an undisputed heir, tax collectors vanished and deserters claimed the crossroads. Every mile toward Ironhold is weighed in steel or silver."
     },
     {
       id: "lore_crown",
-      title: "The Fractured Succession",
+      title: "The Fractured Realm of Valen",
       unlockWhen: (st) => (st.visitedNodes || []).length >= 2,
-      text: "King Aldric ruled for thirty winters through uneasy pacts between border lords and the capital guild. When his fever turned fatal, his inner council locked the citadel gates before the bells finished tolling."
+      text: "King Aldric ruled Valen for thirty winters through uneasy pacts between border lords and the Council. When his fever turned fatal, rival banners tore the realm apart."
     },
     {
       id: "lore_crow",
-      title: "The Black Crow Revolt",
+      title: "Black Crow & The Thornwood Revolt",
       unlockWhen: (st) =>
-        Boolean(st.flags.supported_crow || st.flags.convoy_burned) || (st.visitedNodes || []).length >= 3,
-      text: "Born from starving villagers and deserters, the Black Crow banners demand an end to noble levies. Some call them liberators of the common folk; others warn they will burn the granaries with the throne."
+        Boolean(st.flags.faction_crow || st.flags.convoy_burned) || (st.visitedNodes || []).length >= 3,
+      text: "Born from starving villagers and deserters in the Thornwood, Black Crow's banners demand an end to noble levies—though some warn their torches burn grain and tyrant alike."
     },
     {
       id: "lore_vane",
-      title: "House Vane & The Old Oaths",
+      title: "Lord Vane & The Northern March",
       unlockWhen: (st) =>
-        Boolean(st.flags.vane_ally || st.items.includes("family_seal")) || (st.visitedNodes || []).length >= 4,
-      text: "House Vane once guarded the northern passes until court intrigue stripped their lands. Loyalists whisper that a single true signet could still rally the border garrisons."
+        Boolean(st.flags.faction_vane || st.flags.treason_proof) || (st.visitedNodes || []).length >= 4,
+      text: "Lord Vane commands the iron-disciplined northern garrisons under the banner of order, yet dark whispers link his coin to the mercenaries who broke the border passes."
     },
     {
       id: "lore_throne",
-      title: "The Seat of Cinders",
+      title: "Ironhold, Seat of Cinders",
       unlockWhen: (st) => (st.visitedNodes || []).length >= 5 || loadUnlockedEndings().length > 0,
-      text: "Legend holds that the first crown was hammered from blackened iron cooled in funeral ash—a reminder that any ruler who forgets the realm's suffering rules only over cinders."
+      text: "Between the northern hosts and the forest rebels stands Ironhold—the last granite fortress that can crown a ruler for Valen or bury the kingdom in ash."
     }
   ];
 
   const ACHIEVEMENTS = [
-    { id: "first_steps", title: "Roadbound", desc: "Set foot onto the fractured realm's roads for the first time." },
-    { id: "armed_ready", title: "Quartermaster", desc: "Carry 3 or more relics or items in your pack at once." },
+    { id: "first_steps", title: "Roadbound", desc: "Set foot onto Valen's fractured roads for the first time." },
+    { id: "armed_ready", title: "Quartermaster", desc: "Carry 2 or more relics or items in your pack at once." },
     { id: "secret_keeper", title: "Whispers in Ink", desc: "Acquire treasonous evidence or ciphered royal correspondence." },
     { id: "unscathed", title: "Unscathed", desc: "Complete a full journey without failing a single attribute or combat check." },
     { id: "scarred_survivor", title: "Scarred Survivor", desc: "Endure 3 or more setbacks in a single run and still reach the end." },
     { id: "silver_tongue", title: "Silver Tongue", desc: "Reach a victory ending without entering a single combat duel." },
     { id: "ashes_to_ashes", title: "From the Pyre", desc: "Witness the realm fall to cinders in the Ashes ending." },
-    { id: "chronicler", title: "Keeper of Fates", desc: "Unlock all 5 endings in the Endings Codex." }
+    { id: "chronicler", title: "Keeper of Fates", desc: "Unlock all standard endings in the Endings Codex." }
   ];
 
   function createDefaultState() {
@@ -129,7 +136,7 @@
 
   const state = createDefaultState();
 
-  /* ---------------- STORAGE HELPERS ---------------- */
+  /* ---------------- STORAGE & PREFS HELPERS ---------------- */
   function isStorageAvailable() {
     try {
       const testKey = "__coa_test__";
@@ -142,6 +149,25 @@
   }
 
   const hasStorage = isStorageAvailable();
+
+  function loadPrefs() {
+    if (!hasStorage) return;
+    try {
+      const raw = localStorage.getItem(PREFS_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed.textDisplayMode === "full" || parsed.textDisplayMode === "paged") {
+        textDisplayMode = parsed.textDisplayMode;
+      }
+    } catch (e) {}
+  }
+
+  function savePrefs() {
+    if (!hasStorage) return;
+    try {
+      localStorage.setItem(PREFS_KEY, JSON.stringify({ textDisplayMode }));
+    } catch (e) {}
+  }
 
   function saveGame() {
     if (!hasStorage) return;
@@ -182,9 +208,13 @@
     } catch (e) {}
   }
 
-  function getEndingIds() {
-    return Object.entries(STORY.nodes || {})
-      .filter(([, node]) => Boolean(node.ending))
+  function getEndingEntries() {
+    return Object.entries(STORY.nodes || {}).filter(([, node]) => Boolean(node.ending));
+  }
+
+  function getStandardEndingIds() {
+    return getEndingEntries()
+      .filter(([, node]) => !node.secret)
       .map(([id]) => id);
   }
 
@@ -244,7 +274,7 @@
 
   function evaluateMidGameAchievements() {
     if ((state.visitedNodes || []).length >= 1) unlockAchievement("first_steps");
-    if ((state.items || []).length >= 3) unlockAchievement("armed_ready");
+    if ((state.items || []).length >= 2) unlockAchievement("armed_ready");
     if (state.items.includes("treason_proof") || state.items.includes("secret_letter")) {
       unlockAchievement("secret_keeper");
     }
@@ -262,8 +292,11 @@
     if (!isAshes && combatCount === 0) unlockAchievement("silver_tongue");
     if (isAshes) unlockAchievement("ashes_to_ashes");
 
-    const totalEndings = getEndingIds().length || 5;
-    if (loadUnlockedEndings().length >= totalEndings) unlockAchievement("chronicler");
+    const standardIds = getStandardEndingIds();
+    const unlocked = loadUnlockedEndings();
+    if (standardIds.length > 0 && standardIds.every((id) => unlocked.includes(id))) {
+      unlockAchievement("chronicler");
+    }
   }
 
   function showToast(eyebrow, title, desc) {
@@ -272,11 +305,22 @@
 
     const card = document.createElement("div");
     card.className = "toast-card";
-    card.innerHTML = `
-      <div class="toast-eyebrow">${eyebrow}</div>
-      <div class="toast-title">${title}</div>
-      <div class="toast-desc">${desc}</div>
-    `;
+
+    const eyebrowEl = document.createElement("div");
+    eyebrowEl.className = "toast-eyebrow";
+    eyebrowEl.textContent = eyebrow;
+
+    const titleEl = document.createElement("div");
+    titleEl.className = "toast-title";
+    titleEl.textContent = title;
+
+    const descEl = document.createElement("div");
+    descEl.className = "toast-desc";
+    descEl.textContent = desc;
+
+    card.appendChild(eyebrowEl);
+    card.appendChild(titleEl);
+    card.appendChild(descEl);
     container.appendChild(card);
 
     setTimeout(() => {
@@ -287,7 +331,7 @@
   }
 
   function refreshCodexButtons() {
-    const total = getEndingIds().length || 5;
+    const total = getEndingEntries().length || 5;
     const count = loadUnlockedEndings().length;
     const label = `Endings Codex (${count} / ${total})`;
     const startBtn = document.getElementById("btn-open-codex-start");
@@ -309,7 +353,18 @@
     }
   }
 
-  /* ---------------- BACKGROUND EMBER & ASH CANVAS ---------------- */
+  /* ---------------- SCENE-REACTIVE WEATHER & PARTICLE CANVAS ---------------- */
+  function detectParticleMode(sourceHint) {
+    const key = (sourceHint || "").toLowerCase();
+    if (key.includes("ashes")) return "ash";
+    if (key.includes("road")) return "rain";
+    if (key.includes("tavern")) return "hearth";
+    if (key.includes("forest")) return "mist";
+    if (key.includes("camp")) return "sparks";
+    if (key.includes("castle")) return "siege";
+    return "ember";
+  }
+
   function initParticleCanvas() {
     const canvas = document.getElementById("ambient-canvas");
     if (!canvas) return;
@@ -326,23 +381,36 @@
       height = canvas.height = window.innerHeight;
     });
 
-    const particles = Array.from({ length: 34 }, () => ({
+    const particles = Array.from({ length: 42 }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
       size: Math.random() < 0.6 ? 2 : 3,
-      speedY: 0.25 + Math.random() * 0.55,
-      driftX: (Math.random() - 0.5) * 0.4,
+      speedY: 0.3 + Math.random() * 0.65,
+      driftX: (Math.random() - 0.5) * 0.45,
       alpha: 0.25 + Math.random() * 0.55,
       phase: Math.random() * Math.PI * 2
     }));
 
     function tick() {
       ctx.clearRect(0, 0, width, height);
-      const isAsh = particleMode === "ash";
 
       particles.forEach((p) => {
         p.phase += 0.02;
-        if (isAsh) {
+
+        if (particleMode === "rain") {
+          p.y += p.speedY * 7.5;
+          p.x -= 1.35;
+          if (p.y > height + 12) {
+            p.y = -12;
+            p.x = Math.random() * (width + 120);
+          }
+          if (p.x < -20) p.x = width + 10;
+          ctx.fillStyle = `rgba(168, 198, 232, ${p.alpha * 0.42})`;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 7);
+          return;
+        }
+
+        if (particleMode === "ash") {
           p.y += p.speedY * 1.15;
           p.x += Math.sin(p.phase) * 0.45 + p.driftX;
           if (p.y > height + 10) {
@@ -351,6 +419,22 @@
           }
           ctx.fillStyle =
             p.size === 3 ? `rgba(195, 95, 95, ${p.alpha * 0.65})` : `rgba(185, 178, 172, ${p.alpha * 0.7})`;
+        } else if (particleMode === "mist") {
+          p.y -= p.speedY * 0.35;
+          p.x += Math.sin(p.phase) * 0.6 + 0.25;
+          if (p.y < -10) p.y = height + 10;
+          if (p.x > width + 10) p.x = -10;
+          ctx.fillStyle = `rgba(148, 206, 166, ${p.alpha * 0.48})`;
+        } else if (particleMode === "sparks" || particleMode === "siege") {
+          p.y -= p.speedY * 1.65;
+          p.x += Math.sin(p.phase) * 0.8 + 0.55;
+          if (p.y < -10) {
+            p.y = height + 10;
+            p.x = Math.random() * width;
+          }
+          if (p.x > width + 10) p.x = -10;
+          ctx.fillStyle =
+            p.size === 3 ? `rgba(240, 110, 62, ${p.alpha * 0.75})` : `rgba(242, 182, 61, ${p.alpha * 0.7})`;
         } else {
           p.y -= p.speedY;
           p.x += Math.sin(p.phase) * 0.35 + p.driftX;
@@ -360,6 +444,7 @@
           }
           ctx.fillStyle = `rgba(242, 182, 61, ${p.alpha * 0.65})`;
         }
+
         ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
       });
 
@@ -558,7 +643,7 @@
     } catch (e) {}
   }
 
-  /* ---------------- PARAGRAPH-BY-PARAGRAPH TYPEWRITER ENGINE ---------------- */
+  /* ---------------- DIALOGUE ENGINE (PAGED / FULL MODES) ---------------- */
   function cancelTypewriter() {
     if (typewriterTimer) {
       clearInterval(typewriterTimer);
@@ -585,11 +670,11 @@
 
     const chunks = [];
     rawParas.forEach((p) => {
-      if (p.length > 230) {
+      if (p.length > 220) {
         const sentences = p.match(/[^.!?]+[.!?]+(?:\s+|$)/g) || [p];
         let buf = "";
         sentences.forEach((s) => {
-          if ((buf + s).length > 210 && buf.trim()) {
+          if ((buf + s).length > 205 && buf.trim()) {
             chunks.push({ text: buf.trim(), isExtra: false });
             buf = s;
           } else {
@@ -617,17 +702,36 @@
     return chunks;
   }
 
+  function isDialogueComplete() {
+    if (textDisplayMode === "full") return true;
+    return currentChunkIndex >= dialogueChunks.length - 1 && !isCurrentChunkTyping;
+  }
+
   function updateChoicesReadiness() {
-    const isLast = currentChunkIndex >= dialogueChunks.length - 1;
     const choicesContainer = document.getElementById("choices-container");
     const lockHint = document.getElementById("choices-lock-hint");
     const prevBtn = document.getElementById("btn-prev-para");
+    const nextBtn = document.getElementById("btn-next-para");
     const skipBtn = document.getElementById("btn-skip-para");
     const counterEl = document.getElementById("para-counter");
     const promptEl = document.getElementById("dialogue-prompt-hint");
 
+    if (textDisplayMode === "full") {
+      counterEl.textContent = "Full";
+      prevBtn.classList.add("hidden");
+      nextBtn.classList.add("hidden");
+      skipBtn.classList.add("hidden");
+      choicesContainer.classList.remove("reading-hold");
+      lockHint.textContent = "Keys [1-4]";
+      promptEl.textContent = "Choose your action →";
+      promptEl.classList.add("done");
+      return;
+    }
+
+    const isLast = currentChunkIndex >= dialogueChunks.length - 1;
     counterEl.textContent = `${currentChunkIndex + 1} / ${dialogueChunks.length}`;
     prevBtn.classList.toggle("hidden", currentChunkIndex <= 0);
+    nextBtn.classList.toggle("hidden", isLast && !isCurrentChunkTyping);
     skipBtn.classList.toggle("hidden", isLast && !isCurrentChunkTyping);
 
     if (isLast && !isCurrentChunkTyping) {
@@ -639,13 +743,39 @@
       choicesContainer.classList.add("reading-hold");
       lockHint.textContent = "Read scene first";
       promptEl.textContent = isCurrentChunkTyping
-        ? "Click or press [Space] to complete ▼"
-        : "Click or press [Space] for next ▼";
+        ? "Click, [Space], or [↓] to complete ▼"
+        : "Click, [Space], or [↓] for next ▼";
       promptEl.classList.remove("done");
     }
   }
 
+  function renderFullDialogue() {
+    cancelTypewriter();
+    currentChunkIndex = dialogueChunks.length - 1;
+    const bodyEl = document.getElementById("scene-text");
+    bodyEl.className = "dialogue-body";
+    bodyEl.innerHTML = "";
+
+    dialogueChunks.forEach((chunk) => {
+      const p = document.createElement("p");
+      if (chunk.isExtra) p.className = "dialogue-extra-para";
+      p.textContent = chunk.text;
+      bodyEl.appendChild(p);
+    });
+
+    const echoEl = document.getElementById("scene-echo-whisper");
+    if (echoEl && echoEl.dataset.whisper) {
+      echoEl.classList.remove("hidden");
+    }
+    updateChoicesReadiness();
+  }
+
   function renderDialogueChunk(index, instant = false) {
+    if (textDisplayMode === "full") {
+      renderFullDialogue();
+      return;
+    }
+
     cancelTypewriter();
     currentChunkIndex = Math.max(0, Math.min(dialogueChunks.length - 1, index));
     const chunk = dialogueChunks[currentChunkIndex];
@@ -697,10 +827,11 @@
         cancelTypewriter();
         completeNow();
       }
-    }, 16);
+    }, 15);
   }
 
   function advanceDialogue() {
+    if (textDisplayMode === "full") return false;
     if (isCurrentChunkTyping) {
       finishCurrentChunkTyping();
       return true;
@@ -713,9 +844,23 @@
     return false;
   }
 
+  function rewindDialogue() {
+    if (textDisplayMode === "full") return false;
+    if (currentChunkIndex > 0) {
+      playTone("click");
+      renderDialogueChunk(currentChunkIndex - 1, true);
+      return true;
+    }
+    return false;
+  }
+
   function skipToFinalDialogue() {
     cancelTypewriter();
-    renderDialogueChunk(dialogueChunks.length - 1, true);
+    if (textDisplayMode === "full") {
+      renderFullDialogue();
+    } else {
+      renderDialogueChunk(dialogueChunks.length - 1, true);
+    }
   }
 
   /* ---------------- UI & NAVIGATION ---------------- */
@@ -723,23 +868,26 @@
     cancelTypewriter();
     activeScreen = screenId;
     const centeredShell = document.getElementById("centered-shell");
-    const gameScreen = document.getElementById("game-screen");
+    const isFullscreen = FULLSCREEN_SCREENS.includes(screenId);
 
-    if (screenId === "game-screen") {
-      document.body.classList.add("in-cockpit");
+    document.body.classList.toggle("in-fullscreen", isFullscreen);
+
+    FULLSCREEN_SCREENS.forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle("hidden", id !== screenId);
+    });
+
+    if (isFullscreen) {
       centeredShell.classList.add("hidden");
-      gameScreen.classList.remove("hidden");
     } else {
-      document.body.classList.remove("in-cockpit");
-      gameScreen.classList.add("hidden");
       centeredShell.classList.remove("hidden");
-      SCREENS.filter((id) => id !== "game-screen").forEach((id) => {
+      CENTERED_SCREENS.forEach((id) => {
         const el = document.getElementById(id);
         if (el) el.classList.toggle("hidden", id !== screenId);
       });
     }
 
-    if (screenId !== "ending-screen") {
+    if (screenId !== "ending-screen" && screenId !== "game-screen") {
       particleMode = "ember";
     }
     if (screenId === "start-screen" || screenId === "creation-screen" || screenId === "prologue-screen") {
@@ -769,7 +917,7 @@
     return {
       title: baseName,
       category: "STORY RELIC",
-      lore: "A weathered relic carried along the fractured roads of the realm. Its true worth reveals itself when oaths are tested.",
+      lore: "A weathered relic carried along the fractured roads of Valen. Its true worth reveals itself when oaths are tested.",
       effect: "Key item or situational advantage during your journey."
     };
   }
@@ -813,10 +961,19 @@
     (CREATION.steps || []).forEach((step, stepIdx) => {
       const opts = step.options || [];
       if (opts.length === 0) return;
-      let chosen = opts.find((o) => o.stats && (o.stats[preset.targetStat] || 0) > 0);
-      if (!chosen) {
-        chosen = opts[stepIdx % opts.length];
-      }
+
+      // Pick the option offering the highest bonus in preset.targetStat
+      let bestOpt = null;
+      let bestScore = 0;
+      opts.forEach((o) => {
+        const val = o.stats?.[preset.targetStat] || 0;
+        if (val > bestScore) {
+          bestScore = val;
+          bestOpt = o;
+        }
+      });
+
+      const chosen = bestOpt || opts[stepIdx % opts.length];
       state.creationAnswers[step.id] = chosen.id;
 
       const stepCards = document.querySelectorAll(`.option-card[data-step-id="${step.id}"]`);
@@ -987,6 +1144,11 @@
   }
 
   /* ---------------- PROLOGUE & ACT MAP TRANSITION ---------------- */
+  function getActGroup(actLabel) {
+    if (!actLabel || typeof actLabel !== "string") return "";
+    return actLabel.split("·")[0].trim();
+  }
+
   function showPrologueScreen() {
     document.getElementById("prologue-title").textContent = interpolateText(STORY.prologueTitle || "The Broken Realm");
     document.getElementById("prologue-text").textContent = interpolateText(STORY.prologue || "");
@@ -994,21 +1156,21 @@
   }
 
   function showMapTransitionScreen(nextActLabel, onContinue) {
-    const normalized = (nextActLabel || "").toLowerCase();
+    const actGroup = getActGroup(nextActLabel).toLowerCase();
     let stageIndex = 1;
-    if (normalized.includes("iii") || normalized.includes("3") || normalized.includes("castle")) {
+    if (actGroup.includes("iii") || actGroup.includes("3")) {
       stageIndex = 2;
-    } else if (normalized.includes("ii") || normalized.includes("2")) {
+    } else if (actGroup.includes("ii") || actGroup.includes("2")) {
       stageIndex = 1;
     }
 
     document.getElementById("map-act-eyebrow").textContent = "Realm March";
-    document.getElementById("map-title").textContent = nextActLabel || "Onward Into the Realm";
+    document.getElementById("map-title").textContent = getActGroup(nextActLabel) || "Onward Into Valen";
 
     const stops = [
-      { marker: "I", name: "King's Road" },
+      { marker: "I", name: "Oakhaven Road" },
       { marker: "II", name: "War Camps" },
-      { marker: "III", name: "Ashen Citadel" }
+      { marker: "III", name: "Ironhold" }
     ];
 
     const visual = document.getElementById("map-route-visual");
@@ -1016,13 +1178,22 @@
     stops.forEach((s, i) => {
       const box = document.createElement("div");
       box.className = `map-stop${i < stageIndex ? " visited" : i === stageIndex ? " current" : ""}`;
-      box.innerHTML = `<span class="map-stop-marker">${i < stageIndex ? "✔" : i === stageIndex ? "⚔" : s.marker}</span><span>${s.name}</span>`;
+
+      const markerSpan = document.createElement("span");
+      markerSpan.className = "map-stop-marker";
+      markerSpan.textContent = i < stageIndex ? "✔" : i === stageIndex ? "⚔" : s.marker;
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = s.name;
+
+      box.appendChild(markerSpan);
+      box.appendChild(nameSpan);
       visual.appendChild(box);
     });
 
     const dispatches = {
-      1: `Smoke rises along the borderlands as ${state.name || "Wanderer"} leaves the tavern rumors behind. Ahead lie armed encampments, wary scouts, and oaths that can no longer be unspoken.`,
-      2: `The high towers of the Ashen Citadel loom against a bruised sky. Every coin spent, scar earned, and secret carried now converges before the throne room gates.`
+      1: `Smoke rises along the borderlands as ${state.name || "Wanderer"} leaves the Oakhaven square behind. Ahead lie armed encampments, wary scouts, and oaths that can no longer be unspoken.`,
+      2: `The granite bastions of Ironhold loom against a bruised sky. Every coin spent, scar earned, and secret carried now converges before the fortress gates.`
     };
     document.getElementById("map-text").textContent = dispatches[stageIndex] || dispatches[1];
 
@@ -1033,6 +1204,7 @@
     };
 
     showScreen("map-screen");
+    particleMode = "rain";
     updateAmbientSound("road");
   }
 
@@ -1107,7 +1279,7 @@
       statsEl.appendChild(pill);
     });
 
-    // 6-slot pixel inventory grid in bottom-left dock
+    // 6-slot compact pixel inventory grid directly beneath Attributes
     const itemsEl = document.getElementById("hud-items");
     itemsEl.innerHTML = "";
     const TOTAL_SLOTS = 6;
@@ -1139,7 +1311,10 @@
       } else {
         const emptySlot = document.createElement("div");
         emptySlot.className = "gear-slot empty";
-        emptySlot.innerHTML = `<span class="gear-empty-dot">·</span>`;
+        const dot = document.createElement("span");
+        dot.className = "gear-empty-dot";
+        dot.textContent = "·";
+        emptySlot.appendChild(dot);
         itemsEl.appendChild(emptySlot);
       }
     }
@@ -1230,15 +1405,29 @@
 
     const visitCount = (state.visitedNodes || []).length;
     if (visitCount === 1) {
-      return "Echo of Past Fates: A strange déjà vu prickles at your neck—you have walked this dusty road before.";
+      return "Echo of Past Fates: A strange déjà vu prickles at your neck—you have walked this muddy road before.";
     }
     if ((node.image || "").includes("castle") && unlocked.includes("end_ashes")) {
-      return "Echo of Past Fates: The scent of cold ash lingers between the stones, as if another traveler once knelt here in ruin.";
+      return "Echo of Past Fates: The scent of cold ash lingers between Ironhold's stones, as if another traveler once knelt here in ruin.";
     }
     if ((node.image || "").includes("tavern") && unlocked.includes("end_shadow")) {
       return "Echo of Past Fates: Every candlelit corner reminds you that crowns are often won in whispers rather than steel.";
     }
     return "";
+  }
+
+  function resetCenterBoxToNarrativeMode() {
+    const dialogueBox = document.getElementById("scene-content");
+    const narrativeView = document.getElementById("dialogue-narrative-view");
+    const resultBox = document.getElementById("result-box");
+    const controlsEl = document.getElementById("dialogue-controls");
+    const choicesPanel = document.getElementById("cockpit-choices-panel");
+
+    dialogueBox.classList.remove("outcome-mode", "is-success", "is-fail", "is-neutral");
+    resultBox.classList.add("hidden");
+    narrativeView.classList.remove("hidden");
+    controlsEl.classList.remove("hidden");
+    choicesPanel.classList.remove("is-hidden-for-outcome");
   }
 
   function renderNodeContent(targetId, node) {
@@ -1255,7 +1444,10 @@
 
     renderHud();
     clearHudHighlights();
+    resetCenterBoxToNarrativeMode();
+
     setFrameImage("scene-image", node.image, document.getElementById("scene-backdrop"));
+    particleMode = detectParticleMode(node.image || node.act);
     updateAmbientSound(node.image || node.act);
 
     const actEl = document.getElementById("scene-act");
@@ -1272,10 +1464,8 @@
     dialogueChunks = splitIntoDialogueChunks(node.text, node.extraText);
     renderDialogueChunk(0);
 
-    const resultBox = document.getElementById("result-box");
     const choicesContainer = document.getElementById("choices-container");
     document.getElementById("choices-dock-label").textContent = "Your Decision";
-    resultBox.classList.add("hidden");
     choicesContainer.classList.remove("hidden");
     choicesContainer.innerHTML = "";
 
@@ -1349,7 +1539,7 @@
       btn.addEventListener("blur", clearHudHighlights);
 
       btn.addEventListener("click", () => {
-        if (currentChunkIndex < dialogueChunks.length - 1 || isCurrentChunkTyping) {
+        if (!isDialogueComplete()) {
           skipToFinalDialogue();
           return;
         }
@@ -1377,29 +1567,31 @@
       return;
     }
 
-    const previousAct = state.lastAct;
-    const nextAct = node.act || null;
-    if (!options.skipMap && previousAct && nextAct && previousAct !== nextAct) {
-      state.lastAct = nextAct;
+    const previousActGroup = getActGroup(state.lastAct);
+    const nextActLabel = node.act || null;
+    const nextActGroup = getActGroup(nextActLabel);
+
+    if (!options.skipMap && previousActGroup && nextActGroup && previousActGroup !== nextActGroup) {
+      state.lastAct = nextActLabel;
       saveGame();
-      showMapTransitionScreen(nextAct, () => renderNodeContent(targetId, node));
+      showMapTransitionScreen(nextActLabel, () => renderNodeContent(targetId, node));
       return;
     }
 
-    if (nextAct) {
-      state.lastAct = nextAct;
+    if (nextActLabel) {
+      state.lastAct = nextActLabel;
     }
     renderNodeContent(targetId, node);
   }
 
   function showResultCard({ variant, badgeText, bodyText, outcomeBranch, changes, nextNode }) {
-    skipToFinalDialogue();
+    cancelTypewriter();
     clearHudHighlights();
 
-    document.getElementById("choices-dock-label").textContent = "Consequence";
-    document.getElementById("choices-lock-hint").textContent = "[Enter]";
-
-    const choicesContainer = document.getElementById("choices-container");
+    const dialogueBox = document.getElementById("scene-content");
+    const narrativeView = document.getElementById("dialogue-narrative-view");
+    const controlsEl = document.getElementById("dialogue-controls");
+    const choicesPanel = document.getElementById("cockpit-choices-panel");
     const resultBox = document.getElementById("result-box");
     const badge = document.getElementById("result-badge");
     const text = document.getElementById("result-text");
@@ -1407,9 +1599,13 @@
     const spentEl = document.getElementById("result-spent");
     const continueBtn = document.getElementById("btn-result-continue");
 
-    choicesContainer.classList.add("hidden");
-    resultBox.classList.remove("hidden", "is-success", "is-fail", "is-neutral");
-    resultBox.classList.add(variant);
+    narrativeView.classList.add("hidden");
+    controlsEl.classList.add("hidden");
+    choicesPanel.classList.add("is-hidden-for-outcome");
+
+    dialogueBox.classList.remove("is-success", "is-fail", "is-neutral");
+    dialogueBox.classList.add("outcome-mode", variant);
+    resultBox.classList.remove("hidden");
 
     badge.textContent = badgeText;
     text.textContent = interpolateText(bodyText);
@@ -1426,7 +1622,7 @@
       });
     }
     if (rewards.length) {
-      rewardEl.textContent = rewards.join(" | ");
+      rewardEl.textContent = rewards.join("  |  ");
       rewardEl.classList.remove("hidden");
     } else {
       rewardEl.textContent = "";
@@ -1533,11 +1729,28 @@
     const candidates = (ENDING_RULES || []).filter((r) => !r.default && r.id !== achievedId);
     for (const rule of candidates) {
       const targetNode = STORY.nodes[rule.id];
-      if (targetNode && targetNode.hint) {
+      if (targetNode && !targetNode.secret && targetNode.hint) {
         return `Another fate lingered within reach (${targetNode.badge || targetNode.title}): ${targetNode.hint}`;
       }
     }
     return "";
+  }
+
+  function buildShareableSummaryText(node) {
+    const statLine = Object.entries(LABELS.stats)
+      .map(([k, label]) => `${label.slice(0, 3).toUpperCase()} ${state.stats[k]}`)
+      .join(" | ");
+    const gearLine = state.items.length
+      ? state.items.map((id) => LABELS.items[id] || id).join(", ")
+      : "None";
+    return [
+      `CROWN OF ASHES — ${node.badge || "Ending"}`,
+      `Traveler: ${state.name || "Wanderer"}`,
+      `Fate: ${interpolateText(node.title)}`,
+      `Attributes: ${statLine}`,
+      `Relics: ${gearLine}`,
+      `Verdict: ${interpolateText(node.summaryReason || "")}`
+    ].join("\n");
   }
 
   function renderEnding(node, effectiveEndingId) {
@@ -1550,7 +1763,7 @@
     updateAmbientSound(isAshes ? "ashes" : "castle");
     playTone(isAshes ? "ending_ashes" : "ending");
 
-    setFrameImage("ending-image", node.image);
+    setFrameImage("ending-image", node.image, document.getElementById("ending-backdrop"));
     document.getElementById("ending-badge").textContent = node.badge || "Ending";
     document.getElementById("ending-title").textContent = interpolateText(node.title);
     document.getElementById("ending-text").textContent = interpolateText(node.text);
@@ -1560,7 +1773,10 @@
     summaryStatsEl.innerHTML = "";
     Object.entries(LABELS.stats).forEach(([k, label]) => {
       const li = document.createElement("li");
-      li.innerHTML = `<span>${label}</span><strong>${state.stats[k]}</strong>`;
+      li.textContent = `${label.slice(0, 3).toUpperCase()}: `;
+      const strong = document.createElement("strong");
+      strong.textContent = String(state.stats[k]);
+      li.appendChild(strong);
       summaryStatsEl.appendChild(li);
     });
 
@@ -1603,6 +1819,20 @@
       untakenBox.classList.add("hidden");
     }
 
+    const copyBtn = document.getElementById("btn-copy-summary");
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        playTone("click");
+        const summaryText = buildShareableSummaryText(node);
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(summaryText);
+            showToast("Chronicle Copied", "Journey Summary", "Copied to clipboard for sharing.");
+          }
+        } catch (e) {}
+      };
+    }
+
     refreshCodexButtons();
   }
 
@@ -1610,31 +1840,55 @@
   function renderOathCompass() {
     const box = document.getElementById("oath-compass-box");
     if (!box) return;
+    box.innerHTML = "";
 
     let orderVsRevolt = 50;
-    if (state.flags.supported_crow) orderVsRevolt += 25;
-    if (state.flags.convoy_burned) orderVsRevolt += 20;
-    if (state.flags.vane_ally) orderVsRevolt -= 25;
-    if (state.items.includes("family_seal")) orderVsRevolt -= 10;
+    if (state.flags.faction_crow) orderVsRevolt += 25;
+    if (state.flags.people_support) orderVsRevolt += 15;
+    if (state.flags.convoy_burned) orderVsRevolt += 10;
+    if (state.flags.faction_vane) orderVsRevolt -= 25;
+    if (state.items.includes("family_seal")) orderVsRevolt -= 12;
     orderVsRevolt = Math.max(8, Math.min(92, orderVsRevolt));
 
     let mercyVsSteel = 50;
     const combatCount = (state.history || []).filter((h) => h.isCombat).length;
-    mercyVsSteel += combatCount * 15;
-    if (state.flags.convoy_burned) mercyVsSteel += 15;
-    if (state.stats.cha >= 5) mercyVsSteel -= 15;
+    mercyVsSteel += combatCount * 14;
+    if (state.flags.raid_succeeded) mercyVsSteel += 12;
+    if (state.flags.convoy_burned) mercyVsSteel += 10;
+    if (state.flags.truce_brokered) mercyVsSteel -= 18;
+    if (state.flags.council_swayed) mercyVsSteel -= 14;
+    if (state.flags.kael_alive) mercyVsSteel -= 12;
     mercyVsSteel = Math.max(8, Math.min(92, mercyVsSteel));
 
-    box.innerHTML = `
-      <div class="compass-row">
-        <div class="compass-labels"><span>Crown &amp; Lineage</span><span>People &amp; Revolt</span></div>
-        <div class="compass-track"><div class="compass-marker" style="left: ${orderVsRevolt}%"></div></div>
-      </div>
-      <div class="compass-row">
-        <div class="compass-labels"><span>Diplomacy &amp; Guile</span><span>Steel &amp; Ruthlessness</span></div>
-        <div class="compass-track"><div class="compass-marker" style="left: ${mercyVsSteel}%"></div></div>
-      </div>
-    `;
+    const axes = [
+      { left: "Crown & Lineage", right: "People & Revolt", pct: orderVsRevolt },
+      { left: "Diplomacy & Mercy", right: "Steel & Force", pct: mercyVsSteel }
+    ];
+
+    axes.forEach((axis) => {
+      const row = document.createElement("div");
+      row.className = "compass-row";
+
+      const labels = document.createElement("div");
+      labels.className = "compass-labels";
+      const leftSpan = document.createElement("span");
+      leftSpan.textContent = axis.left;
+      const rightSpan = document.createElement("span");
+      rightSpan.textContent = axis.right;
+      labels.appendChild(leftSpan);
+      labels.appendChild(rightSpan);
+
+      const track = document.createElement("div");
+      track.className = "compass-track";
+      const marker = document.createElement("div");
+      marker.className = "compass-marker";
+      marker.style.left = `${axis.pct}%`;
+      track.appendChild(marker);
+
+      row.appendChild(labels);
+      row.appendChild(track);
+      box.appendChild(row);
+    });
   }
 
   function switchChronicleTab(tabName) {
@@ -1667,13 +1921,26 @@
               ? "outcome-fail"
               : "outcome-neutral";
         item.className = `chronicle-entry ${outcomeClass}`;
-        item.innerHTML = `
-          <div class="chronicle-meta">
-            <span>${idx + 1}. ${entry.sceneTitle || entry.nodeId}</span>
-            <span class="chronicle-outcome">${entry.outcome || "neutral"}</span>
-          </div>
-          <p class="chronicle-choice">${entry.choiceLabel}</p>
-        `;
+
+        const meta = document.createElement("div");
+        meta.className = "chronicle-meta";
+
+        const sceneSpan = document.createElement("span");
+        sceneSpan.textContent = `${idx + 1}. ${entry.sceneTitle || entry.nodeId}`;
+
+        const outcomeSpan = document.createElement("span");
+        outcomeSpan.className = "chronicle-outcome";
+        outcomeSpan.textContent = entry.outcome || "neutral";
+
+        meta.appendChild(sceneSpan);
+        meta.appendChild(outcomeSpan);
+
+        const choiceP = document.createElement("p");
+        choiceP.className = "chronicle-choice";
+        choiceP.textContent = entry.choiceLabel;
+
+        item.appendChild(meta);
+        item.appendChild(choiceP);
         listEl.appendChild(item);
       });
     }
@@ -1684,13 +1951,25 @@
       const unlocked = entry.unlockWhen(state);
       const card = document.createElement("div");
       card.className = `codex-card ${unlocked ? "unlocked" : "locked"}`;
-      card.innerHTML = `
-        <div class="codex-card-header">
-          <span class="codex-badge">${unlocked ? "Chronicle Entry" : "Undiscovered"}</span>
-        </div>
-        <h4 class="codex-title">${unlocked ? entry.title : "Locked Lore Fragment"}</h4>
-        <p class="codex-desc">${unlocked ? entry.text : "Explore further across the realm to uncover this history."}</p>
-      `;
+
+      const header = document.createElement("div");
+      header.className = "codex-card-header";
+      const badge = document.createElement("span");
+      badge.className = "codex-badge";
+      badge.textContent = unlocked ? "Chronicle Entry" : "Undiscovered";
+      header.appendChild(badge);
+
+      const title = document.createElement("h4");
+      title.className = "codex-title";
+      title.textContent = unlocked ? entry.title : "Locked Lore Fragment";
+
+      const desc = document.createElement("p");
+      desc.className = "codex-desc";
+      desc.textContent = unlocked ? entry.text : "Explore further across Valen to uncover this history.";
+
+      card.appendChild(header);
+      card.appendChild(title);
+      card.appendChild(desc);
       loreEl.appendChild(card);
     });
 
@@ -1701,13 +1980,25 @@
       const isUnlocked = unlockedAchs.includes(ach.id);
       const card = document.createElement("div");
       card.className = `codex-card ${isUnlocked ? "unlocked" : "locked"}`;
-      card.innerHTML = `
-        <div class="codex-card-header">
-          <span class="codex-badge">${isUnlocked ? "★ Unlocked" : "Locked"}</span>
-        </div>
-        <h4 class="codex-title">${ach.title}</h4>
-        <p class="codex-desc">${ach.desc}</p>
-      `;
+
+      const header = document.createElement("div");
+      header.className = "codex-card-header";
+      const badge = document.createElement("span");
+      badge.className = "codex-badge";
+      badge.textContent = isUnlocked ? "★ Unlocked" : "Locked";
+      header.appendChild(badge);
+
+      const title = document.createElement("h4");
+      title.className = "codex-title";
+      title.textContent = ach.title;
+
+      const desc = document.createElement("p");
+      desc.className = "codex-desc";
+      desc.textContent = ach.desc;
+
+      card.appendChild(header);
+      card.appendChild(title);
+      card.appendChild(desc);
       achEl.appendChild(card);
     });
 
@@ -1716,32 +2007,54 @@
   }
 
   function openCodexModal() {
-    const endingIds = getEndingIds();
+    const endingEntries = getEndingEntries();
     const unlocked = loadUnlockedEndings();
     const titleEl = document.getElementById("codex-modal-title");
-    titleEl.textContent = `Endings Codex (${unlocked.length} / ${endingIds.length})`;
+    titleEl.textContent = `Endings Codex (${unlocked.length} / ${endingEntries.length})`;
 
     const listEl = document.getElementById("codex-list");
     listEl.innerHTML = "";
 
-    endingIds.forEach((eid) => {
-      const node = STORY.nodes[eid];
+    endingEntries.forEach(([eid, node]) => {
       const effectiveId = node.endingId || eid;
       const isUnlocked = unlocked.includes(eid) || unlocked.includes(effectiveId);
+      const isSecret = Boolean(node.secret);
 
       const card = document.createElement("div");
-      card.className = `codex-card ${isUnlocked ? "unlocked" : "locked"}`;
-      card.innerHTML = `
-        <div class="codex-card-header">
-          <span class="codex-badge">${isUnlocked ? node.badge || "Unlocked" : "???"}</span>
-        </div>
-        <h4 class="codex-title">${isUnlocked ? interpolateText(node.title) : "Locked Ending"}</h4>
-        <p class="codex-desc">${
-          isUnlocked
-            ? interpolateText(node.summaryReason || "")
-            : node.hint || "Walk another path to uncover this fate."
-        }</p>
-      `;
+      if (isUnlocked && isSecret) {
+        card.className = "codex-card unlocked prismatic";
+      } else {
+        card.className = `codex-card ${isUnlocked ? "unlocked" : "locked"}`;
+      }
+
+      const header = document.createElement("div");
+      header.className = "codex-card-header";
+      const badge = document.createElement("span");
+      badge.className = "codex-badge";
+      badge.textContent = isUnlocked ? node.badge || "Unlocked" : "???";
+      header.appendChild(badge);
+
+      const title = document.createElement("h4");
+      title.className = "codex-title";
+      title.textContent = isUnlocked
+        ? interpolateText(node.title)
+        : isSecret
+          ? "Secret Fate"
+          : "Locked Ending";
+
+      const desc = document.createElement("p");
+      desc.className = "codex-desc";
+      if (isUnlocked) {
+        desc.textContent = interpolateText(node.summaryReason || "");
+      } else if (isSecret) {
+        desc.textContent = "???";
+      } else {
+        desc.textContent = node.hint || "Walk another path to uncover this fate.";
+      }
+
+      card.appendChild(header);
+      card.appendChild(title);
+      card.appendChild(desc);
       listEl.appendChild(card);
     });
 
@@ -1750,7 +2063,20 @@
 
   const MODAL_IDS = ["pause-menu-modal", "how-to-play-modal", "chronicle-modal", "item-lore-modal", "codex-modal"];
 
+  function resetRestartButtonState() {
+    if (restartConfirmTimer) {
+      clearTimeout(restartConfirmTimer);
+      restartConfirmTimer = null;
+    }
+    const restartBtn = document.getElementById("btn-menu-restart");
+    if (restartBtn) {
+      restartBtn.dataset.armed = "0";
+      restartBtn.textContent = "Abandon & Restart";
+    }
+  }
+
   function closeAllModals() {
+    resetRestartButtonState();
     MODAL_IDS.forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.add("hidden");
@@ -1851,28 +2177,34 @@
       document.getElementById("storage-warning").classList.remove("hidden");
     }
 
+    loadPrefs();
     initParticleCanvas();
     initDebugDrawer();
 
-    setFrameImage("cover-image", "assets/images/bg_cover.webp");
+    setFrameImage("cover-image", "assets/images/bg_cover.webp", document.getElementById("cover-backdrop"));
     setFrameImage("creation-image", "assets/images/ch_create.webp");
     refreshContinueButton();
     refreshCodexButtons();
+    showScreen("start-screen");
 
     document.getElementById("player-name-input").addEventListener("input", updateCreationPreview);
 
     // Dialogue box interactions
     document.getElementById("scene-content").addEventListener("click", (e) => {
       if (e.target.closest("button")) return;
+      const resultBox = document.getElementById("result-box");
+      if (resultBox && !resultBox.classList.contains("hidden")) return;
       advanceDialogue();
     });
 
     document.getElementById("btn-prev-para").addEventListener("click", (e) => {
       e.stopPropagation();
-      if (currentChunkIndex > 0) {
-        playTone("click");
-        renderDialogueChunk(currentChunkIndex - 1, true);
-      }
+      rewindDialogue();
+    });
+
+    document.getElementById("btn-next-para").addEventListener("click", (e) => {
+      e.stopPropagation();
+      advanceDialogue();
     });
 
     document.getElementById("btn-skip-para").addEventListener("click", (e) => {
@@ -1928,6 +2260,35 @@
       goToNode(resumeTarget, { skipMap: true });
     });
 
+    // Text Display Mode Toggle (Paged vs Full Scene)
+    const toggleTextModeBtn = document.getElementById("btn-toggle-text-mode");
+    function refreshTextModeButton() {
+      if (!toggleTextModeBtn) return;
+      toggleTextModeBtn.textContent =
+        textDisplayMode === "full" ? "Text Display: Full Scene [T]" : "Text Display: Paged [T]";
+    }
+    refreshTextModeButton();
+
+    function toggleTextDisplayMode() {
+      textDisplayMode = textDisplayMode === "paged" ? "full" : "paged";
+      savePrefs();
+      refreshTextModeButton();
+      playTone("click");
+
+      if (activeScreen === "game-screen") {
+        const resultBox = document.getElementById("result-box");
+        if (resultBox && resultBox.classList.contains("hidden")) {
+          if (textDisplayMode === "full") {
+            renderFullDialogue();
+          } else {
+            renderDialogueChunk(0);
+          }
+        }
+      }
+    }
+    toggleTextModeBtn.addEventListener("click", toggleTextDisplayMode);
+
+    // Sound & Ambience Toggle
     const toggleAudioBtn = document.getElementById("btn-toggle-audio");
     function toggleAudio() {
       audioEnabled = !audioEnabled;
@@ -1949,34 +2310,39 @@
     document.getElementById("btn-open-menu").addEventListener("click", () => {
       playTone("click");
       refreshCodexButtons();
+      refreshTextModeButton();
       pauseModal.classList.remove("hidden");
     });
     document.getElementById("btn-pause-resume").addEventListener("click", () => {
       playTone("click");
+      resetRestartButtonState();
       pauseModal.classList.add("hidden");
     });
     pauseModal.addEventListener("click", (e) => {
-      if (e.target === pauseModal) pauseModal.classList.add("hidden");
+      if (e.target === pauseModal) {
+        resetRestartButtonState();
+        pauseModal.classList.add("hidden");
+      }
     });
 
     document.getElementById("btn-pause-chronicle").addEventListener("click", () => {
       playTone("click");
-      pauseModal.classList.add("hidden");
+      closeAllModals();
       openChronicleModal("log");
     });
     document.getElementById("btn-pause-achievements").addEventListener("click", () => {
       playTone("click");
-      pauseModal.classList.add("hidden");
+      closeAllModals();
       openChronicleModal("achievements");
     });
     document.getElementById("btn-pause-codex").addEventListener("click", () => {
       playTone("click");
-      pauseModal.classList.add("hidden");
+      closeAllModals();
       openCodexModal();
     });
     document.getElementById("btn-pause-help").addEventListener("click", () => {
       playTone("click");
-      pauseModal.classList.add("hidden");
+      closeAllModals();
       document.getElementById("how-to-play-modal").classList.remove("hidden");
     });
 
@@ -2040,7 +2406,17 @@
       showScreen("start-screen");
     });
 
-    document.getElementById("btn-menu-restart").addEventListener("click", () => {
+    // Two-step confirmation for Abandon & Restart
+    const restartBtn = document.getElementById("btn-menu-restart");
+    restartBtn.addEventListener("click", () => {
+      if (restartBtn.dataset.armed !== "1") {
+        playTone("click");
+        restartBtn.dataset.armed = "1";
+        restartBtn.textContent = "Confirm Abandon? (Click Again)";
+        restartConfirmTimer = setTimeout(resetRestartButtonState, 3500);
+        return;
+      }
+
       playTone("fail");
       clearSave();
       Object.assign(state, createDefaultState());
@@ -2069,6 +2445,7 @@
         } else if (activeScreen === "game-screen") {
           playTone("click");
           refreshCodexButtons();
+          refreshTextModeButton();
           pauseModal.classList.remove("hidden");
         }
         return;
@@ -2084,10 +2461,29 @@
         return;
       }
 
+      if (lower === "t") {
+        e.preventDefault();
+        toggleTextDisplayMode();
+        return;
+      }
+
       if (lower === "j" && activeScreen === "game-screen") {
         e.preventDefault();
         openChronicleModal("log");
         return;
+      }
+
+      if (activeScreen === "game-screen" && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
+        const resultBox = document.getElementById("result-box");
+        if (resultBox && resultBox.classList.contains("hidden")) {
+          e.preventDefault();
+          if (e.key === "ArrowUp") {
+            rewindDialogue();
+          } else {
+            advanceDialogue();
+          }
+          return;
+        }
       }
 
       if ((e.key === "Enter" || e.key === " ") && tag !== "BUTTON") {
@@ -2103,20 +2499,21 @@
         }
         if (activeScreen === "game-screen") {
           e.preventDefault();
-          if (advanceDialogue()) return;
-
           const resultBox = document.getElementById("result-box");
           if (resultBox && !resultBox.classList.contains("hidden")) {
             document.getElementById("btn-result-continue").click();
             return;
           }
+          advanceDialogue();
+          return;
         }
       }
 
       if (["1", "2", "3", "4"].includes(e.key) && activeScreen === "game-screen") {
+        const resultBox = document.getElementById("result-box");
         const choicesContainer = document.getElementById("choices-container");
-        if (choicesContainer && !choicesContainer.classList.contains("hidden")) {
-          if (currentChunkIndex < dialogueChunks.length - 1 || isCurrentChunkTyping) {
+        if (resultBox && resultBox.classList.contains("hidden") && choicesContainer) {
+          if (!isDialogueComplete()) {
             e.preventDefault();
             skipToFinalDialogue();
             return;

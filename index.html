@@ -20,36 +20,39 @@
     Browser storage is unavailable. Your journey will continue without saving.
   </div>
 
-  <!-- 1. START SCREEN -->
-  <main id="centered-shell" class="app-shell">
-    <section id="start-screen" class="screen card">
-      <div class="media-frame cover-frame">
-        <img id="cover-image" src="assets/images/bg_cover.webp" alt="Crown of Ashes cover art" />
-      </div>
-      <div class="screen-body center-text">
-        <div class="title-emblem" aria-hidden="true">
-          <svg viewBox="0 0 24 16" shape-rendering="crispEdges" width="60" height="40">
-            <path fill="#f2b63d" d="M2 5h2v3h3V3h2v4h2V2h2v5h2V3h2v5h3V5h2v7H2z" />
-            <path fill="#f08c4b" d="M3 12h18v2H3z" />
-            <rect x="6" y="8" width="2" height="2" fill="#b84a4a" />
-            <rect x="11" y="7" width="2" height="2" fill="#8ce6a3" />
-            <rect x="16" y="8" width="2" height="2" fill="#b84a4a" />
-          </svg>
-        </div>
-        <p class="eyebrow">A Tale of Steel, Oaths &amp; Treason</p>
-        <h1 class="game-title">Crown of Ashes</h1>
-        <p class="subtitle">
-          In a fractured realm, every oath has a price and every road leads to a throne—or a pyre.
-        </p>
-        <div class="button-stack">
-          <button id="btn-new-game" class="btn btn-primary" type="button">New Adventure</button>
-          <button id="btn-continue-game" class="btn btn-secondary hidden" type="button">Continue Journey</button>
-          <button id="btn-open-codex-start" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
-          <button id="btn-how-to-play" class="btn btn-ghost" type="button">How to Play</button>
-        </div>
-      </div>
-    </section>
+  <!-- 1. FULL-SCREEN START SCREEN -->
+  <section id="start-screen" class="fullscreen-stage" aria-label="Title Screen">
+    <div id="cover-backdrop" class="stage-backdrop">
+      <img id="cover-image" src="assets/images/bg_cover.webp" alt="Crown of Ashes cover art" />
+      <div class="stage-vignette"></div>
+    </div>
 
+    <div class="start-hero glass-panel center-text">
+      <div class="title-emblem" aria-hidden="true">
+        <svg viewBox="0 0 24 16" shape-rendering="crispEdges" width="64" height="42">
+          <path fill="#f2b63d" d="M2 5h2v3h3V3h2v4h2V2h2v5h2V3h2v5h3V5h2v7H2z" />
+          <path fill="#f08c4b" d="M3 12h18v2H3z" />
+          <rect x="6" y="8" width="2" height="2" fill="#b84a4a" />
+          <rect x="11" y="7" width="2" height="2" fill="#8ce6a3" />
+          <rect x="16" y="8" width="2" height="2" fill="#b84a4a" />
+        </svg>
+      </div>
+      <p class="eyebrow">A Tale of Steel, Oaths &amp; Treason</p>
+      <h1 class="game-title">Crown of Ashes</h1>
+      <p class="subtitle">
+        In a fractured realm, every oath has a price and every road leads to a throne—or a pyre.
+      </p>
+      <div class="button-stack">
+        <button id="btn-new-game" class="btn btn-primary" type="button">New Adventure</button>
+        <button id="btn-continue-game" class="btn btn-secondary hidden" type="button">Continue Journey</button>
+        <button id="btn-open-codex-start" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
+        <button id="btn-how-to-play" class="btn btn-ghost" type="button">How to Play</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTERED FLOW SCREENS (CREATION, PROLOGUE, ACT MAP) -->
+  <main id="centered-shell" class="app-shell hidden">
     <!-- 2. CHARACTER CREATION SCREEN -->
     <section id="creation-screen" class="screen card hidden">
       <header class="screen-header">
@@ -125,66 +128,34 @@
         </div>
       </div>
     </section>
-
-    <!-- 4. ENDING SCREEN -->
-    <section id="ending-screen" class="screen card hidden">
-      <div class="media-frame">
-        <img id="ending-image" src="" alt="Ending illustration" />
-      </div>
-
-      <div class="screen-body">
-        <span id="ending-badge" class="ending-badge"></span>
-        <h2 id="ending-title" class="ending-title"></h2>
-        <p id="ending-text" class="scene-text"></p>
-
-        <div class="summary-card panel">
-          <h3>Journey Summary</h3>
-          <p id="summary-reason" class="summary-reason"></p>
-          <div class="summary-grid">
-            <div>
-              <h4>Final Attributes</h4>
-              <ul id="summary-stats" class="stat-list"></ul>
-            </div>
-            <div>
-              <h4>Relics &amp; Items</h4>
-              <ul id="summary-items" class="bullet-list"></ul>
-            </div>
-          </div>
-          <div class="summary-decisions">
-            <h4>Key Decisions</h4>
-            <ul id="summary-flags" class="bullet-list"></ul>
-          </div>
-          <div id="summary-untaken-box" class="summary-untaken hidden">
-            <h4>Paths Untaken</h4>
-            <p id="summary-untaken" class="muted"></p>
-          </div>
-        </div>
-
-        <div class="ending-actions center-text">
-          <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
-          <button id="btn-open-codex-ending" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <!-- 3. FULL-SCREEN RPG COCKPIT GAMEPLAY SCREEN -->
   <section id="game-screen" class="cockpit-screen hidden" aria-label="Gameplay Screen">
-    <!-- Full-Bleed Scene Backdrop -->
-    <div id="scene-backdrop" class="cockpit-backdrop">
+    <div id="scene-backdrop" class="stage-backdrop">
       <img id="scene-image" src="" alt="Current realm location" />
       <div class="cockpit-vignette"></div>
     </div>
 
     <!-- TOP HUD ROW -->
     <header class="cockpit-top-bar">
-      <!-- Top-Left: Character & Attributes -->
-      <div class="cockpit-stats-box glass-panel">
-        <div class="cockpit-char-row">
-          <span id="hud-char-name" class="hud-char-name">Wanderer</span>
-          <span class="hud-char-sub">Attributes</span>
+      <!-- Top-Left Column: Character Attributes + Gear & Relics directly beneath -->
+      <div class="cockpit-top-left">
+        <div class="cockpit-stats-box glass-panel">
+          <div class="cockpit-char-row">
+            <span id="hud-char-name" class="hud-char-name">Wanderer</span>
+            <span class="hud-char-sub">Attributes</span>
+          </div>
+          <div id="hud-stats" class="hud-stats" aria-live="polite"></div>
         </div>
-        <div id="hud-stats" class="hud-stats" aria-live="polite"></div>
+
+        <aside class="cockpit-gear-box glass-panel" aria-label="Equipped Gear and Relics">
+          <div class="dock-header compact-header">
+            <span class="dock-label">Gear &amp; Relics</span>
+            <span class="dock-hint">Click to inspect</span>
+          </div>
+          <div id="hud-items" class="gear-slot-grid" aria-live="polite"></div>
+        </aside>
       </div>
 
       <!-- Top-Center: ACT Banner -->
@@ -203,55 +174,109 @@
       </div>
     </header>
 
-    <!-- BOTTOM DOCK: 3-COLUMN BANNERLORD / WITCHER LAYOUT -->
+    <!-- BOTTOM DOCK: CENTERED DIALOGUE / OUTCOME + RIGHT CHOICES -->
     <div class="cockpit-bottom-dock">
-      <!-- Bottom-Left (Small Orange Zone): Gear & Relics Grid -->
-      <aside class="cockpit-gear-box glass-panel" aria-label="Equipped Gear and Relics">
-        <div class="dock-header">
-          <span class="dock-label">Gear &amp; Relics</span>
-          <span class="dock-hint">Inspect</span>
-        </div>
-        <div id="hud-items" class="gear-slot-grid" aria-live="polite"></div>
-      </aside>
+      <!-- Left Spacer (keeps scene illustration unobstructed) -->
+      <div class="cockpit-left-spacer" aria-hidden="true"></div>
 
-      <!-- Bottom-Center (Large Orange Zone): Paragraph-by-Paragraph Dialogue Box -->
-      <article id="scene-content" class="cockpit-dialogue-box glass-panel" title="Click or press Space to advance text">
+      <!-- Center: Narrative Dialogue & Outcome Box -->
+      <article id="scene-content" class="cockpit-dialogue-box glass-panel" title="Click, Space, or Up/Down arrows to read">
         <div class="dialogue-header">
           <h2 id="scene-title" class="scene-title"></h2>
-          <div class="dialogue-controls">
-            <button id="btn-prev-para" class="btn btn-mini hidden" type="button" title="Previous paragraph">▲</button>
+          <div id="dialogue-controls" class="dialogue-controls">
+            <button id="btn-prev-para" class="btn btn-mini hidden" type="button" title="Previous paragraph [Up]">▲</button>
             <span id="para-counter" class="para-counter">1 / 1</span>
-            <button id="btn-skip-para" class="btn btn-mini" type="button" title="Skip to choices">Skip »</button>
+            <button id="btn-next-para" class="btn btn-mini hidden" type="button" title="Next paragraph [Down]">▼</button>
+            <button id="btn-skip-para" class="btn btn-mini" type="button" title="Show all paragraphs">Skip »</button>
           </div>
         </div>
 
-        <div id="scene-text" class="dialogue-body"></div>
-        <p id="scene-echo-whisper" class="echo-whisper hidden"></p>
+        <!-- Scene Narrative View -->
+        <div id="dialogue-narrative-view" class="dialogue-stage">
+          <div id="scene-text" class="dialogue-body"></div>
+          <p id="scene-echo-whisper" class="echo-whisper hidden"></p>
+          <div class="dialogue-footer">
+            <span id="dialogue-prompt-hint" class="dialogue-prompt">Click, [Space], or [↓] to continue ▼</span>
+          </div>
+        </div>
 
-        <div class="dialogue-footer">
-          <span id="dialogue-prompt-hint" class="dialogue-prompt">Click or press [Space] to continue ▼</span>
+        <!-- Choice Outcome View (rendered right in the center box for impact) -->
+        <div id="result-box" class="outcome-stage hidden" aria-live="polite">
+          <div class="outcome-top">
+            <span id="result-badge" class="result-badge"></span>
+            <p id="result-text" class="outcome-text"></p>
+          </div>
+          <div class="outcome-bottom">
+            <div class="outcome-rewards-wrap">
+              <p id="result-reward" class="result-reward hidden"></p>
+              <p id="result-spent" class="result-spent hidden"></p>
+            </div>
+            <button id="btn-result-continue" class="btn btn-primary" type="button">
+              Continue <span class="key-hint">[Enter]</span>
+            </button>
+          </div>
         </div>
       </article>
 
-      <!-- Bottom-Right (Black Zone): Choices / Outcome Panel -->
-      <section class="cockpit-choices-box glass-panel" aria-label="Available Actions">
+      <!-- Bottom-Right: Choices Panel -->
+      <section id="cockpit-choices-panel" class="cockpit-choices-box glass-panel" aria-label="Available Actions">
         <div class="dock-header">
           <span id="choices-dock-label" class="dock-label">Your Decision</span>
           <span id="choices-lock-hint" class="dock-hint">Read scene first</span>
         </div>
-
         <div id="choices-container" class="choices-list"></div>
-
-        <div id="result-box" class="result-box hidden" aria-live="polite">
-          <span id="result-badge" class="result-badge"></span>
-          <p id="result-text" class="result-text"></p>
-          <p id="result-reward" class="result-reward hidden"></p>
-          <p id="result-spent" class="result-spent hidden"></p>
-          <button id="btn-result-continue" class="btn btn-primary full-width" type="button">
-            Continue <span class="key-hint">[Enter]</span>
-          </button>
-        </div>
       </section>
+    </div>
+  </section>
+
+  <!-- 4. FULL-SCREEN ENDING SCREEN -->
+  <section id="ending-screen" class="fullscreen-stage ending-stage hidden" aria-label="Ending Screen">
+    <div id="ending-backdrop" class="stage-backdrop">
+      <img id="ending-image" src="" alt="Ending illustration" />
+      <div class="stage-vignette"></div>
+    </div>
+
+    <div class="ending-grid">
+      <!-- Left Column: Ending Story & Title -->
+      <div class="ending-story-col glass-panel">
+        <span id="ending-badge" class="ending-badge"></span>
+        <h2 id="ending-title" class="ending-title"></h2>
+        <p id="ending-text" class="ending-narrative"></p>
+        <p id="summary-reason" class="summary-reason"></p>
+      </div>
+
+      <!-- Right Column: Compact Journey Summary + Actions -->
+      <div class="ending-summary-col glass-panel">
+        <div class="ending-summary-scroll">
+          <h3>Journey Summary</h3>
+
+          <div class="summary-section">
+            <h4>Final Attributes</h4>
+            <ul id="summary-stats" class="ending-stat-bar"></ul>
+          </div>
+
+          <div class="summary-section">
+            <h4>Relics &amp; Items</h4>
+            <ul id="summary-items" class="tag-list"></ul>
+          </div>
+
+          <div class="summary-section">
+            <h4>Key Decisions</h4>
+            <ul id="summary-flags" class="bullet-list"></ul>
+          </div>
+
+          <div id="summary-untaken-box" class="summary-untaken hidden">
+            <h4>Paths Untaken</h4>
+            <p id="summary-untaken" class="muted"></p>
+          </div>
+        </div>
+
+        <div class="ending-actions">
+          <button id="btn-play-again" class="btn btn-primary" type="button">Play Again</button>
+          <button id="btn-copy-summary" class="btn btn-secondary" type="button">Copy Summary</button>
+          <button id="btn-open-codex-ending" class="btn btn-ghost" type="button">Endings Codex (0 / 5)</button>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -266,6 +291,7 @@
         <button id="btn-pause-codex" class="btn btn-ghost" type="button">Endings Codex</button>
         <button id="btn-pause-achievements" class="btn btn-ghost" type="button">Achievements</button>
         <button id="btn-pause-help" class="btn btn-ghost" type="button">How to Play &amp; Gear Guide</button>
+        <button id="btn-toggle-text-mode" class="btn btn-ghost" type="button">Text Display: Paged [T]</button>
         <button id="btn-toggle-audio" class="btn btn-ghost" type="button">Sound &amp; Ambience: Off [M]</button>
         <button id="btn-menu-save-exit" class="btn btn-secondary" type="button">Save &amp; Title Screen</button>
         <button id="btn-menu-restart" class="btn btn-danger" type="button">Abandon &amp; Restart</button>
@@ -285,7 +311,7 @@
           <br />• <em>Consumables</em> (Gold Pouch): Spent once to bribe guards or fund allies.
           <br />• <em>Story Relics</em> (Family Seal, Treason Proof, Secret Letter): Unlock secret paths and determine major endings.
         </li>
-        <li><strong>Controls:</strong> <code>Space</code>/<code>Enter</code> advances paragraphs, <code>1</code>–<code>4</code> picks a choice, <code>J</code> opens Chronicle, <code>M</code> toggles Sound, and <code>Esc</code> opens the Game Menu.</li>
+        <li><strong>Controls:</strong> <code>Space</code>/<code>Enter</code>/<code>↓</code> advances paragraphs, <code>↑</code> reviews previous text, <code>1</code>–<code>4</code> picks a choice, <code>J</code> opens Chronicle, <code>T</code> toggles Paged/Full text, <code>M</code> toggles Sound, and <code>Esc</code> opens the Game Menu.</li>
       </ul>
       <button id="btn-close-modal" class="btn btn-primary full-width" type="button">Close</button>
     </div>

@@ -5,9 +5,12 @@ const vm = require("vm");
 const customArg = process.argv[2];
 const targetFile = customArg
   ? path.resolve(process.cwd(), customArg)
-  : fs.existsSync(path.join(__dirname, "story_data.js"))
-    ? path.join(__dirname, "story_data.js")
-    : path.join(__dirname, "story_data.stub.js");
+  : path.join(__dirname, "story_data.js");
+
+if (!fs.existsSync(targetFile)) {
+  console.error(`[ERROR] Story data file not found: ${targetFile}`);
+  process.exit(1);
+}
 
 const code = fs.readFileSync(targetFile, "utf8");
 const sandbox = {};
@@ -226,7 +229,7 @@ function checkNarrativeFlagReaders() {
   (ENDING_RULES || []).forEach(collectReadRuleFlags);
 
   writtenFlags.forEach((flag) => {
-    if (!readFlags.has(flag) && !LABELS?.flags?.[flag]) {
+    if (!readFlags.has(flag)) {
       errors.push(`Dead flag "${flag}" is set during play but never read anywhere.`);
     }
   });
@@ -318,12 +321,15 @@ function checkEndingRules() {
   }
 }
 
-// 9. Her finalde endingId, badge, summaryReason, text ve hint bulunması
+// 9. Her finalde endingId, badge, summaryReason, text ve (secret: true değilse) hint bulunması
 function checkEndingSummaries() {
   Object.entries(STORY.nodes || {}).forEach(([nodeId, node]) => {
     if (!node.ending) return;
     const effectiveId = node.endingId || nodeId;
     if (!effectiveId) errors.push(`Ending node "${nodeId}" is missing endingId.`);
+    if (node.secret !== undefined && typeof node.secret !== "boolean") {
+      errors.push(`Ending node "${nodeId}" has invalid "secret" flag (must be boolean).`);
+    }
     if (!node.badge || typeof node.badge !== "string") {
       errors.push(`Ending node "${nodeId}" is missing a valid "badge".`);
     }
@@ -333,7 +339,7 @@ function checkEndingSummaries() {
     if (!node.text || typeof node.text !== "string") {
       errors.push(`Ending node "${nodeId}" is missing "text".`);
     }
-    if (!node.hint || typeof node.hint !== "string" || !node.hint.trim()) {
+    if (!node.secret && (!node.hint || typeof node.hint !== "string" || !node.hint.trim())) {
       errors.push(`Ending node "${nodeId}" is missing a valid "hint" for the Endings Codex.`);
     }
   });
@@ -342,10 +348,10 @@ function checkEndingSummaries() {
 // 10. Faz 3 Veri Sözleşmesi: prologue, prologueTitle, act, resultText ve placeholder kontrolü
 function checkPhase3Contract() {
   if (!STORY.prologueTitle || typeof STORY.prologueTitle !== "string" || !STORY.prologueTitle.trim()) {
-    errors.push('STORY.prologueTitle is missing or empty.');
+    errors.push("STORY.prologueTitle is missing or empty.");
   }
   if (!STORY.prologue || typeof STORY.prologue !== "string" || !STORY.prologue.trim()) {
-    errors.push('STORY.prologue is missing or empty.');
+    errors.push("STORY.prologue is missing or empty.");
   }
 
   const allStrings = [];
@@ -394,13 +400,10 @@ function checkPhase3Contract() {
     });
   });
 
-  const placeholderRegex = /\{([^{}]+)\}/g;
   allStrings.forEach(({ loc, text }) => {
-    let match;
-    while ((match = placeholderRegex.exec(text)) !== null) {
-      if (match[1] !== "name") {
-        errors.push(`Invalid placeholder "{${match[1]}}" in ${loc} (only "{name}" is allowed).`);
-      }
+    const strippedValid = text.replace(/\{name\}/g, "");
+    if (strippedValid.includes("{") || strippedValid.includes("}")) {
+      errors.push(`Invalid or unclosed placeholder brace in ${loc} (only "{name}" is allowed).`);
     }
   });
 }
