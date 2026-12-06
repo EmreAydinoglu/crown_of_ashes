@@ -19,7 +19,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Crown of Ashes — Dark Medieval Narrative RPG" />
   <meta
-    name="twitter:description"
+    property="twitter:description"
     content="Every oath has a price and every road leads to a throne—or a pyre."
   />
   <meta name="twitter:image" content="assets/images/og_preview.png" />
@@ -70,13 +70,20 @@
     </div>
   </section>
 
-  <!-- CENTERED FLOW SCREENS (CREATION, PROLOGUE, ACT MAP) -->
-  <main id="centered-shell" class="app-shell hidden">
-    <!-- 2. CHARACTER CREATION SCREEN -->
-    <section id="creation-screen" class="screen card hidden">
-      <header class="screen-header">
-        <h2>Forge Your Past</h2>
-        <p class="muted">Every origin shapes your strengths and opens hidden paths.</p>
+  <!-- 2. FULL-SCREEN CHARACTER CREATION SCREEN -->
+  <section id="creation-screen" class="fullscreen-stage creation-stage hidden" aria-label="Character Creation">
+    <div id="creation-backdrop" class="stage-backdrop creation-backdrop">
+      <img id="creation-bg-image" src="assets/images/ch_create.webp" alt="" />
+      <div class="creation-vignette"></div>
+    </div>
+
+    <div class="creation-shell glass-panel">
+      <header class="creation-header">
+        <div>
+          <h2>Forge Your Past</h2>
+          <p class="muted">Every origin shapes your strengths and opens hidden paths.</p>
+        </div>
+        <button id="btn-creation-back" class="btn btn-icon" type="button">← Title</button>
       </header>
 
       <div class="creation-layout">
@@ -86,39 +93,56 @@
             <div id="archetypes-grid" class="archetype-grid"></div>
           </div>
 
-          <div class="field-group">
-            <label for="player-name-input" class="field-label">Your Name</label>
-            <input
-              id="player-name-input"
-              class="text-input"
-              type="text"
-              maxlength="24"
-              placeholder="Enter your name..."
-              autocomplete="off"
-            />
-          </div>
-
-          <div id="creation-steps-container"></div>
+          <div id="creation-steps-container" class="creation-accordion-list"></div>
         </div>
 
         <aside class="creation-preview panel">
-          <div class="media-frame">
-            <img id="creation-image" src="assets/images/ch_create.webp" alt="Character creation portrait" />
+          <div class="preview-top">
+            <div class="media-frame creation-portrait-frame">
+              <img id="creation-image" src="assets/images/ch_create.webp" alt="Character creation portrait" />
+            </div>
+
+            <div class="preview-identity">
+              <div class="preview-heading-row">
+                <h3>Character Preview</h3>
+                <span id="preview-archetype-tag" class="preview-role-tag">Custom Origin</span>
+              </div>
+              <p id="preview-name" class="preview-name">Unnamed Wanderer</p>
+
+              <div class="field-group preview-name-field">
+                <label for="player-name-input" class="field-label">Your Name</label>
+                <input
+                  id="player-name-input"
+                  class="text-input"
+                  type="text"
+                  maxlength="24"
+                  placeholder="Enter your name..."
+                  autocomplete="off"
+                />
+              </div>
+            </div>
+
+            <div class="preview-stats-box">
+              <span class="label-small">Attributes</span>
+              <ul id="preview-stats" class="stat-list"></ul>
+            </div>
+
+            <div class="preview-items-box">
+              <span class="label-small">Starting Gear</span>
+              <p id="preview-items" class="muted">None</p>
+            </div>
           </div>
-          <h3>Character Preview</h3>
-          <p id="preview-name" class="preview-name">Unnamed Wanderer</p>
-          <ul id="preview-stats" class="stat-list"></ul>
-          <div class="preview-items-box">
-            <span class="label-small">Starting Gear</span>
-            <p id="preview-items" class="muted">None</p>
-          </div>
+
           <button id="btn-begin-journey" class="btn btn-primary full-width" type="button" disabled>
             Begin Journey
           </button>
         </aside>
       </div>
-    </section>
+    </div>
+  </section>
 
+  <!-- CENTERED FLOW SCREENS (PROLOGUE) -->
+  <main id="centered-shell" class="app-shell hidden">
     <!-- 2.5 PROLOGUE SCREEN -->
     <section id="prologue-screen" class="screen card hidden" aria-labelledby="prologue-title">
       <div class="screen-body prologue-body">
@@ -132,22 +156,27 @@
         </div>
       </div>
     </section>
-
-    <!-- 2.75 ACT MAP TRANSITION SCREEN -->
-    <section id="map-screen" class="screen card hidden" aria-labelledby="map-title">
-      <div class="screen-body map-body">
-        <p id="map-act-eyebrow" class="eyebrow">Realm March</p>
-        <h2 id="map-title" class="scene-title"></h2>
-        <div id="map-route-visual" class="map-track" aria-hidden="true"></div>
-        <p id="map-text" class="scene-text map-dispatch"></p>
-        <div class="center-text">
-          <button id="btn-map-continue" class="btn btn-primary" type="button">
-            Continue March <span class="key-hint">[Enter]</span>
-          </button>
-        </div>
-      </div>
-    </section>
   </main>
+
+  <!-- 2.75 FULL-SCREEN ACT MAP TRANSITION SCREEN -->
+  <section id="map-screen" class="fullscreen-stage map-stage hidden" aria-labelledby="map-title">
+    <div id="map-backdrop" class="stage-backdrop map-backdrop">
+      <img id="map-bg-image" src="assets/images/map_realm.webp" alt="Map of the Realm of Valen" />
+      <div class="map-vignette"></div>
+    </div>
+
+    <div class="map-overlay-card glass-panel">
+      <p id="map-act-eyebrow" class="eyebrow center-text">Realm March</p>
+      <h2 id="map-title" class="scene-title center-text"></h2>
+      <div id="map-route-visual" class="map-track" aria-hidden="true"></div>
+      <p id="map-text" class="scene-text map-dispatch"></p>
+      <div class="center-text">
+        <button id="btn-map-continue" class="btn btn-primary" type="button">
+          Continue March <span class="key-hint">[Enter]</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- 3. FULL-SCREEN RPG COCKPIT GAMEPLAY SCREEN -->
   <section id="game-screen" class="cockpit-screen hidden" aria-label="Gameplay Screen">
