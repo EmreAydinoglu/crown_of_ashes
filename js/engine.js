@@ -559,17 +559,25 @@
 
   function stopAmbientSound() {
     if (!ambientNodes) return;
-    try {
-      ambientNodes.masterGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.08);
-      setTimeout(() => {
-        try {
-          ambientNodes?.noiseSource?.stop();
-          ambientNodes?.droneOsc?.stop();
-          ambientNodes?.lfoOsc?.stop();
-        } catch (e) {}
-      }, 150);
-    } catch (e) {}
+    const oldNodes = ambientNodes;
     ambientNodes = null;
+    try {
+      if (audioCtx) {
+        const now = audioCtx.currentTime;
+        oldNodes.masterGain.gain.cancelScheduledValues(now);
+        oldNodes.masterGain.gain.setValueAtTime(Math.max(oldNodes.masterGain.gain.value, 0.0001), now);
+        oldNodes.masterGain.gain.setTargetAtTime(0.0001, now, 0.04);
+      }
+      setTimeout(() => {
+        try { oldNodes.noiseSource?.stop(); } catch (e) {}
+        try { oldNodes.droneOsc?.stop(); } catch (e) {}
+        try { oldNodes.lfoOsc?.stop(); } catch (e) {}
+        try { oldNodes.noiseSource?.disconnect(); } catch (e) {}
+        try { oldNodes.droneOsc?.disconnect(); } catch (e) {}
+        try { oldNodes.lfoOsc?.disconnect(); } catch (e) {}
+        try { oldNodes.masterGain?.disconnect(); } catch (e) {}
+      }, 180);
+    } catch (e) {}
   }
 
   function updateAmbientSound(moodKey) {
@@ -684,6 +692,10 @@
 
       noiseSource.connect(filter);
       filter.connect(masterGain);
+
+      const targetGain = masterGain.gain.value;
+      masterGain.gain.setValueAtTime(0.0001, ctx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(targetGain, ctx.currentTime + 0.18);
 
       droneOsc.connect(droneGain);
       droneGain.connect(masterGain);
