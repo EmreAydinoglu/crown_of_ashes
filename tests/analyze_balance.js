@@ -387,9 +387,6 @@ function runSingleSimulation(build, strategy) {
 
       reachedThrone = true;
       currentId = evaluateEnding(state);
-    } else {
-      currentId = nextTarget;
-    }
   }
 
   totalRuns += 1;
