@@ -2421,7 +2421,7 @@ const STORY = {
     s7_01: {
       act: "Act VII · Siege of Ironhold (1 / 5)",
       title: "Eve of the Siege",
-      image: "assets/images/loc_castle.webp",
+      image: "assets/images/loc_camp.webp",
       sound: "castle",
       text: "Parley ends in smoke and betrayal. By midnight, hundreds of watchfires ring the muddy slopes around Ironhold as freezing rain turns to sleet. Siege ladders lean against wet timber frames, and nervous men mutter prayers behind their shields. Every ally you earned, coin you kept, and road you mapped now weighs against the granite walls before sunrise.",
       extraText: [
@@ -3165,7 +3165,7 @@ const STORY = {
       badge: "Dagger in the Dark",
       title: "Justice from the Shadows",
       hint: "Uncover hidden treason and let sharp Intellect speak louder than steel.",
-      image: "assets/images/loc_throne.webp",
+      image: "assets/images/loc_council.webp",
       sound: "castle",
       extraText: [
         {

@@ -424,15 +424,24 @@
   }
 
   /* ---------------- SCENE-REACTIVE WEATHER & PARTICLE CANVAS ---------------- */
+  function resolveSceneMood(node) {
+    if (!node) return "";
+    const explicitSound = typeof node.sound === "string" ? node.sound.trim() : "";
+    if (explicitSound && explicitSound.toLowerCase() !== "ambient") {
+      return explicitSound;
+    }
+    return node.image || node.act || explicitSound;
+  }
+
   function detectParticleMode(sourceHint) {
     const key = (sourceHint || "").toLowerCase();
     if (key.includes("ashes") || key.includes("pyre")) return "ash";
     if (key.includes("pass") || key.includes("blizzard")) return "blizzard";
-    if (key.includes("road") || key.includes("harbor")) return "rain";
+    if (key.includes("road") || key.includes("harbor") || key.includes("rain")) return "rain";
     if (key.includes("tavern")) return "hearth";
     if (key.includes("forest") || key.includes("ruins")) return "mist";
     if (key.includes("camp")) return "sparks";
-    if (key.includes("castle") || key.includes("throne")) return "siege";
+    if (key.includes("castle") || key.includes("throne") || key.includes("siege")) return "siege";
     return "ember";
   }
 
@@ -640,7 +649,7 @@
         lfoOsc.connect(lfoGain);
         lfoGain.connect(filter.frequency);
         lfoOsc.start();
-      } else if (key.includes("siege") || key.includes("castle") || key.includes("camp") || key.includes("throne")) {
+      } else if (key.includes("siege") || key.includes("castle") || key.includes("camp") || key.includes("throne") || key.includes("council")) {
         filter.type = "lowpass";
         filter.frequency.value = 210;
         droneOsc.type = "sawtooth";
@@ -1616,7 +1625,7 @@
     resetCenterBoxToNarrativeMode();
 
     setFrameImage("scene-image", node.image, document.getElementById("scene-backdrop"));
-    const moodHint = node.sound || node.image || node.act;
+    const moodHint = resolveSceneMood(node);
     particleMode = detectParticleMode(moodHint);
     updateAmbientSound(moodHint);
 
@@ -1928,13 +1937,36 @@
       effectiveEndingId === "end_ashes" ||
       effectiveEndingId === "end_martyr" ||
       /ashes/i.test(node.badge || "");
+    const isChains = effectiveEndingId === "end_chains";
+    const isVow = effectiveEndingId === "end_vow";
+
     const endingScreen = document.getElementById("ending-screen");
-    endingScreen.classList.toggle("ending-ashes", isAshes);
+    endingScreen.classList.toggle("ending-ashes", isAshes || isChains);
 
     showScreen("ending-screen");
-    particleMode = isAshes ? "ash" : "ember";
-    updateAmbientSound(node.sound || (isAshes ? "ashes" : "castle"));
-    playTone(isAshes ? "ending_ashes" : "ending");
+    if (isAshes) {
+      particleMode = "ash";
+    } else if (isChains) {
+      particleMode = "siege";
+    } else if (isVow) {
+      particleMode = "mist";
+    } else {
+      particleMode = "ember";
+    }
+
+    const explicitSound =
+      typeof node.sound === "string" && node.sound.trim().toLowerCase() !== "ambient"
+        ? node.sound.trim()
+        : "";
+    const fallbackEndingSound = isAshes
+      ? "ashes"
+      : isChains
+        ? "castle"
+        : isVow
+          ? "ruins"
+          : node.image || "castle";
+    updateAmbientSound(explicitSound || fallbackEndingSound);
+    playTone(isAshes || isChains ? "ending_ashes" : "ending");
 
     setFrameImage("ending-image", node.image, document.getElementById("ending-backdrop"));
     document.getElementById("ending-badge").textContent = node.badge || "Ending";
@@ -2500,7 +2532,7 @@
       if (audioEnabled) {
         playTone("click");
         const curNode = STORY.nodes[state.currentNode];
-        updateAmbientSound(curNode?.sound || curNode?.image || curNode?.act);
+        updateAmbientSound(resolveSceneMood(curNode));
       } else {
         stopAmbientSound();
       }
