@@ -1688,7 +1688,8 @@ h3 {
 /* Hidden QA Debug Drawer (?debug=1) */
 .qa-debug-toggle {
   position: fixed;
-  top: 10.2rem;
+  bottom: 14px;
+  top: auto;
   left: 1rem;
   z-index: 95;
   min-height: 30px;
