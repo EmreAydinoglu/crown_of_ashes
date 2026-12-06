@@ -7,7 +7,7 @@
 ## 2. Runtime Modules
 
 ### Narrative Data Layer (`js/story_data.js`)
-- **`SCHEMA_VERSION = 2`:** Defines `CREATION` (base attributes, stat caps, 3-step origin questions), `LABELS` (human-readable names for stats, items, and flags), `STORY` (prologue, start node, and 40 scene/ending nodes), and `ENDING_RULES` (ordered priority evaluation rules).
+- **`SCHEMA_VERSION = 2`:** Defines `CREATION` (base attributes, stat caps, 3-step origin questions), `LABELS` (human-readable names for stats, items, and flags), `STORY` (prologue, start node, and 40 playable scene nodes and 13 ending nodes), and `ENDING_RULES` (ordered priority evaluation rules).
 - **Node Contract:**
   - *Standard Scene Node:* `{ act, title, image, sound, text, choices[] }`
   - *Choice Object:* `{ label, requires?, consumeItem?, check? | combat?, setFlag?, reward?, resultText?, nextNode }`

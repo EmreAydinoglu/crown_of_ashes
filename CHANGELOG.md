@@ -2,6 +2,17 @@
 
 All notable changes to *Crown of Ashes* are documented in this file.
 
+## [1.0.1] — 2026-12-06
+
+### Fixed
+- Removed the broad `/ashes/i` badge regex in `js/engine.js` so `end_vow` (*Ashes of Peace*) renders with its dedicated `mist` particles, calm ending tone, and `ruins` ambience.
+- Compacted and moved the `?debug=1` QA Debug Drawer toggle to the bottom-left in `css/style.css` to prevent HUD overlap.
+- Clarified node counts in `docs/ARCHITECTURE.md` (`40 playable scene nodes and 13 ending nodes`).
+
+### Chore & CI
+- Added `node scripts/check_assets.js --strict` (`18/18` asset verification) to `.github/workflows/ci.yml`.
+- Removed legacy prototype files (`js/story_data.stub.js`, `assets/images/.gitkeep`, `assets/audio/.gitkeep`) and updated `docs/PROJECT_STATUS.md`.
+
 ## [1.0.0] ? 2026-12-06
 
 ### Added

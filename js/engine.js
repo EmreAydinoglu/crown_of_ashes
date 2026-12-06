@@ -1935,8 +1935,7 @@
   function renderEnding(node, effectiveEndingId) {
     const isAshes =
       effectiveEndingId === "end_ashes" ||
-      effectiveEndingId === "end_martyr" ||
-      /ashes/i.test(node.badge || "");
+      effectiveEndingId === "end_martyr";
     const isChains = effectiveEndingId === "end_chains";
     const isVow = effectiveEndingId === "end_vow";
 

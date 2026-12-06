@@ -21,3 +21,6 @@ jobs:
 
       - name: Run story validation and E2E route simulation
         run: npm test
+
+      - name: Run strict asset format and budget check
+        run: node scripts/check_assets.js --strict
