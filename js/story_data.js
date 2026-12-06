@@ -1987,7 +1987,7 @@ const STORY = {
     s6_01: {
       act: "Act VI · Ironhold Parley (1 / 5)",
       title: "The Truce Pavilion",
-      image: "assets/images/loc_castle.webp",
+      image: "assets/images/loc_council.webp",
       sound: "castle",
       text: "Inside Ironhold's outer bailey, a canvas pavilion draped in white linen hosts the opening parley. Swords are stacked in iron racks at the doorway, yet hatred hangs thicker than chimney smoke between Lord Vane's northern officers, Black Crow's scarred lieutenants, and the seven velvet-robed Council elders. Wine stewards weave silently through the tense crowd before the evening banquet begins.",
       extraText: [
@@ -2149,7 +2149,7 @@ const STORY = {
     s6_03: {
       act: "Act VI · Ironhold Parley (3 / 5)",
       title: "Midnight Audiences",
-      image: "assets/images/loc_castle.webp",
+      image: "assets/images/loc_council.webp",
       sound: "castle",
       text: "Long after midnight, heavy boots echo down the locked stone corridors of Ironhold's guest wing. One hour apart, two hooded envoys tap softly at your oak door—first a silver-ringed knight speaking for Lord Vane, then a soot-stained courier carrying Black Crow's scorched feather. Neither trusts the morning Council; both offer {name} power in exchange for betraying the other when the truce expires.",
       extraText: [
@@ -2230,7 +2230,7 @@ const STORY = {
     s6_04: {
       act: "Act VI · Ironhold Parley (4 / 5)",
       title: "The Council of Ironhold",
-      image: "assets/images/loc_castle.webp",
+      image: "assets/images/loc_council.webp",
       sound: "castle",
       text: "Dawn fills the vaulted Council chamber beneath the empty iron dais of Valen. Lord Vane demands the fortress keys in the name of iron law; Black Crow demands the nobles' heads in the name of the starved. Amid shouting delegations and drawn glares, the chamber finally stills as the surviving elders turn toward you and ask, 'Before the truce bell tolls, what does {name} counsel?'",
       extraText: [
@@ -3090,7 +3090,7 @@ const STORY = {
       badge: "Beyond the Salt",
       title: "The Saltbound Exile",
       hint: "Secure passage at Saltport's midnight docks and leave Valen's war behind forever.",
-      image: "assets/images/loc_harbor.webp",
+      image: "assets/images/end_exile.webp",
       sound: "harbor",
       summaryReason: "Seeing only ruin ahead for Valen's banners, you took the midnight tide out of Saltport and chose survival over a crown of ash.",
       text: "By sunrise the granite cliffs of Valen sink beneath the gray horizon. Months later, in sunlit southern ports far from Ironhold's winter smoke, travelers whisper of a burning throne and lords who devoured one another for empty stone. On the quiet deck of a merchant vessel, {name} watches the open sea without regret—free of oaths, free of blood, and alive beneath a warmer sky."
@@ -3168,36 +3168,36 @@ const STORY = {
       image: "assets/images/loc_throne.webp",
       sound: "castle",
       extraText: [
-              {
-                      "when": {
-                              "flag": "kael_alive"
-                      },
-                      "text": "Scout Kael becomes your first eyes along the northern trade roads, ensuring no lord raises a secret banner unseen."
-              },
-              {
-                      "when": {
-                              "flag": "steward_saved"
-                      },
-                      "text": "In the Council chamber, the Eldest Steward you pulled from poison signs every quiet decree your network places on his desk."
-              },
-              {
-                      "when": {
-                              "flag": "border_oath"
-                      },
-                      "text": "Far to the west, Ashwood Border Keep keeps its watchfires lit in your name, anchoring the frontier against deserters."
-              },
-              {
-                      "when": {
-                              "flag": "mercs_bought"
-                      },
-                      "text": "Captain Varro's Gilded Company withdraws south across Black Pass without looting a single hamlet, honoring the bargain you struck."
-              },
-              {
-                      "when": {
-                              "flag": "citadel_saved"
-                      },
-                      "text": "Because you pulled Ironhold's winter granaries from the flames, the capital survives the frost without bread riots."
-              }
+        {
+          when: {
+            flag: "kael_alive"
+          },
+          text: "Scout Kael becomes your first eyes along the northern trade roads, ensuring no lord raises a secret banner unseen."
+        },
+        {
+          when: {
+            flag: "steward_saved"
+          },
+          text: "In the Council chamber, the Eldest Steward you pulled from poison signs every quiet decree your network places on his desk."
+        },
+        {
+          when: {
+            flag: "border_oath"
+          },
+          text: "Far to the west, Ashwood Border Keep keeps its watchfires lit in your name, anchoring the frontier against deserters."
+        },
+        {
+          when: {
+            flag: "mercs_bought"
+          },
+          text: "Captain Varro's Gilded Company withdraws south across Black Pass without looting a single hamlet, honoring the bargain you struck."
+        },
+        {
+          when: {
+            flag: "citadel_saved"
+          },
+          text: "Because you pulled Ironhold's winter granaries from the flames, the capital survives the frost without bread riots."
+        }
       ],
       summaryReason: "With sharp Intellect and sealed proof of treason, you dismantled the conspiracy without needing a crown.",
       text: "Before another sword can rise, you break the black wax and read Lord Vane's mercenary contract aloud before the Council and his own stunned captains. One by one, the northern knights lower their banners and bind their disgraced commander in iron. When the elders offer you the throne, {name}, you refuse—choosing instead to sit behind the curtain as Ironhold's unseen spymaster, the quiet mind that keeps Valen's peace alive."
@@ -3212,42 +3212,42 @@ const STORY = {
       image: "assets/images/loc_throne.webp",
       sound: "throne",
       extraText: [
-              {
-                      "when": {
-                              "flag": "kael_alive"
-                      },
-                      "text": "Scout Kael kneels before the dais as your newly named Master of Outriders, wearing the iron stag upon a clean cloak."
-              },
-              {
-                      "when": {
-                              "flag": "steward_saved"
-                      },
-                      "text": "The Eldest Steward stands beside your iron seat, binding the surviving noble houses to the charter with steady hands."
-              },
-              {
-                      "when": {
-                              "flag": "border_oath"
-                      },
-                      "text": "Ashwood Border Keep becomes the first loyal march of your reign, its watchmen rewarded with full royal stores."
-              },
-              {
-                      "when": {
-                              "flag": "mercs_bought"
-                      },
-                      "text": "Rather than bleeding the countryside, Captain Varro's Gilded lances escort spring merchant caravans under your royal writ."
-              },
-              {
-                      "when": {
-                              "flag": "citadel_saved"
-                      },
-                      "text": "The families whose winter wheat you hauled from the burning granary are the first to raise {name}'s banner above the market square."
-              },
-              {
-                      "when": {
-                              "flag": "bane_of_vane"
-                      },
-                      "text": "With Lord Vane humbled before his own knights in the inner bailey, no northern house dares whisper against your house again."
-              }
+        {
+          when: {
+            flag: "kael_alive"
+          },
+          text: "Scout Kael kneels before the dais as your newly named Master of Outriders, wearing the iron stag upon a clean cloak."
+        },
+        {
+          when: {
+            flag: "steward_saved"
+          },
+          text: "The Eldest Steward stands beside your iron seat, binding the surviving noble houses to the charter with steady hands."
+        },
+        {
+          when: {
+            flag: "border_oath"
+          },
+          text: "Ashwood Border Keep becomes the first loyal march of your reign, its watchmen rewarded with full royal stores."
+        },
+        {
+          when: {
+            flag: "mercs_bought"
+          },
+          text: "Rather than bleeding the countryside, Captain Varro's Gilded lances escort spring merchant caravans under your royal writ."
+        },
+        {
+          when: {
+            flag: "citadel_saved"
+          },
+          text: "The families whose winter wheat you hauled from the burning granary are the first to raise {name}'s banner above the market square."
+        },
+        {
+          when: {
+            flag: "bane_of_vane"
+          },
+          text: "With Lord Vane humbled before his own knights in the inner bailey, no northern house dares whisper against your house again."
+        }
       ],
       summaryReason: "Through commanding Charisma and true legitimacy, you united soldiers, elders, and common folk beneath one banner.",
       text: "When you speak in the ash-strewn hall, neither Vane's iron threat nor Black Crow's bitter fire can match the weight of your legitimacy. Council elders unbar the royal vaults while border villagers and weary levies alike bend the knee and chant your name. By the next thaw, the shattered banners of Valen hang side by side beneath the crest of {name}—and the road you walked in rags now leads straight to your seat in Ironhold."
@@ -3262,36 +3262,36 @@ const STORY = {
       image: "assets/images/loc_camp.webp",
       sound: "camp",
       extraText: [
-              {
-                      "when": {
-                              "flag": "kael_alive"
-                      },
-                      "text": "Weeks later on a muddy frontier road, Scout Kael rides alongside you long enough to trade a flask and swear Ironhold still speaks your name in awe."
-              },
-              {
-                      "when": {
-                              "flag": "border_oath"
-                      },
-                      "text": "Whenever your travels pass Ashwood Ridge, the border watchmen throw open their gates and pour warm ale without asking a copper."
-              },
-              {
-                      "when": {
-                              "flag": "mercs_bought"
-                      },
-                      "text": "South of Black Pass, Captain Varro's veterans still toast the lone warrior who outfought their champion and kept his word."
-              },
-              {
-                      "when": {
-                              "flag": "citadel_saved"
-                      },
-                      "text": "Even bards who fear your steel remember that you stopped mid-siege to drag Ironhold's common folk clear of the burning granary."
-              },
-              {
-                      "when": {
-                              "flag": "bane_of_vane"
-                      },
-                      "text": "Your duel with Lord Vane on the ash-strewn flagstones becomes the refrain of every winter tavern song from Saltport to the northern hills."
-              }
+        {
+          when: {
+            flag: "kael_alive"
+          },
+          text: "Weeks later on a muddy frontier road, Scout Kael rides alongside you long enough to trade a flask and swear Ironhold still speaks your name in awe."
+        },
+        {
+          when: {
+            flag: "border_oath"
+          },
+          text: "Whenever your travels pass Ashwood Ridge, the border watchmen throw open their gates and pour warm ale without asking a copper."
+        },
+        {
+          when: {
+            flag: "mercs_bought"
+          },
+          text: "South of Black Pass, Captain Varro's veterans still toast the lone warrior who outfought their champion and kept his word."
+        },
+        {
+          when: {
+            flag: "citadel_saved"
+          },
+          text: "Even bards who fear your steel remember that you stopped mid-siege to drag Ironhold's common folk clear of the burning granary."
+        },
+        {
+          when: {
+            flag: "bane_of_vane"
+          },
+          text: "Your duel with Lord Vane on the ash-strewn flagstones becomes the refrain of every winter tavern song from Saltport to the northern hills."
+        }
       ],
       summaryReason: "Your unmatched mastery of combat broke the siege and forged a legend no lord could ever command.",
       text: "No council decree or noble seal won Ironhold—your steel did. Both factions part in silent awe as you walk past the empty throne, leaving the surviving lords to argue over stone and ink while you ride back toward the open frontier. For generations to come, tavern songs across Valen tell of {name}, the lone warrior who shattered the siege of Ironhold and vanished into the rain."
@@ -3306,36 +3306,36 @@ const STORY = {
       image: "assets/images/loc_road.webp",
       sound: "road",
       extraText: [
-              {
-                      "when": {
-                              "flag": "kael_alive"
-                      },
-                      "text": "Scout Kael rides at your flank across the frontier marches, turning two survivors of a rainy ambush into the realm's quiet shield."
-              },
-              {
-                      "when": {
-                              "flag": "steward_saved"
-                      },
-                      "text": "Back in Ironhold, the Eldest Steward defends your frontier charter whenever impatient lords try to raise old tolls again."
-              },
-              {
-                      "when": {
-                              "flag": "border_oath"
-                      },
-                      "text": "Ashwood Border Keep serves as the heart of your patrol network, linking distant hamlets to the capital's uneasy peace."
-              },
-              {
-                      "when": {
-                              "flag": "mercs_bought"
-                      },
-                      "text": "Captain Varro clears Black Pass before the spring thaw, leaving the mountain trade road open to caravans once more."
-              },
-              {
-                      "when": {
-                              "flag": "citadel_saved"
-                      },
-                      "text": "Saved from the siege flames, Ironhold's winter wheat feeds both city apprentices and border refugees until the first harvest."
-              }
+        {
+          when: {
+            flag: "kael_alive"
+          },
+          text: "Scout Kael rides at your flank across the frontier marches, turning two survivors of a rainy ambush into the realm's quiet shield."
+        },
+        {
+          when: {
+            flag: "steward_saved"
+          },
+          text: "Back in Ironhold, the Eldest Steward defends your frontier charter whenever impatient lords try to raise old tolls again."
+        },
+        {
+          when: {
+            flag: "border_oath"
+          },
+          text: "Ashwood Border Keep serves as the heart of your patrol network, linking distant hamlets to the capital's uneasy peace."
+        },
+        {
+          when: {
+            flag: "mercs_bought"
+          },
+          text: "Captain Varro clears Black Pass before the spring thaw, leaving the mountain trade road open to caravans once more."
+        },
+        {
+          when: {
+            flag: "citadel_saved"
+          },
+          text: "Saved from the siege flames, Ironhold's winter wheat feeds both city apprentices and border refugees until the first harvest."
+        }
       ],
       summaryReason: "By balancing strength, wit, and nerve rather than chasing one extreme, you held the fractured border together.",
       text: "You claim neither crown nor shadow throne, knowing Valen is too bruised for another absolute ruler. Instead, you broker a fragile charter between Ironhold's elders, the northern garrisons, and the border hamlets—taking command of the frontier roads yourself. Peace in Valen remains hard and imperfect, yet as long as {name} patrols the marches, the realm does not burn."
@@ -3347,33 +3347,33 @@ const STORY = {
       badge: "Ashes Beneath the Crown",
       title: "The Price of Doubt",
       hint: "Walk into the final hall without decisive proof, mastery, or leverage.",
-      image: "assets/images/bg_cover.webp",
+      image: "assets/images/end_ashes.webp",
       sound: "ashes",
       extraText: [
-              {
-                      "when": {
-                              "flag": "kael_alive"
-                      },
-                      "text": "Only Scout Kael lingers by the smoking postern gate long enough to clasp your wrist before vanishing west into the rain."
-              },
-              {
-                      "when": {
-                              "flag": "border_oath"
-                      },
-                      "text": "Far behind the smoke, Ashwood Border Keep bars its timber gate against the chaos—one small lamp still burning in a broken realm."
-              },
-              {
-                      "when": {
-                              "flag": "citadel_saved"
-                      },
-                      "text": "At least the families you dragged from the burning granary reach the valley hills alive, carrying seed wheat out of the ruin."
-              },
-              {
-                      "when": {
-                              "flag": "council_fractured"
-                      },
-                      "text": "With the Eldest Steward lost to poison before the siege even began, no voice remains inside Ironhold strong enough to summon another truce."
-              }
+        {
+          when: {
+            flag: "kael_alive"
+          },
+          text: "Only Scout Kael lingers by the smoking postern gate long enough to clasp your wrist before vanishing west into the rain."
+        },
+        {
+          when: {
+            flag: "border_oath"
+          },
+          text: "Far behind the smoke, Ashwood Border Keep bars its timber gate against the chaos—one small lamp still burning in a broken realm."
+        },
+        {
+          when: {
+            flag: "citadel_saved"
+          },
+          text: "At least the families you dragged from the burning granary reach the valley hills alive, carrying seed wheat out of the ruin."
+        },
+        {
+          when: {
+            flag: "council_fractured"
+          },
+          text: "With the Eldest Steward lost to poison before the siege even began, no voice remains inside Ironhold strong enough to summon another truce."
+        }
       ],
       summaryReason: "Without decisive leverage, mastery, or proof at the final hour, the realm fractured into flame and ash.",
       text: "Your voice fails to carry above the clash of steel, and without decisive strength or proof in your grasp, the throne hall erupts one last time. Fire leaps from the tapestries to the high rafters as Lord Vane's knights and Black Crow's rebels drag each other down into the rubble. By sunrise, the throne of Valen stands buried beneath smoking timbers—and {name} walks back into the mud with nothing left to rule."
@@ -3385,39 +3385,39 @@ const STORY = {
       endingId: "end_dawn",
       badge: "The Unbroken Crown",
       title: "The Bloodless Dawn",
-      image: "assets/images/loc_throne.webp",
+      image: "assets/images/end_dawn.webp",
       sound: "throne",
       extraText: [
-              {
-                      "when": {
-                              "flag": "charter_found"
-                      },
-                      "text": "King Aldric's Last Charter hangs framed beneath the high arches, sealing foreign sellswords out of Valen's succession forever."
-              },
-              {
-                      "when": {
-                              "flag": "border_oath"
-                      },
-                      "text": "Riders from Ashwood Border Keep escort the first spring supply wagons into Ironhold beneath banners of unbroken peace."
-              },
-              {
-                      "when": {
-                              "flag": "mercs_bought"
-                      },
-                      "text": "Captain Varro salutes from Black Pass before marching the Gilded Company homeward, paid in peace rather than plunder."
-              },
-              {
-                      "when": {
-                              "flag": "citadel_saved"
-                      },
-                      "text": "The winter granaries you rescued feed the entire valley through the thaw, turning a season of dread into Valen's first hopeful spring."
-              },
-              {
-                      "when": {
-                              "flag": "bane_of_vane"
-                      },
-                      "text": "Having faced Lord Vane in the bailey and still chosen law over slaughter, {name} proves a fallen house can rise without becoming what destroyed it."
-              }
+        {
+          when: {
+            flag: "charter_found"
+          },
+          text: "King Aldric's Last Charter hangs framed beneath the high arches, sealing foreign sellswords out of Valen's succession forever."
+        },
+        {
+          when: {
+            flag: "border_oath"
+          },
+          text: "Riders from Ashwood Border Keep escort the first spring supply wagons into Ironhold beneath banners of unbroken peace."
+        },
+        {
+          when: {
+            flag: "mercs_bought"
+          },
+          text: "Captain Varro salutes from Black Pass before marching the Gilded Company homeward, paid in peace rather than plunder."
+        },
+        {
+          when: {
+            flag: "citadel_saved"
+          },
+          text: "The winter granaries you rescued feed the entire valley through the thaw, turning a season of dread into Valen's first hopeful spring."
+        },
+        {
+          when: {
+            flag: "bane_of_vane"
+          },
+          text: "Having faced Lord Vane in the bailey and still chosen law over slaughter, {name} proves a fallen house can rise without becoming what destroyed it."
+        }
       ],
       summaryReason: "By saving Kael and the Eldest Steward, exposing Vane's treason, winning the Council, halting the siege, and choosing mercy, you forged a bloodless dawn for Valen.",
       text: "Winter sunlight pours through Ironhold's high arches onto a hall unstained by fresh blood. Scout Kael and the Eldest Steward stand beside you as you break the black wax on Lord Vane's treason contract, stripping the northern warlord of his sword without a single duel. Even Black Crow's weary fighters kneel beside the northern levies as the Council lifts the blackened iron crown—not to a conqueror, nor to a shadow behind the curtain, but to {name}, the first ruler since King Aldric crowned in mercy rather than ash."
@@ -3429,39 +3429,39 @@ const STORY = {
       endingId: "end_usurper",
       badge: "The Velvet Tyrant",
       title: "The Architect of Ruin",
-      image: "assets/images/loc_throne.webp",
+      image: "assets/images/end_usurper.webp",
       sound: "throne",
       extraText: [
-              {
-                      "when": {
-                              "flag": "kael_alive"
-                      },
-                      "text": "Beside the granite pillar, Scout Kael realizes too late that the stranger who saved him on a rainy road was never a servant of the Council."
-              },
-              {
-                      "when": {
-                              "flag": "steward_saved"
-                      },
-                      "text": "The Eldest Steward whose life you spared now stamps your iron edicts with trembling fingers, bound forever by a debt turned chain."
-              },
-              {
-                      "when": {
-                              "flag": "mercs_bought"
-                      },
-                      "text": "Captain Varro's Gilded lances line Ironhold's battlements in gold and black—your private guard over a realm that dares not breathe without leave."
-              },
-              {
-                      "when": {
-                              "flag": "citadel_saved"
-                      },
-                      "text": "Because you preserved the winter granaries, Ironhold's starving citizens obey the hand that holds both their bread and their fear."
-              },
-              {
-                      "when": {
-                              "flag": "bane_of_vane"
-                      },
-                      "text": "Kneeling in irons before the dais, Lord Vane finally understands that vengeance was only the first piece you moved on the board."
-              }
+        {
+          when: {
+            flag: "kael_alive"
+          },
+          text: "Beside the granite pillar, Scout Kael realizes too late that the stranger who saved him on a rainy road was never a servant of the Council."
+        },
+        {
+          when: {
+            flag: "steward_saved"
+          },
+          text: "The Eldest Steward whose life you spared now stamps your iron edicts with trembling fingers, bound forever by a debt turned chain."
+        },
+        {
+          when: {
+            flag: "mercs_bought"
+          },
+          text: "Captain Varro's Gilded lances line Ironhold's battlements in gold and black—your private guard over a realm that dares not breathe without leave."
+        },
+        {
+          when: {
+            flag: "citadel_saved"
+          },
+          text: "Because you preserved the winter granaries, Ironhold's starving citizens obey the hand that holds both their bread and their fear."
+        },
+        {
+          when: {
+            flag: "bane_of_vane"
+          },
+          text: "Kneeling in irons before the dais, Lord Vane finally understands that vengeance was only the first piece you moved on the board."
+        }
       ],
       summaryReason: "Playing double agent across every camp, spinning rival envoys into ruin, and pronouncing an iron verdict, you claimed Valen's throne through sheer Machiavellian mastery.",
       text: "Only when the blackened iron crown settles onto your brow do Lord Vane, Black Crow, and the pale Council elders finally see the entire board. Every defection, every whispered midnight hour, every bought mercenary lance, and every burned banner led to this single moment. Nobody dares lift steel in Ironhold's vaulted hall as {name} leans back into the cold iron seat—not the savior Valen prayed for, but the unseen architect who broke two armies against each other and took the ashes whole."
