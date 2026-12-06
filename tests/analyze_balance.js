@@ -385,6 +385,7 @@ function runSingleSimulation(build, strategy) {
       nextTarget = branch.nextNode;
     }
 
+    if (nextTarget === "__evaluate__") {
       reachedThrone = true;
       currentId = evaluateEnding(state);
   }
