@@ -1808,3 +1808,54 @@ h3 {
     transition: none !important;
   }
 }
+
+/* Compact QA Debug HUD */
+.qa-debug-toggle, #qa-debug-toggle, #qa-debug-btn, .qa-debug-btn, .debug-toggle {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: 10px !important;
+  left: 10px !important;
+  padding: 3px 8px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  min-height: 0 !important;
+  opacity: 0.78 !important;
+  z-index: 9999 !important;
+}
+.qa-debug-toggle:hover, #qa-debug-toggle:hover, #qa-debug-btn:hover, .qa-debug-btn:hover, .debug-toggle:hover {
+  opacity: 1 !important;
+}
+.qa-debug-drawer, #qa-debug-drawer, #qa-debug-panel, .qa-debug-panel, #debug-drawer, .debug-drawer {
+  position: fixed !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: 38px !important;
+  left: 10px !important;
+  width: min(300px, calc(100vw - 20px)) !important;
+  max-width: 300px !important;
+  max-height: 46vh !important;
+  padding: 8px 10px !important;
+  font-size: 10.5px !important;
+  line-height: 1.25 !important;
+  overflow-y: auto !important;
+  background: rgba(13, 16, 22, 0.93) !important;
+  backdrop-filter: blur(6px) !important;
+  z-index: 9998 !important;
+}
+.qa-debug-drawer button, .qa-debug-drawer select, .qa-debug-drawer input, .qa-debug-drawer summary, #qa-debug-drawer button, #qa-debug-drawer select, #qa-debug-drawer input, #qa-debug-drawer summary, #qa-debug-panel button, #qa-debug-panel select, #qa-debug-panel input, #qa-debug-panel summary, .qa-debug-panel button, .qa-debug-panel select, .qa-debug-panel input, .qa-debug-panel summary, #debug-drawer button, #debug-drawer select, #debug-drawer input, #debug-drawer summary, .debug-drawer button, .debug-drawer select, .debug-drawer input, .debug-drawer summary {
+  padding: 3px 6px !important;
+  font-size: 10px !important;
+  line-height: 1.2 !important;
+  min-height: 0 !important;
+  height: auto !important;
+  margin: 0 !important;
+}
+.qa-debug-drawer h3, .qa-debug-drawer h4, #qa-debug-drawer h3, #qa-debug-drawer h4, #qa-debug-panel h3, #qa-debug-panel h4, .qa-debug-panel h3, .qa-debug-panel h4, #debug-drawer h3, #debug-drawer h4, .debug-drawer h3, .debug-drawer h4 {
+  font-size: 10.5px !important;
+  margin: 6px 0 3px !important;
+}
+.qa-debug-drawer > div, .qa-debug-drawer section, #qa-debug-drawer > div, #qa-debug-drawer section, #qa-debug-panel > div, #qa-debug-panel section, .qa-debug-panel > div, .qa-debug-panel section, #debug-drawer > div, #debug-drawer section, .debug-drawer > div, .debug-drawer section {
+  gap: 4px !important;
+  margin-bottom: 5px !important;
+}
