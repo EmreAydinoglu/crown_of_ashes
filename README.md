@@ -77,3 +77,8 @@ crown-of-ashes/
 ??? CREDITS.md                 # Team roles, tools & asset attribution
 ??? CHANGELOG.md               # Version history from prototype to v1.0.0
 ```
+
+## v1.1.0 Highlights
+- 3-chapter full-screen illustrated Prologue (`prologue_01.webp`–`prologue_03.webp`) with motive-aware closing lines.
+- Dedicated dungeon ending illustration (`end_chains.webp`) verified under `--strict` asset budget (22/22).
+- Final-decision weighting (`preferEnding`) on `s8_03`, early-ending achievement guards, and `node --check` syntax verification in CI.

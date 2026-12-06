@@ -1,12 +1,13 @@
 {
   "name": "crown-of-ashes",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "A zero-dependency 16-bit dark medieval choice-driven RPG.",
   "private": true,
   "scripts": {
+    "check:syntax": "node --check js/engine.js && node --check js/story_data.js && node --check js/validate.js",
     "validate": "node js/validate.js",
     "test:routes": "node tests/simulate_endings.js",
-    "test": "npm run validate && npm run test:routes",
+    "test": "npm run check:syntax && npm run validate && npm run test:routes",
     "analyze": "node tests/analyze_balance.js",
     "graph": "node scripts/generate_graph.js",
     "check:assets": "node scripts/check_assets.js"

@@ -185,15 +185,28 @@ function matchCondition(cond, state) {
   return false;
 }
 
+function matchesEndingRule(rule, state) {
+  if (rule.all) return rule.all.every((c) => matchCondition(c, state));
+  if (rule.any) return rule.any.some((c) => matchCondition(c, state));
+  if (rule.twoStats) {
+    return Object.values(state.stats).filter((v) => v >= rule.twoStats.min).length >= 2;
+  }
+  return false;
+}
+
 function evaluateEnding(state) {
   for (const rule of ENDING_RULES) {
-    if (rule.default) return rule.id;
-    if (rule.all && rule.all.every((c) => matchCondition(c, state))) return rule.id;
-    if (rule.any && rule.any.some((c) => matchCondition(c, state))) return rule.id;
-    if (rule.twoStats) {
-      const count = Object.values(state.stats).filter((v) => v >= rule.twoStats.min).length;
-      if (count >= 2) return rule.id;
+    if (!rule.default && STORY.nodes[rule.id]?.secret && matchesEndingRule(rule, state)) {
+      return rule.id;
     }
+  }
+  if (state.preferredEnding) {
+    const prefRule = ENDING_RULES.find((r) => r.id === state.preferredEnding && !r.default);
+    if (prefRule && matchesEndingRule(prefRule, state)) return prefRule.id;
+  }
+  for (const rule of ENDING_RULES) {
+    if (rule.default) return rule.id;
+    if (matchesEndingRule(rule, state)) return rule.id;
   }
   return "end_ashes";
 }
@@ -222,6 +235,10 @@ function runRoute(route) {
     } else {
       applyOutcome(choice, null, state);
       currentNodeId = choice.nextNode;
+    }
+
+    if (choice.preferEnding) {
+      state.preferredEnding = choice.preferEnding;
     }
 
     if (currentNodeId === "__evaluate__") {

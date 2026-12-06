@@ -24,3 +24,6 @@ jobs:
 
       - name: Run strict asset format and budget check
         run: node scripts/check_assets.js --strict
+
+      - name: Run 64-build balance and reachability analysis
+        run: npm run analyze

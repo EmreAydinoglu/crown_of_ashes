@@ -356,12 +356,22 @@
     const history = state.history || [];
     const failCount = history.filter((h) => h.outcome === "fail").length;
     const combatCount = history.filter((h) => h.isCombat).length;
+    const GRAND_ENDINGS = new Set([
+      "end_shadow",
+      "end_lord",
+      "end_blade",
+      "end_balance",
+      "end_ashes",
+      "end_dawn",
+      "end_usurper"
+    ]);
+    const isGrandEnding = GRAND_ENDINGS.has(endingId);
     const isAshes = endingId === "end_ashes";
     const isDefeatOrPyre = isAshes || endingId === "end_chains" || endingId === "end_martyr";
 
-    if (history.length > 0 && failCount === 0) unlockAchievement("unscathed");
+    if (isGrandEnding && !isAshes && history.length > 0 && failCount === 0) unlockAchievement("unscathed");
     if (failCount >= 3) unlockAchievement("scarred_survivor");
-    if (!isDefeatOrPyre && combatCount === 0) unlockAchievement("silver_tongue");
+    if (isGrandEnding && !isDefeatOrPyre && combatCount === 0) unlockAchievement("silver_tongue");
     if (isAshes) unlockAchievement("ashes_to_ashes");
     if (endingId === "end_warden" || Boolean(state.flags.border_oath)) unlockAchievement("border_oath");
     if (endingId === "end_mercenary") unlockAchievement("end_mercenary");
@@ -1031,14 +1041,16 @@
       if (el) el.classList.toggle("hidden", id !== screenId);
     });
 
-    if (isFullscreen) {
-      centeredShell.classList.add("hidden");
-    } else {
-      centeredShell.classList.remove("hidden");
-      CENTERED_SCREENS.forEach((id) => {
-        const el = document.getElementById(id);
-        if (el) el.classList.toggle("hidden", id !== screenId);
-      });
+    if (centeredShell) {
+      if (isFullscreen) {
+        centeredShell.classList.add("hidden");
+      } else {
+        centeredShell.classList.remove("hidden");
+        CENTERED_SCREENS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) el.classList.toggle("hidden", id !== screenId);
+        });
+      }
     }
 
     if (screenId !== "ending-screen" && screenId !== "game-screen") {
@@ -1809,6 +1821,9 @@
   }
 
   function applyOutcome(outcome, rootChoice) {
+    if (rootChoice && rootChoice.preferEnding) {
+      state.preferredEnding = rootChoice.preferEnding;
+    }
     const changes = { stats: [], items: [], spent: [] };
     const sources = [];
     if (rootChoice && rootChoice !== outcome) sources.push(rootChoice);
@@ -1858,6 +1873,20 @@
   }
 
   function evaluateEnding() {
+    // 1. Secret prismatic endings always take priority when their full conditions are met
+    for (const rule of ENDING_RULES) {
+      if (!rule.default && STORY.nodes[rule.id]?.secret && matchesCondition(rule)) {
+        return rule.id;
+      }
+    }
+    // 2. Respect the player's final s8_03 choice (preferEnding) if its ending rule is satisfied
+    if (state.preferredEnding) {
+      const prefRule = ENDING_RULES.find((r) => r.id === state.preferredEnding && !r.default);
+      if (prefRule && matchesCondition(prefRule)) {
+        return prefRule.id;
+      }
+    }
+    // 3. Standard priority fallback
     for (const rule of ENDING_RULES) {
       if (rule.default) return rule.id;
       if (matchesCondition(rule)) return rule.id;

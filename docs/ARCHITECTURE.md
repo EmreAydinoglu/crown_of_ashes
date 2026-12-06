@@ -1,37 +1,17 @@
-# System Architecture ? Crown of Ashes
+# Architecture — Crown of Ashes
 
-## 1. Design Philosophy
+## Overview
+*Crown of Ashes* is a zero-dependency client-side dark medieval RPG built with semantic HTML5, CSS3, and modular-structured vanilla JavaScript.
 
-*Crown of Ashes* separates **narrative data** (`js/story_data.js`) from **runtime presentation and mechanics** (`js/engine.js`) while maintaining zero third-party runtime dependencies. Every scene, check, item effect, epilogue condition, and ending priority rule is declarative JSON-like JavaScript, enabling static graph validation and automated headless route simulation in Node.js.
+## Core Modules & Data
+- **`index.html`:** Defines full-screen stage views (`start-screen`, `creation-screen`, `prologue-screen`, `map-screen`, `game-screen`, `ending-screen`) and accessible modal dialogs.
+- **`css/style.css`:** Implements the 16-bit dark medieval frame system, responsive full-screen backdrops, subtle motion animations (`prefers-reduced-motion` aware), and mobile layouts.
+- **`js/story_data.js`:** Holds `SCHEMA_VERSION`, `LABELS`, `CREATION` steps/stats/items, `prologueSlides` (3 illustrated chapters with motive personalization), `nodes` (40 scenes + 13 endings), and `ENDING_RULES`.
+- **`js/engine.js`:** Manages game state, save/preference persistence (`localStorage`), procedural Web Audio ambience/SFX, canvas particles, paged/typewriter dialogue, character creation, 3-slide prologue navigation, ending evaluation (`preferEnding` + secret rules), Codex/achievements, and Chronicle/Codex modals.
+- **`js/validate.js`:** Verifies node targets, BFS reachability from `STORY.start`, flag/item integrity, ending rule structure, and ending metadata.
 
-## 2. Runtime Modules
-
-### Narrative Data Layer (`js/story_data.js`)
-- **`SCHEMA_VERSION = 2`:** Defines `CREATION` (base attributes, stat caps, 3-step origin questions), `LABELS` (human-readable names for stats, items, and flags), `STORY` (prologue, start node, and 40 playable scene nodes and 13 ending nodes), and `ENDING_RULES` (ordered priority evaluation rules).
-- **Node Contract:**
-  - *Standard Scene Node:* `{ act, title, image, sound, text, choices[] }`
-  - *Choice Object:* `{ label, requires?, consumeItem?, check? | combat?, setFlag?, reward?, resultText?, nextNode }`
-  - *Ending Node:* `{ ending: true, secret?, badge, title, image, sound, text, extraText[], summaryReason, hint }`
-
-### Core Game Engine (`js/engine.js`)
-- **State Machine & Persistence:** Tracks `name`, `stats`, `items`, `flags`, `history`, `visitedNodes`, `lastAct`, `currentNode`, and `pendingNextNode` in `localStorage` (`crown_of_ashes_save_v1`). Automatically invalidates incompatible legacy saves when `schemaVersion !== 2`.
-- **8-Act Realm March:** Detects transitions across Act boundaries (`getActGroup`) and renders an 8-stop visual progress map (`map_realm.webp`) with act-specific ambient audio and weather particles.
-- **Procedural Audio & Particle Engine:**
-  - `resolveSceneMood(node)` derives location cues from `node.sound` or `node.image` without overriding scene visuals when `sound === "ambient"`.
-  - `updateAmbientSound()` synthesizes filtered brown noise, low-frequency drones, and LFO modulation via the **Web Audio API**.
-  - `initParticleCanvas()` renders a 60fps 2D pixel particle overlay (`rain`, `blizzard`, `ash`, `mist`, `sparks`, `siege`, `hearth`, `ember`), respecting `prefers-reduced-motion`.
-
-## 3. Ending Resolution Pipeline
-
-1. **Early / Mid-Journey Endings (6):** Triggered directly by critical choices or failed high-stakes combat checks in Acts III?VI (`end_exile`, `end_chains`, `end_vow`, `end_warden`, `end_mercenary`, `end_martyr`).
-2. **Grand Finale Evaluation (`__evaluate__`):** At the climax of Act VIII (`s8_03`), `evaluateEnding()` evaluates `ENDING_RULES` top-to-bottom using boolean combinators (`all`, `any`, `stat`, `flag`, `item`, `twoStats`):
-   - **Priority 1?2 (Secret Prismatic):** `end_dawn` (*The Bloodless Dawn*), `end_usurper` (*The Architect of Ruin*)
-   - **Priority 3?6 (Standard Grand):** `end_shadow`, `end_lord`, `end_blade`, `end_balance`
-   - **Fallback Default:** `end_ashes` (*The Price of Doubt*)
-
-## 4. Automated Verification Pipeline
-
-- **Contract & Reachability (`js/validate.js`):** Verifies schema fields, ensures zero broken `nextNode` pointers, confirms all 40 scenes and 13 endings are reachable from `STORY.start`, and checks disk image paths.
-- **End-to-End Route Simulation (`tests/simulate_endings.js`):** Executes 16 deterministic playthrough scripts verifying every ending, alternate stat branch, item consumption mechanic, and epilogue trigger.
-- **Statistical Balance Analysis (`tests/analyze_balance.js`):** Simulates 6,912 runs across all 64 character creation permutations to ensure no dominant strategy or unreachable threshold exists.
-- **Asset Budget Enforcement (`scripts/check_assets.js`):** Parses binary WebP and PNG headers directly in Node.js to validate exact pixel resolutions, 16:9 aspect ratios, and KB size caps (`< 150 KB` per WebP, `< 350 KB` for `og_preview.png`).
+## Verification & Tooling
+- `npm test`: Runs `node --check` across core JS files, story data validation, and 16 end-to-end route simulations.
+- `npm run analyze`: Runs 6,912 balance and reachability simulations across all 64 starting character builds.
+- `node scripts/check_assets.js --strict`: Enforces presence, dimensions, and size budgets across all 22 referenced assets.
+- `npm run graph`: Generates the Mermaid story graph into `docs/STORY_GRAPH.md`.

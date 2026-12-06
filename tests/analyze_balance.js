@@ -86,6 +86,15 @@ function matchesCondition(cond, state) {
 
 function evaluateEnding(state) {
   for (const rule of ENDING_RULES) {
+    if (!rule.default && STORY.nodes[rule.id]?.secret && matchesCondition(rule, state)) {
+      return rule.id;
+    }
+  }
+  if (state.preferredEnding) {
+    const prefRule = ENDING_RULES.find((r) => r.id === state.preferredEnding && !r.default);
+    if (prefRule && matchesCondition(prefRule, state)) return prefRule.id;
+  }
+  for (const rule of ENDING_RULES) {
     if (rule.default) return rule.id;
     if (matchesCondition(rule, state)) return rule.id;
   }
@@ -375,6 +384,9 @@ function runSingleSimulation(build, strategy) {
       nextTarget = branch.nextNode;
     }
 
+    if (branch.preferEnding) {
+      state.preferredEnding = branch.preferEnding;
+    }
     if (nextTarget === "__evaluate__") {
       reachedThrone = true;
       currentId = evaluateEnding(state);
