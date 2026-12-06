@@ -361,6 +361,7 @@ function runSingleSimulation(build, strategy) {
     const { choice, idx } = picked;
     const activeCheck = choice.check || choice.combat;
     let nextTarget = choice.nextNode;
+      if (choice.preferEnding) state.preferredEnding = choice.preferEnding;
 
     if (!activeCheck) {
       applyOutcome(choice, null, state);
@@ -384,10 +385,6 @@ function runSingleSimulation(build, strategy) {
       nextTarget = branch.nextNode;
     }
 
-    if (branch.preferEnding) {
-      state.preferredEnding = branch.preferEnding;
-    }
-    if (nextTarget === "__evaluate__") {
       reachedThrone = true;
       currentId = evaluateEnding(state);
     } else {
