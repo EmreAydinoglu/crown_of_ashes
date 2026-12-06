@@ -1,6 +1,6 @@
 (function () {
-  const FULLSCREEN_SCREENS = ["start-screen", "creation-screen", "map-screen", "game-screen", "ending-screen"];
-  const CENTERED_SCREENS = ["prologue-screen"];
+  const FULLSCREEN_SCREENS = ["start-screen", "creation-screen", "prologue-screen", "map-screen", "game-screen", "ending-screen"];
+  const CENTERED_SCREENS = [];
 
   const SCHEMA_VERSION = 2;
   const STORAGE_KEY = "crown_of_ashes_save_v1";
@@ -21,6 +21,7 @@
   // Character creation accordion & archetype state
   let openCreationStepId = null;
   let selectedArchetypeId = null;
+  let prologueSlideIndex = 0;
 
   // Paragraph-by-paragraph dialogue state
   let dialogueChunks = [];
@@ -589,7 +590,7 @@
       stopAmbientSound();
       return;
     }
-    if (activeScreen !== "game-screen" && activeScreen !== "ending-screen" && activeScreen !== "map-screen") {
+    if (activeScreen !== "game-screen" && activeScreen !== "ending-screen" && activeScreen !== "map-screen" && activeScreen !== "prologue-screen") {
       stopAmbientSound();
       return;
     }
@@ -1043,7 +1044,7 @@
     if (screenId !== "ending-screen" && screenId !== "game-screen") {
       particleMode = "ember";
     }
-    if (screenId === "start-screen" || screenId === "creation-screen" || screenId === "prologue-screen") {
+    if (screenId === "start-screen" || screenId === "creation-screen") {
       stopAmbientSound();
     }
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1440,10 +1441,177 @@
     return 1;
   }
 
+  function getPrologueSlides() {
+    if (Array.isArray(STORY.prologueSlides) && STORY.prologueSlides.length > 0) {
+      return STORY.prologueSlides;
+    }
+    return [
+      {
+        id: "p1",
+        eyebrow: "Prologue",
+        title: STORY.prologueTitle || "The Broken Realm",
+        image: "assets/images/loc_ruins.webp",
+        fallbackImage: "assets/images/loc_road.webp",
+        sound: "road",
+        particles: "ash",
+        text: STORY.prologue || ""
+      }
+    ];
+  }
+
+  function preloadPrologueAssets() {
+    getPrologueSlides().forEach((slide) => {
+      if (slide && slide.image) {
+        const pre = new Image();
+        pre.src = slide.image;
+      }
+    });
+  }
+
+  function finishPrologue() {
+    playTone("click");
+    showScreen("game-screen");
+    goToNode(STORY.start, { skipMap: true });
+  }
+
+  function renderPrologueSlide(index) {
+    const slides = getPrologueSlides();
+    const safeIdx = Math.max(0, Math.min(index, slides.length - 1));
+    prologueSlideIndex = safeIdx;
+    const slide = slides[safeIdx];
+    const numerals = ["I", "II", "III", "IV", "V"];
+    const totalRoman = numerals[slides.length - 1] || String(slides.length);
+    const curRoman = numerals[safeIdx] || String(safeIdx + 1);
+
+    const counterEl = document.getElementById("prologue-counter");
+    if (counterEl) counterEl.textContent = `PROLOGUE · ${curRoman} / ${totalRoman}`;
+
+    const eyebrowEl = document.getElementById("prologue-eyebrow");
+    if (eyebrowEl) eyebrowEl.textContent = slide.eyebrow || "Prologue";
+
+    const originTagEl = document.getElementById("prologue-origin-tag");
+    if (originTagEl) {
+      const traveler = (state.name || "").trim();
+      if (traveler) {
+        originTagEl.textContent = `Chronicle of ${traveler}`;
+        originTagEl.classList.remove("hidden");
+      } else {
+        originTagEl.classList.add("hidden");
+      }
+    }
+
+    const titleEl = document.getElementById("prologue-title");
+    if (titleEl) titleEl.textContent = interpolateText(slide.title || STORY.prologueTitle || "The Broken Realm");
+
+    const textEl = document.getElementById("prologue-text");
+    if (textEl) {
+      textEl.innerHTML = "";
+      const rawText = interpolateText(slide.text || "");
+      const paragraphs = rawText.split(/\n\n+/).map((p) => p.trim()).filter(Boolean);
+      paragraphs.forEach((para, idx) => {
+        const pEl = document.createElement("p");
+        pEl.className = idx === 0 ? "prologue-lead" : "prologue-body-p";
+        pEl.textContent = para;
+        textEl.appendChild(pEl);
+      });
+
+      if (slide.motiveLines && state.flags) {
+        const matchedKey = Object.keys(slide.motiveLines).find((flagKey) => Boolean(state.flags[flagKey]));
+        if (matchedKey) {
+          const personalP = document.createElement("p");
+          personalP.className = "prologue-personal-line";
+          personalP.textContent = interpolateText(slide.motiveLines[matchedKey]);
+          textEl.appendChild(personalP);
+        }
+      }
+
+      textEl.classList.remove("prologue-anim-in");
+      void textEl.offsetWidth;
+      textEl.classList.add("prologue-anim-in");
+    }
+
+    const factionsEl = document.getElementById("prologue-factions");
+    if (factionsEl) {
+      factionsEl.innerHTML = "";
+      if (Array.isArray(slide.factions) && slide.factions.length > 0) {
+        slide.factions.forEach((f) => {
+          const chip = document.createElement("div");
+          chip.className = `prologue-faction-chip tone-${f.tone || "neutral"}`;
+          const strong = document.createElement("strong");
+          strong.textContent = f.name;
+          const span = document.createElement("span");
+          span.textContent = f.motto;
+          chip.appendChild(strong);
+          chip.appendChild(span);
+          factionsEl.appendChild(chip);
+        });
+        factionsEl.classList.remove("hidden");
+      } else {
+        factionsEl.classList.add("hidden");
+      }
+    }
+
+    const dotsEl = document.getElementById("prologue-dots");
+    if (dotsEl) {
+      dotsEl.innerHTML = "";
+      slides.forEach((s, i) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = `prologue-dot${i === safeIdx ? " is-active" : ""}${i < safeIdx ? " is-done" : ""}`;
+        dot.setAttribute("role", "tab");
+        dot.setAttribute("aria-selected", String(i === safeIdx));
+        dot.setAttribute("aria-label", `Chapter ${i + 1}: ${s.title || ""}`);
+        dot.addEventListener("click", () => {
+          if (i === prologueSlideIndex) return;
+          playTone("click");
+          renderPrologueSlide(i);
+        });
+        dotsEl.appendChild(dot);
+      });
+    }
+
+    const prevBtn = document.getElementById("btn-prologue-prev");
+    if (prevBtn) prevBtn.classList.toggle("hidden", safeIdx === 0);
+
+    const nextBtn = document.getElementById("btn-take-road");
+    if (nextBtn) {
+      const isLast = safeIdx >= slides.length - 1;
+      nextBtn.innerHTML = isLast
+        ? 'Take the Road <span class="key-hint">[Enter]</span>'
+        : 'Next Chapter <span class="key-hint">[Enter]</span>';
+    }
+
+    const bgImg = document.getElementById("prologue-bg-image");
+    const backdrop = document.getElementById("prologue-backdrop");
+    if (bgImg && backdrop) {
+      backdrop.classList.remove("no-image");
+      bgImg.classList.add("is-fading");
+      const targetSrc = slide.image || slide.fallbackImage || "assets/images/loc_ruins.webp";
+      bgImg.onload = () => bgImg.classList.remove("is-fading");
+      bgImg.onerror = () => {
+        if (slide.fallbackImage && !bgImg.src.endsWith(slide.fallbackImage)) {
+          bgImg.onerror = () => backdrop.classList.add("no-image");
+          bgImg.src = slide.fallbackImage;
+        } else {
+          backdrop.classList.add("no-image");
+        }
+        bgImg.classList.remove("is-fading");
+      };
+      bgImg.src = targetSrc;
+      if (bgImg.complete && bgImg.naturalWidth > 0) {
+        bgImg.classList.remove("is-fading");
+      }
+    }
+
+    particleMode = slide.particles || "ash";
+    updateAmbientSound(slide.sound || "road");
+  }
+
   function showPrologueScreen() {
-    document.getElementById("prologue-title").textContent = interpolateText(STORY.prologueTitle || "The Broken Realm");
-    document.getElementById("prologue-text").textContent = interpolateText(STORY.prologue || "");
+    preloadPrologueAssets();
+    prologueSlideIndex = 0;
     showScreen("prologue-screen");
+    renderPrologueSlide(0);
   }
 
   function showMapTransitionScreen(nextActLabel, onContinue) {
@@ -2616,10 +2784,29 @@
     });
 
     document.getElementById("btn-take-road").addEventListener("click", () => {
-      playTone("click");
-      showScreen("game-screen");
-      goToNode(STORY.start, { skipMap: true });
+      const slides = getPrologueSlides();
+      if (prologueSlideIndex < slides.length - 1) {
+        playTone("click");
+        renderPrologueSlide(prologueSlideIndex + 1);
+      } else {
+        finishPrologue();
+      }
     });
+
+    const prevPrologueBtn = document.getElementById("btn-prologue-prev");
+    if (prevPrologueBtn) {
+      prevPrologueBtn.addEventListener("click", () => {
+        if (prologueSlideIndex > 0) {
+          playTone("click");
+          renderPrologueSlide(prologueSlideIndex - 1);
+        }
+      });
+    }
+
+    const skipPrologueBtn = document.getElementById("btn-prologue-skip");
+    if (skipPrologueBtn) {
+      skipPrologueBtn.addEventListener("click", () => finishPrologue());
+    }
 
     document.getElementById("btn-continue-game").addEventListener("click", () => {
       const saved = loadSavedGame();
@@ -2854,6 +3041,27 @@
           } else {
             advanceDialogue();
           }
+          return;
+        }
+      }
+
+      if (activeScreen === "prologue-screen") {
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          document.getElementById("btn-take-road").click();
+          return;
+        }
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          if (prologueSlideIndex > 0) {
+            playTone("click");
+            renderPrologueSlide(prologueSlideIndex - 1);
+          }
+          return;
+        }
+        if (e.key === "Escape") {
+          e.preventDefault();
+          finishPrologue();
           return;
         }
       }

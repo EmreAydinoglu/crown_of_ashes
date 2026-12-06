@@ -142,21 +142,45 @@
   </section>
 
   <!-- CENTERED FLOW SCREENS (PROLOGUE) -->
-  <main id="centered-shell" class="app-shell hidden">
-    <!-- 2.5 PROLOGUE SCREEN -->
-    <section id="prologue-screen" class="screen card hidden" aria-labelledby="prologue-title">
-      <div class="screen-body prologue-body">
-        <p class="eyebrow">Prologue</p>
+  <main id="centered-shell" class="app-shell hidden"></main>
+
+  <!-- 2.5 FULL-SCREEN ILLUSTRATED PROLOGUE SCREEN -->
+  <section id="prologue-screen" class="fullscreen-stage prologue-stage hidden" aria-labelledby="prologue-title">
+    <div id="prologue-backdrop" class="stage-backdrop prologue-backdrop">
+      <img id="prologue-bg-image" src="assets/images/prologue_01.webp" alt="Prologue scene illustration" />
+      <div class="prologue-vignette"></div>
+    </div>
+
+    <div class="prologue-chrome">
+      <div class="prologue-top-bar">
+        <span id="prologue-counter" class="prologue-counter">PROLOGUE · I / III</span>
+        <div id="prologue-dots" class="prologue-dots" role="tablist" aria-label="Prologue chapters"></div>
+        <button id="btn-prologue-skip" class="btn btn-icon prologue-skip-btn" type="button">
+          Skip <span class="key-hint">[Esc]</span>
+        </button>
+      </div>
+
+      <div class="prologue-caption-card glass-panel">
+        <div class="prologue-header-line">
+          <p id="prologue-eyebrow" class="eyebrow">Prologue</p>
+          <span id="prologue-origin-tag" class="prologue-origin-tag hidden"></span>
+        </div>
         <h2 id="prologue-title" class="scene-title"></h2>
+        <div class="prologue-divider" aria-hidden="true"></div>
         <div id="prologue-text" class="scene-text prologue-text"></div>
-        <div class="center-text">
+        <div id="prologue-factions" class="prologue-factions hidden" aria-label="Rival Banners"></div>
+
+        <div class="prologue-actions">
+          <button id="btn-prologue-prev" class="btn btn-secondary hidden" type="button">
+            ← Previous
+          </button>
           <button id="btn-take-road" class="btn btn-primary" type="button">
-            Take the Road <span class="key-hint">[Enter]</span>
+            Next Chapter <span class="key-hint">[Enter]</span>
           </button>
         </div>
       </div>
-    </section>
-  </main>
+    </div>
+  </section>
 
   <!-- 2.75 FULL-SCREEN ACT MAP TRANSITION SCREEN -->
   <section id="map-screen" class="fullscreen-stage map-stage hidden" aria-labelledby="map-title">

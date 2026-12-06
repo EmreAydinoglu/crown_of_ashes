@@ -31,6 +31,12 @@ Object.values(STORY.nodes || {}).forEach((node) => {
   }
 });
 
+(STORY.prologueSlides || []).forEach((slide) => {
+  if (slide && typeof slide.image === "string" && slide.image.trim()) {
+    referencedImages.add(slide.image.trim());
+  }
+});
+
 function readDimensions(filePath) {
   const buf = fs.readFileSync(filePath);
   const ext = path.extname(filePath).toLowerCase();

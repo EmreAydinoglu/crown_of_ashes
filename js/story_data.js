@@ -186,6 +186,48 @@ const STORY = {
   prologueTitle: "The Broken Realm",
   prologue:
     "Three winters have passed since King Aldric died without an heir, leaving the realm of Valen to bleed under rival banners. In the north, Lord Vane marches under iron law; in the forests, the rebel known as Black Crow sharpens blades for the poor. Between them lies Ironhold—the last fortress that can crown a ruler or bury a kingdom. You own no keep and wear no crown, yet the road ahead will decide who rules the ashes.",
+  prologueSlides: [
+    {
+      id: "p1",
+      eyebrow: "Prologue · Chapter I",
+      title: "The King's Pyre",
+      image: "assets/images/prologue_01.webp",
+      fallbackImage: "assets/images/loc_ruins.webp",
+      sound: "ashes",
+      particles: "ash",
+      text: "Three bitter winters have passed since King Aldric died without an heir, his last fever silencing the court before a successor could be named. When the royal funeral pyre finally collapsed into gray cinders, only a cracked iron crown remained upon the cold stone of Valen.\n\nWith the seven elders of the Council too fractured to command the marches, old treaties rotted overnight. Granaries emptied, border trade roads froze in mud and blood, and whispers spread that the king's own heir had never died by chance."
+    },
+    {
+      id: "p2",
+      eyebrow: "Prologue · Chapter II",
+      title: "Two Banners, One Kingdom",
+      image: "assets/images/prologue_02.webp",
+      fallbackImage: "assets/images/loc_camp.webp",
+      sound: "camp",
+      particles: "ember",
+      text: "From the frostbitten ridges of the north, Lord Vane marches beneath crimson standards and iron law—stripping border hamlets of their winter wheat, sealing the foggy harbor of Saltport, and murmuring with foreign sellswords beyond the mountain passes.\n\nDeep beneath the rain-soaked canopy of the Thornwood, the hooded rebel known as Black Crow answers iron with fire. Runaway smiths, starved farmers, and scarred deserters gather around smokeless pits, burning tax convoys and sharpening stolen steel for the poor.",
+      factions: [
+        { name: "Lord Vane", motto: "Iron Law · Northern Banners & Saltport Blockade", tone: "vane" },
+        { name: "Black Crow", motto: "Thornwood Rebels · Stolen Steel for the Starved", tone: "crow" }
+      ]
+    },
+    {
+      id: "p3",
+      eyebrow: "Prologue · Chapter III",
+      title: "The Road to Ironhold",
+      image: "assets/images/prologue_03.webp",
+      fallbackImage: "assets/images/loc_road.webp",
+      sound: "road",
+      particles: "rain",
+      text: "Between both armies looms Ironhold—the last granite fortress whose blackened seat can crown a sovereign or bury a kingdom in ash. From the rainy crossroads of Oakhaven to Saltport's wharves, the drowned arches of Ashwood Reach, and the frozen span of Black Pass, every road in Valen now converges on its gates.\n\nYou own no keep and wear no crown, {name}. Yet in a realm where every oath has a price, the choices you make along the muddy road ahead will decide who survives the winter—and who rules the ashes.",
+      motiveLines: {
+        avenger: "Every mile toward those dark towers brings you closer to the traitors who burned your house—and no banner will shield them when the debt comes due.",
+        seeker: "Somewhere beyond those rain-slicked crossroads, hidden behind forged seals and whispered ciphers, lies the truth of your lost sibling.",
+        ambitious: "Let the old lords bleed over yesterday's crests—you walk this road to outlast them all and carve your own name into Ironhold's stone.",
+        wanderer: "No lord owns your oath and no chain binds your wrist; only cold steel, sharp eyes, and the open road will carry you through the storm."
+      }
+    }
+  ],
   nodes: {
     // ==========================================
     // ACT 1: THE ROAD TO OAKHAVEN
