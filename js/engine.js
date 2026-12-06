@@ -1,6 +1,6 @@
 (function () {
-  const FULLSCREEN_SCREENS = ["start-screen", "game-screen", "ending-screen"];
-  const CENTERED_SCREENS = ["creation-screen", "prologue-screen", "map-screen"];
+  const FULLSCREEN_SCREENS = ["start-screen", "creation-screen", "map-screen", "game-screen", "ending-screen"];
+  const CENTERED_SCREENS = ["prologue-screen"];
 
   const SCHEMA_VERSION = 2;
   const STORAGE_KEY = "crown_of_ashes_save_v1";
@@ -17,6 +17,10 @@
   let particleMode = "ember";
   let textDisplayMode = "paged"; // "paged" | "full"
   let migratedOldSave = false;
+
+  // Character creation accordion & archetype state
+  let openCreationStepId = null;
+  let selectedArchetypeId = null;
 
   // Paragraph-by-paragraph dialogue state
   let dialogueChunks = [];
@@ -1081,7 +1085,7 @@
     document.getElementById("item-lore-modal").classList.remove("hidden");
   }
 
-  /* ---------------- CHARACTER CREATION & ARCHETYPES ---------------- */
+  /* ---------------- CHARACTER CREATION & ACCORDION ---------------- */
   function buildQuickArchetypes() {
     const unlockedCount = loadUnlockedEndings().length;
     return [
@@ -1098,9 +1102,52 @@
     ];
   }
 
+  function setOpenCreationStep(stepId) {
+    openCreationStepId = stepId;
+    document.querySelectorAll(".creation-accordion-item").forEach((item) => {
+      const isOpen = item.dataset.stepId === stepId;
+      item.classList.toggle("is-open", isOpen);
+      const trigger = item.querySelector(".accordion-trigger");
+      const panel = item.querySelector(".accordion-panel");
+      if (trigger) trigger.setAttribute("aria-expanded", String(isOpen));
+      if (panel) panel.classList.toggle("hidden", !isOpen);
+    });
+  }
+
+  function syncCreationAccordionHeaders() {
+    (CREATION.steps || []).forEach((step) => {
+      const item = document.querySelector(`.creation-accordion-item[data-step-id="${step.id}"]`);
+      if (!item) return;
+
+      const chosenId = state.creationAnswers[step.id];
+      const chosenOpt = (step.options || []).find((o) => o.id === chosenId);
+      const badge = item.querySelector(".accordion-selected-badge");
+
+      item.classList.toggle("is-completed", Boolean(chosenOpt));
+      if (badge) {
+        if (chosenOpt) {
+          badge.textContent = `✓ ${chosenOpt.label}`;
+          badge.classList.add("has-value");
+        } else {
+          badge.textContent = "Choose...";
+          badge.classList.remove("has-value");
+        }
+      }
+    });
+  }
+
+  function syncArchetypeButtonSelection() {
+    document.querySelectorAll("#archetypes-grid .archetype-btn").forEach((btn) => {
+      btn.classList.toggle("selected", btn.dataset.archetypeId === selectedArchetypeId);
+    });
+  }
+
   function applyArchetypePreset(preset) {
     if (!preset || !preset.unlocked) return;
     playTone("click");
+
+    selectedArchetypeId = preset.id;
+    syncArchetypeButtonSelection();
 
     const nameInput = document.getElementById("player-name-input");
     nameInput.value = preset.name;
@@ -1130,6 +1177,8 @@
       });
     });
 
+    syncCreationAccordionHeaders();
+    setOpenCreationStep(null);
     updateCreationPreview();
   }
 
@@ -1142,6 +1191,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = `btn archetype-btn${preset.id === "ashwalker" && preset.unlocked ? " unlocked-secret" : ""}`;
+      btn.dataset.archetypeId = preset.id;
       btn.disabled = !preset.unlocked;
       btn.textContent = preset.label;
       btn.addEventListener("click", () => applyArchetypePreset(preset));
@@ -1190,6 +1240,18 @@
 
     document.getElementById("preview-name").textContent = trimmed || "Unnamed Wanderer";
 
+    const roleTagEl = document.getElementById("preview-archetype-tag");
+    if (roleTagEl) {
+      const activePreset = buildQuickArchetypes().find((p) => p.id === selectedArchetypeId);
+      if (activePreset) {
+        roleTagEl.textContent = activePreset.label.replace(/^★\s*/, "");
+      } else {
+        const fatherStep = (CREATION.steps || [])[0];
+        const fatherOpt = fatherStep?.options?.find((o) => o.id === state.creationAnswers[fatherStep.id]);
+        roleTagEl.textContent = fatherOpt ? fatherOpt.label : "Custom Origin";
+      }
+    }
+
     const previewStatsEl = document.getElementById("preview-stats");
     previewStatsEl.innerHTML = "";
     Object.entries(LABELS.stats).forEach(([k, label]) => {
@@ -1214,6 +1276,8 @@
 
   function renderCreationScreen() {
     Object.assign(state, createDefaultState());
+    selectedArchetypeId = null;
+
     const nameInput = document.getElementById("player-name-input");
     nameInput.value = "";
 
@@ -1222,14 +1286,48 @@
     const container = document.getElementById("creation-steps-container");
     container.innerHTML = "";
 
-    (CREATION.steps || []).forEach((step, idx) => {
-      const block = document.createElement("div");
-      block.className = "creation-step";
+    const steps = CREATION.steps || [];
 
-      const title = document.createElement("h3");
-      title.className = "creation-step-title";
+    steps.forEach((step, idx) => {
+      const block = document.createElement("div");
+      block.className = "creation-accordion-item";
+      block.dataset.stepId = step.id;
+
+      const trigger = document.createElement("button");
+      trigger.type = "button";
+      trigger.className = "accordion-trigger";
+      trigger.setAttribute("aria-expanded", "false");
+
+      const title = document.createElement("span");
+      title.className = "accordion-step-title";
       title.textContent = `${idx + 1}. ${step.prompt}`;
-      block.appendChild(title);
+
+      const rightWrap = document.createElement("span");
+      rightWrap.className = "accordion-trigger-right";
+
+      const selectedBadge = document.createElement("span");
+      selectedBadge.className = "accordion-selected-badge";
+      selectedBadge.textContent = "Choose...";
+
+      const chevron = document.createElement("span");
+      chevron.className = "accordion-chevron";
+      chevron.setAttribute("aria-hidden", "true");
+      chevron.textContent = "▾";
+
+      rightWrap.appendChild(selectedBadge);
+      rightWrap.appendChild(chevron);
+
+      trigger.appendChild(title);
+      trigger.appendChild(rightWrap);
+
+      trigger.addEventListener("click", () => {
+        playTone("click");
+        const nextOpen = openCreationStepId === step.id ? null : step.id;
+        setOpenCreationStep(nextOpen);
+      });
+
+      const panel = document.createElement("div");
+      panel.className = "accordion-panel hidden";
 
       const grid = document.createElement("div");
       grid.className = "option-grid";
@@ -1274,19 +1372,37 @@
 
         btn.addEventListener("click", () => {
           playTone("click");
+          selectedArchetypeId = null;
+          syncArchetypeButtonSelection();
+
           state.creationAnswers[step.id] = opt.id;
           grid.querySelectorAll(".option-card").forEach((c) => c.classList.remove("selected"));
           btn.classList.add("selected");
+
+          syncCreationAccordionHeaders();
           updateCreationPreview();
+
+          const nextUnanswered =
+            steps.slice(idx + 1).find((s) => !state.creationAnswers[s.id]) ||
+            steps.find((s) => !state.creationAnswers[s.id]);
+
+          if (nextUnanswered) {
+            setOpenCreationStep(nextUnanswered.id);
+          } else {
+            setOpenCreationStep(null);
+          }
         });
 
         grid.appendChild(btn);
       });
 
-      block.appendChild(grid);
+      panel.appendChild(grid);
+      block.appendChild(trigger);
+      block.appendChild(panel);
       container.appendChild(block);
     });
 
+    setOpenCreationStep(steps[0]?.id || null);
     updateCreationPreview();
     showScreen("creation-screen");
   }
@@ -2420,6 +2536,7 @@
 
     setFrameImage("cover-image", "assets/images/bg_cover.webp", document.getElementById("cover-backdrop"));
     setFrameImage("creation-image", "assets/images/ch_create.webp");
+    setFrameImage("map-bg-image", "assets/images/map_realm.webp", document.getElementById("map-backdrop"));
     refreshContinueButton();
     refreshCodexButtons();
     showScreen("start-screen");
@@ -2433,6 +2550,16 @@
     }
 
     document.getElementById("player-name-input").addEventListener("input", updateCreationPreview);
+
+    const creationBgImg = document.getElementById("creation-bg-image");
+    const creationBackdrop = document.getElementById("creation-backdrop");
+    if (creationBgImg && creationBackdrop) {
+      creationBgImg.onerror = () => {
+        creationBgImg.onerror = () => creationBackdrop.classList.add("no-image");
+        creationBgImg.src = "assets/images/bg_cover.webp";
+      };
+      creationBgImg.src = "assets/images/ch_create.webp";
+    }
 
     // Dialogue box interactions
     document.getElementById("scene-content").addEventListener("click", (e) => {
